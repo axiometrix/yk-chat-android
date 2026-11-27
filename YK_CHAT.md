@@ -1,0 +1,31 @@
+# YK Chat (Android)
+
+YK Chat — rasmiy Telegram Android ochiq kodi (https://github.com/DrKLO/Telegram, GPL v2) asosidagi norasmiy mijoz ilova.
+Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Telegram ilovasi emas.
+
+## Nimalar oʻzgartirildi
+- Ilova nomi: **YK Chat** (barcha tillarda `AppName`)
+- Paket nomi (applicationId): `uz.yk.chat` (`gradle.properties` → `APP_PACKAGE`)
+- Logo: barcha ishga tushirish ikonkalari YK logosiga almashtirildi (Telegram samolyoti olib tashlandi)
+- Kontaktlar akkaunt turi: `uz.yk.chat`
+- `BuildVars.java`: rasmiy API kalit olib tashlandi, yangilanish tekshiruvi, Google Play toʻlovlari va passkey oʻchirildi
+
+## Yigʻishdan oldin (majburiy)
+1. https://my.telegram.org ga telefon raqamingiz bilan kiring → **API development tools** → ilova yarating.
+   `api_id` va `api_hash` ni `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java` dagi
+   `APP_ID` va `APP_HASH` ga yozing. Bu kalitlarni hech kimga bermang va ochiq joyga qoʻymang.
+2. Android Studio (2025.1.4 yoki yangiroq), Android SDK 36 va NDK 27.2.12479018 oʻrnating.
+3. Kodni submodullari bilan oling:
+   ```
+   git clone --recursive --shallow-submodules <sizning-repo-manzilingiz> YKChat
+   ```
+   Yoki allaqachon olingan boʻlsa: `git submodule update --init --recursive --depth=1`
+4. Android Studio’da loyihani **Open** orqali oching (Import emas).
+5. Build Variants’dan `TMessagesProj_App` → `afatDebug` ni tanlab, telefoningizga oʻrnating.
+
+## Chiqarishdan (Play Market) oldin
+- `TMessagesProj/config/release.keystore` ni oʻzingiznikiga almashtiring, parollarni `gradle.properties` ga yozing.
+- Firebase’da `uz.yk.chat` ilovasini yarating va oʻz `google-services.json` faylingizni qoʻying
+  (hozirgisi soxta, push-bildirishnomalar ishlamaydi).
+- GPL v2 talabi: oʻzgartirilgan kodingizni ochiq eʼlon qiling.
+- Telegram talablari: “Telegram” nomi va logosini ilova nomi/logosi sifatida ishlatmang, foydalanuvchilarga ilova norasmiy ekanini bildiring.
