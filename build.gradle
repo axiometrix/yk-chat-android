@@ -34,7 +34,7 @@ subprojects {
         }
     }
 
-    if (project.projectDir.absolutePath.contains('/TMessagesProj_Modules/media/')) {
+    if (project.projectDir.absolutePath.replace('\\', '/').contains('/TMessagesProj_Modules/media/')) {
         project.plugins.withId('com.android.library') {
             project.android {
                 if (namespace == null) {
@@ -50,6 +50,15 @@ subprojects {
                     }
                 }
             }
+        }
+    }
+
+    // YK Chat: media modullari buildToolsVersion bermaydi, shuning uchun AGP standart 35.0.0 dagi
+    // eski aidl ishlatiladi va u android-36 framework.aidl ni tushunmaydi (Windows'da 18 ta aidl xatosi).
+    // Barcha kutubxona modullarini asosiy ilova bilan bir xil build-tools'ga o'tkazamiz.
+    project.plugins.withId('com.android.library') {
+        project.android {
+            buildToolsVersion '36.0.0'
         }
     }
 }
