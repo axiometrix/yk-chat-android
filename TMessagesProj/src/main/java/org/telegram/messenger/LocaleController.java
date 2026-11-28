@@ -1470,6 +1470,13 @@ public class LocaleController {
     }
 
     private String getStringInternal(String key, String fallback, int res) {
+        // YK Chat: ilova nomi serverdan keladigan tarjimalar ("Telegram") bilan almashtirilmasin
+        if (res == R.string.AppName || "AppName".equals(key)) {
+            return ApplicationLoader.applicationContext.getString(R.string.AppName);
+        }
+        if (res == R.string.AppNameBeta || "AppNameBeta".equals(key)) {
+            return ApplicationLoader.applicationContext.getString(R.string.AppNameBeta);
+        }
         final String value = getStringV2(key, res, fallback);
         if (value == null) {
             return "LOC_ERR:" + key;
