@@ -72,7 +72,9 @@ public class LiteMode {
         FLAG_AUTOPLAY_VIDEOS |
         FLAG_AUTOPLAY_GIFS |
         FLAG_CHAT_THANOS |
-        FLAG_PARTICLES
+        FLAG_PARTICLES |
+        FLAG_CHAT_BLUR |
+        FLAG_LIQUID_GLASS // YK Chat: shaffof dizayn sukut bo'yicha yoqilgan
     ); // 204383
     public static int PRESET_HIGH = (
         FLAGS_ANIMATED_STICKERS |
@@ -86,7 +88,8 @@ public class LiteMode {
         FLAG_CALLS_ANIMATIONS |
         FLAG_AUTOPLAY_VIDEOS |
         FLAG_AUTOPLAY_GIFS |
-        FLAG_PARTICLES
+        FLAG_PARTICLES |
+        FLAG_LIQUID_GLASS // YK Chat: shaffof dizayn sukut bo'yicha yoqilgan
     ); // 262143
     public static int PRESET_POWER_SAVER = 0;
 
@@ -240,6 +243,9 @@ public class LiteMode {
                     PRESET_LOW = (int) ((TLRPC.TL_jsonNumber) array.get(0)).value;
                     PRESET_MEDIUM = (int) ((TLRPC.TL_jsonNumber) array.get(1)).value;
                     PRESET_HIGH = (int) ((TLRPC.TL_jsonNumber) array.get(2)).value;
+                    // YK Chat: server sozlamalari ham shaffof dizaynni o'chirmasin
+                    PRESET_MEDIUM |= FLAG_CHAT_BLUR | FLAG_LIQUID_GLASS;
+                    PRESET_HIGH |= FLAG_CHAT_BLUR | FLAG_LIQUID_GLASS;
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
@@ -336,6 +342,13 @@ public class LiteMode {
 
         int prevValue = value;
         value = preferences.getInt("lite_mode6", defaultValue);
+        // YK Chat: avval o'rnatilgan ilovalarda ham Liquid Glass va blur'ni bir marta yoqamiz
+        if (!preferences.getBoolean("yk_glass_default", false)) {
+            if (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_AVERAGE) {
+                value |= FLAG_CHAT_BLUR | FLAG_LIQUID_GLASS;
+            }
+            preferences.edit().putBoolean("yk_glass_default", true).putInt("lite_mode6", value).apply();
+        }
         if (loaded) {
             onFlagsUpdate(prevValue, value);
         }
