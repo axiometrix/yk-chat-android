@@ -342,7 +342,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
 
-        for (int index = 0; index < tabs.length; index++) {
+        // YK Chat: iOS tartibi — Kontaktlar, Qo'ng'iroqlar/Sozlamalar, Chatlar, Profil
+        final int[] visualOrder = {INDEX_CONTACTS, INDEX_CALLS, INDEX_SETTINGS, INDEX_CHATS, INDEX_PROFILE};
+        for (int index : visualOrder) {
             final GlassTabView view = tabs[index];
 
             final int position = indexToPosition(index);

@@ -2494,7 +2494,16 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 final int rightDefault = getWidth() - rightOffset;
                 final int widthDefault = rightDefault - leftDefault;
                 final int left, right;
-                if (chatAvatarContainer != null) {
+                if (chatAvatarContainer != null && chatAvatarContainer.isIosHeader()) {
+                    // YK Chat: iOS header — the pill holds only the name and status, centred; the avatar sits apart on the right
+                    final int contentWidth = Math.min(widthDefault, (int) animatorAvatarContainerWidth.getFactor() + p * 2);
+                    final float f = Math.max(searchFactor, actionModeFactor);
+                    final int width = lerp(contentWidth, widthDefault, f);
+                    left = lerp((getWidth() - contentWidth) / 2, leftDefault, f);
+                    right = left + width;
+                    chatAvatarContainer.setTranslationX(0);
+                    chatAvatarContainer.setPivotX(getWidth() / 2f - chatAvatarContainer.getLeft());
+                } else if (chatAvatarContainer != null) {
                     final int width = lerp(Math.min(widthDefault, (int) animatorAvatarContainerWidth.getFactor() + p * 2), widthDefault, Math.max(searchFactor, actionModeFactor));
                     left = (rightDefault + leftDefault - width) / 2;
                     right = left + width;

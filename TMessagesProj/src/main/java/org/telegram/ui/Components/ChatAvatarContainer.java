@@ -669,8 +669,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         final int width = MeasureSpec.getSize(widthMeasureSpec);
         // YK Chat: shisha rejimida (iOS uslubi) sarlavha markazda, shuning uchun ikki tomondan bir xil joy qoldiramiz
+        final int parentWidth = getParent() instanceof View && ((View) getParent()).getMeasuredWidth() > 0 ? ((View) getParent()).getMeasuredWidth() : width;
         final int availableWidth = glassMode
-            ? width - 2 * dp((avatarImageView.getVisibility() == VISIBLE ? 54 : 0) + 12)
+            ? Math.min(width, parentWidth - 2 * (iosRightReserve() + (avatarImageView.getVisibility() == VISIBLE ? dp(avatarSizeInDp) + dp(8) : 0) + dp(16)))
             : width - dp((avatarImageView.getVisibility() == VISIBLE ? 54 : 0) + 16);
         avatarImageView.measure(MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(avatarSizeInDp) - 2, MeasureSpec.EXACTLY));
         titleTextView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24 + 8), MeasureSpec.AT_MOST));
@@ -712,7 +713,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         titleTextLargerCopyView = new SimpleTextView(getContext());
         this.titleTextLargerCopyView.set(titleTextLargerCopyView);
         ThemeBind.textColor(titleTextLargerCopyView, Theme.key_actionBarDefaultTitle, resourcesProvider);
-        titleTextLargerCopyView.setTextSizePx(dp(glassMode ? 17.5f : 18));
+        titleTextLargerCopyView.setTextSizePx(dp(glassMode ? 16f : 18));
         titleTextLargerCopyView.setGravity(glassMode ? Gravity.CENTER_HORIZONTAL : Gravity.LEFT);
         titleTextLargerCopyView.setTypeface(AndroidUtilities.bold());
         titleTextLargerCopyView.setLeftDrawableTopPadding(-dp(1.3f));
@@ -738,7 +739,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         this.subtitleTextLargerCopyView.set(subtitleTextLargerCopyView);
         ThemeBind.textColor(subtitleTextLargerCopyView, Theme.key_actionBarDefaultSubtitle, resourcesProvider);
         subtitleTextLargerCopyView.setTag(Theme.key_actionBarDefaultSubtitle);
-        subtitleTextLargerCopyView.setTextSizePx(dp(glassMode ? 13.5f : 14));
+        subtitleTextLargerCopyView.setTextSizePx(dp(glassMode ? 12.5f : 14));
         subtitleTextLargerCopyView.setGravity(glassMode ? Gravity.CENTER_HORIZONTAL : Gravity.LEFT);
         if (subtitleTextView != null) {
             subtitleTextLargerCopyView.setText(subtitleTextView.getText());
@@ -761,12 +762,29 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     }
 
     private boolean glassMode;
+
+    public boolean isIosHeader() {
+        return glassMode;
+    }
+
+    /** YK Chat: distance from the ActionBar's right edge to the avatar's right edge (left of the menu pill). */
+    private int iosRightReserve() {
+        int menuW = 0;
+        if (getParent() instanceof ActionBar) {
+            final ActionBar ab = (ActionBar) getParent();
+            if (ab.menu != null && ab.menu.getVisibility() == VISIBLE) {
+                menuW = Math.max(0, ab.menu.getItemsWidth() - dp(2));
+            }
+        }
+        return menuW > 0 ? dp(6) + Math.max(dp(46), menuW) + dp(8) : dp(12);
+    }
+
     public void setGlassMode() {
         if (titleTextView != null) {
-            titleTextView.setTextSizePx(dp(17.5f));
+            titleTextView.setTextSizePx(dp(16f));
         }
         if (subtitleTextView != null) {
-            subtitleTextView.setTextSizePx(dp(13.5f));
+            subtitleTextView.setTextSizePx(dp(12.5f));
         }
         // YK Chat: iOS uslubi — ism va holat markazda
         if (titleTextView != null) {
@@ -789,14 +807,16 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
 
         // YK Chat: iOS uslubi — shisha rejimida avatar o'ng tomonda, ism va holat esa markazda
         final boolean iosLayout = glassMode;
+        // container coordinates -> ActionBar coordinates: the ActionBar keeps translationX at 0 in this mode
+        final int parentW = getParent() instanceof View ? ((View) getParent()).getWidth() : (right - left);
         final int avatarLeft = iosLayout
-            ? (right - left) - leftPadding - 1 - avatarImageView.getMeasuredWidth()
+            ? parentW - iosRightReserve() - avatarImageView.getMeasuredWidth() - left
             : 1 + leftPadding;
         final int avShift = avatarLeft - (1 + leftPadding);
         avatarImageView.layout(avatarLeft, 1 + viewTop, avatarLeft + avatarImageView.getMeasuredWidth(), 1 + viewTop + avatarImageView.getMeasuredHeight());
         int l = leftPadding + (avatarImageView.getVisibility() == VISIBLE ? dp(glassMode ? 49.66f : 55) : dp(glassMode ? 13 : 1)) + rightAvatarPadding;
         if (iosLayout) {
-            l = Math.max(dp(8), ((right - left) - titleTextView.getMeasuredWidth()) / 2);
+            l = (parentW - titleTextView.getMeasuredWidth()) / 2 - left;
         }
         SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
         if (getSubtitleTextView().getVisibility() != GONE) {
@@ -835,7 +855,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         if (iosLayout) {
             final View sub = subtitleTextView != null ? subtitleTextView : animatedSubtitleTextView;
             if (sub != null) {
-                sl = Math.max(dp(8), ((right - left) - sub.getMeasuredWidth()) / 2);
+                sl = (parentW - sub.getMeasuredWidth()) / 2 - left;
             }
         }
         if (subtitleTextView != null) {
@@ -1782,7 +1802,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         if (subtitleTextView != null) {
             width = Math.max(width, subtitleTextView.getExactWidthIncludeDrawables());
         }
-        if (hasVisibleAvatar()) {
+        if (glassMode) {
+            width += dp(32);
+        } else if (hasVisibleAvatar()) {
             width += dp(52 + 18);
         } else {
             width += dp(34);
