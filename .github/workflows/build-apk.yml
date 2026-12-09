@@ -57,13 +57,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Build only for 64-bit phones (faster)
+        run: |
+          sed -i 's/abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"/abiFilters "arm64-v8a"/' TMessagesProj_App/build.gradle
+          sed -i '0,/defaultConfig {/s//defaultConfig { ndk { abiFilters "arm64-v8a" }/' TMessagesProj/build.gradle
+          grep -n 'abiFilters' TMessagesProj_App/build.gradle TMessagesProj/build.gradle
+
+      # a normal installable build (no android.injected.* flags: those make a "test only" APK the phone refuses)
       - name: Build APK (arm64)
-        run: ./gradlew :TMessagesProj_App:assembleAfatDebug -Pandroid.injected.build.abi=arm64-v8a --no-daemon --stacktrace
+        run: ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
 
       - name: Collect APK
         run: |
           mkdir -p out
-          APK=$(find . -path ./out -prune -o -name '*.apk' -path '*outputs*' -print | grep -i afat | head -1)
+          APK=$(find . -path ./out -prune -o -name '*.apk' -path '*outputs*' -print | grep -v intermediates | grep -i afat | head -1)
           [ -n "$APK" ] || APK=$(find . -path ./out -prune -o -name '*.apk' -print | head -1)
           echo "APK: $APK"
           cp "$APK" out/YKChat.apk
