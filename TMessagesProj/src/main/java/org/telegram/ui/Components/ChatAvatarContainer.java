@@ -772,6 +772,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         int menuW = 0;
         if (getParent() instanceof ActionBar) {
             final ActionBar ab = (ActionBar) getParent();
+            if (ab.isIosMenuHidden()) {
+                return dp(10);
+            }
             if (ab.menu != null && ab.menu.getVisibility() == VISIBLE) {
                 menuW = Math.max(0, ab.menu.getItemsWidth() - dp(2));
             }
@@ -1797,10 +1800,14 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         float width = 0;
 
         if (titleTextView != null) {
-            width = Math.max(width, titleTextView.getExactWidthIncludeDrawables());
+            float w = titleTextView.getExactWidthIncludeDrawables();
+            if (glassMode && titleTextView.getMeasuredWidth() > 0) w = Math.min(w, titleTextView.getMeasuredWidth());
+            width = Math.max(width, w);
         }
         if (subtitleTextView != null) {
-            width = Math.max(width, subtitleTextView.getExactWidthIncludeDrawables());
+            float w = subtitleTextView.getExactWidthIncludeDrawables();
+            if (glassMode && subtitleTextView.getMeasuredWidth() > 0) w = Math.min(w, subtitleTextView.getMeasuredWidth());
+            width = Math.max(width, w);
         }
         if (glassMode) {
             width += dp(32);

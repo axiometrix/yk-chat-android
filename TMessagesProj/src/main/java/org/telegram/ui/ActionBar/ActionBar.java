@@ -2417,6 +2417,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     public boolean doNotDrawGlassMenu;
     private boolean drawGlassTitle = true;
 
+    /** YK Chat: iOS chat header shows only back, name pill and avatar; the menu comes back for search / selection. */
+    public boolean isIosMenuHidden() {
+        return chatAvatarContainer != null && chatAvatarContainer.isIosHeader()
+            && !actionModeVisible && !isSearchFieldVisible && searchFactor <= 0f;
+    }
+
     public void setDrawGlassTitle(boolean draw) {
         if (drawGlassTitle != draw) {
             drawGlassTitle = draw;
@@ -2469,6 +2475,14 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         final int p = dp(6);
         final int s = dp(46);
 
+        final boolean iosHideMenu = isIosMenuHidden();
+        if (menu != null && menu.getVisibility() != GONE) {
+            final int v = iosHideMenu ? INVISIBLE : VISIBLE;
+            if (menu.getVisibility() != v) {
+                menu.setVisibility(v);
+            }
+        }
+
         final float actionModeFactor = getActionModeFactor();
         final int menuWidthA = hasForcedMenuWidth ? forcedMenuWidth : (int) animatorMenuItemsWidth.getFactor();
         final int menuWidth = hasForcedMenuMinWidth ? Math.max((int) (forcedMenuMinWidth * (1f - searchFactor)), menuWidthA) : menuWidthA;
@@ -2496,7 +2510,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 final int left, right;
                 if (chatAvatarContainer != null && chatAvatarContainer.isIosHeader()) {
                     // YK Chat: iOS header — the pill holds only the name and status, centred; the avatar sits apart on the right
-                    final int contentWidth = Math.min(widthDefault, (int) animatorAvatarContainerWidth.getFactor() + p * 2);
+                    final int iosAvatarSide = chatAvatarContainer.hasVisibleAvatar() ? dp(10) + dp(42) + dp(8) : dp(10);
+                    final int contentWidth = Math.min(Math.min(widthDefault, getWidth() - 2 * Math.max(iosAvatarSide, s + p)), (int) animatorAvatarContainerWidth.getFactor() + p * 2);
                     final float f = Math.max(searchFactor, actionModeFactor);
                     final int width = lerp(contentWidth, widthDefault, f);
                     left = lerp((getWidth() - contentWidth) / 2, leftDefault, f);
@@ -2529,7 +2544,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             glassDrawableBack.setBounds(0, t, s + p * 2, b);
             glassDrawableBack.draw(canvas);
         }
-        if (glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu && !isMenuPillInOverlay()) {
+        if (glassDrawableMenu != null && menuWidth > 0 && !iosHideMenu && !glassOnlyBack && !doNotDrawGlassMenu && !isMenuPillInOverlay()) {
             glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2, t, getWidth(), b);
             glassDrawableMenu.setAlpha(hasForcedMenuWidth ? 255 : (int) (255 * animatorHasMenuItems.getFloatValue()));
             glassDrawableMenu.draw(canvas);
