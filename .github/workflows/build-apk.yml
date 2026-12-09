@@ -63,7 +63,10 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          find TMessagesProj_App/build/outputs/apk -name '*.apk' -exec cp {} out/YKChat.apk \;
+          APK=$(find . -path ./out -prune -o -name '*.apk' -path '*outputs*' -print | grep -i afat | head -1)
+          [ -n "$APK" ] || APK=$(find . -path ./out -prune -o -name '*.apk' -print | head -1)
+          echo "APK: $APK"
+          cp "$APK" out/YKChat.apk
           ls -la out
 
       - uses: actions/upload-artifact@v4
