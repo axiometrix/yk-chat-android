@@ -4569,6 +4569,10 @@ public class ChatActivity extends BaseFragment implements
             actionBar.setChatAvatarContainer(avatarContainer);
             actionBar.setForcedMenuMinWidth(dp(46));
             avatarContainer.setActionBar(actionBar);
+        } else if (avatarContainer != null && avatarContainer.isIosHeader()) {
+            // YK Chat: ordinary chats get the iOS header too (name pill in the middle, avatar apart on the right)
+            actionBar.setChatAvatarContainer(avatarContainer);
+            avatarContainer.setActionBar(actionBar);
         }
 
         chatInputViewsContainer = new ChatInputViewsContainer(context);

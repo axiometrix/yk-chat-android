@@ -2068,6 +2068,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
                 boolean contains = false;
                 contains |= glassDrawable != null && glassDrawable.getBounds().contains(x, y);
+                if (chatAvatarContainer.isIosHeader() && chatAvatarContainer.hasVisibleAvatar()) {
+                    final View av = chatAvatarContainer.getAvatarImageView();
+                    final float ax = chatAvatarContainer.getLeft() + chatAvatarContainer.getTranslationX() + av.getLeft();
+                    final float ay = chatAvatarContainer.getTop() + av.getTop();
+                    contains |= x >= ax && x <= ax + av.getWidth() && y >= ay && y <= ay + av.getHeight();
+                }
                 if (child != null && child != chatAvatarContainer) {
                     contains |= glassDrawableBack != null && glassDrawableBack.getBounds().contains(x, y);
                     contains |= glassDrawableMenu != null && glassDrawableMenu.getBounds().contains(x, y);
