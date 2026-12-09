@@ -1,0 +1,73 @@
+name: APK yig'ish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK parts
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Put API keys from GitHub secrets
+        env:
+          YK_APP_ID: ${{ secrets.APP_ID }}
+          YK_APP_HASH: ${{ secrets.APP_HASH }}
+        run: |
+          f=TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          if [ -n "$YK_APP_ID" ] && [ -n "$YK_APP_HASH" ]; then
+            python3 - "$f" <<'PY'
+          import os, re, sys
+          p = sys.argv[1]
+          s = open(p, encoding='utf-8').read()
+          s = re.sub(r'APP_ID = 0;', 'APP_ID = %d;' % int(os.environ['YK_APP_ID'].strip()), s, count=1)
+          s = re.sub(r'APP_HASH = "";', 'APP_HASH = "%s";' % re.sub(r'[^0-9a-fA-F]', '', os.environ['YK_APP_HASH']), s, count=1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+            echo "API keys added."
+          else
+            echo "::warning::APP_ID / APP_HASH secrets are not set: the APK builds, but login will not work."
+          fi
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK (arm64)
+        run: ./gradlew :TMessagesProj_App:assembleAfatDebug -Pandroid.injected.build.abi=arm64-v8a --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          find TMessagesProj_App/build/outputs/apk -name '*.apk' -exec cp {} out/YKChat.apk \;
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YKChat-apk
+          path: out/YKChat.apk
+          retention-days: 14
