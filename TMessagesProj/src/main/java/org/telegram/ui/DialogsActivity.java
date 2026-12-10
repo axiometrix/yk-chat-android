@@ -13790,6 +13790,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         FragmentFloatingButton.setAnimatedVisibility(speedItem, factor);
     }
 
+    /** YK Chat: the round search button next to the main tabs */
+    public void ykOpenSearch() {
+        if (searchItem != null && actionBar != null && !actionBar.isSearchFieldVisible() && !searching) {
+            searchItem.callOnClick();
+        }
+    }
+
     private void checkUi_itemSearchVisibility() {
         final float factor0 = isSupportSearch() ? 1 : 0;
         final float factor1 = animatorSearchButtonVisible.getFloatValue();

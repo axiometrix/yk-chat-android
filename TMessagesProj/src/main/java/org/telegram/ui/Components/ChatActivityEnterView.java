@@ -2866,6 +2866,22 @@ public class ChatActivityEnterView extends FrameLayout implements
                     if (getAlpha() < 0.5f) return false;
                     return super.dispatchTouchEvent(event);
                 }
+
+                @Override
+                public void setAlpha(float alpha) {
+                    super.setAlpha(iosKeepAttachVisible() ? 1f : alpha);
+                    onIosComposerChanged();
+                }
+
+                @Override
+                public void setScaleX(float scaleX) {
+                    super.setScaleX(iosKeepAttachVisible() ? 1f : scaleX);
+                }
+
+                @Override
+                public void setScaleY(float scaleY) {
+                    super.setScaleY(iosKeepAttachVisible() ? 1f : scaleY);
+                }
             };
             attachButton.setScaleType(ImageView.ScaleType.CENTER);
             ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
@@ -3281,7 +3297,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             @Override
             protected void dispatchDraw(@NonNull Canvas canvas) {
-                if (!audioVideoButtonContainerForbidden) {
+                if (!audioVideoButtonContainerForbidden && !iosComposer) {
                     float s = 1;
                     if (expandStickersButton != null) {
                         if (expandStickersButton.getVisibility() == View.VISIBLE) {
@@ -8878,6 +8894,73 @@ public class ChatActivityEnterView extends FrameLayout implements
     }
 
     private int lastAttachVisible;
+    /* YK Chat: iOS composer */
+
+    private boolean iosComposer;
+
+    public boolean isIosComposer() {
+        return iosComposer;
+    }
+
+    private boolean iosKeepAttachVisible() {
+        return iosComposer && !recordingAudioVideo && editingMessageObject == null;
+    }
+
+    /** called when something the iOS circles depend on changed: the parent redraws them */
+    protected void onIosComposerChanged() {
+
+    }
+
+    /** 0..1: visibility of the attach circle left of the input pill */
+    public float getIosLeftCircle() {
+        if (!iosComposer || attachButton == null || getVisibility() != VISIBLE || textFieldContainer.getVisibility() != VISIBLE
+                || attachButton.getVisibility() != VISIBLE) {
+            return 0;
+        }
+        return attachButton.getAlpha() * getAlpha();
+    }
+
+    /** 0..1: visibility of the mic / send circle right of the input pill */
+    public float getIosRightCircle() {
+        if (!iosComposer || getVisibility() != VISIBLE || textFieldContainer.getVisibility() != VISIBLE
+                || sendButtonContainer.getVisibility() != VISIBLE) {
+            return 0;
+        }
+        return sendButtonContainer.getAlpha() * getAlpha();
+    }
+
+    /** Moves the attach button out to the left of the field and frees the mic from its blue disc, like iOS. */
+    public void setIosComposer() {
+        if (iosComposer || attachButton == null || isStories) {
+            return;
+        }
+        iosComposer = true;
+        AndroidUtilities.removeFromParent(attachButton);
+        textFieldContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT));
+        attachButton.setTranslationX(0);
+        attachButton.setAlpha(1f);
+        attachButton.setScaleX(1f);
+        attachButton.setScaleY(1f);
+
+        final int side = dp(org.telegram.ui.Components.chat.ChatInputViewsContainer.IOS_CIRCLE + org.telegram.ui.Components.chat.ChatInputViewsContainer.IOS_GAP);
+        final FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) messageEditTextContainer.getLayoutParams();
+        lp.leftMargin = side;
+        lp.rightMargin = side;
+        messageEditTextContainer.setLayoutParams(lp);
+        if (attachLayout != null) {
+            final FrameLayout.LayoutParams alp = (FrameLayout.LayoutParams) attachLayout.getLayoutParams();
+            alp.rightMargin = 0;
+            attachLayout.setLayoutParams(alp);
+        }
+        if (audioVideoSendButton != null) {
+            final int color = getThemedColor(Theme.key_glass_defaultIcon);
+            audioVideoSendButton.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
+        }
+        audioVideoButtonContainer.invalidate();
+        updateFieldRight(lastAttachVisible);
+        onIosComposerChanged();
+    }
+
     private void updateFieldRight(int attachVisible) {
         lastAttachVisible = attachVisible;
         if (messageEditText == null || (editingMessageObject != null && !editingMessageObject.needResendWhenEdit())) {
@@ -8901,6 +8984,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             } else {
                 layoutParams.rightMargin = dp(2);
             }
+        }
+        if (iosComposer && !(isStories && isLiveComment) && (attachVisible == 1 || attachVisible == 2)) {
+            // the attach button lives outside the pill now: its slot inside the field is free
+            layoutParams.rightMargin = Math.max(dp(2), layoutParams.rightMargin - dp(48));
         }
         layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));
         if (doneButton != null && doneButton.getVisibility() == VISIBLE) {
@@ -10530,7 +10617,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             botKeyboardView.updateColors();
         }
         // emojiButton / deleteRichDraftButton / sendOutlineView icon colors are ThemeBind bindings
-        final int audioVideoColor = audioVideoButtonContainerForbidden ? getThemedColor(Theme.key_glass_defaultIcon) : Color.WHITE;
+        final int audioVideoColor = audioVideoButtonContainerForbidden || iosComposer ? getThemedColor(Theme.key_glass_defaultIcon) : Color.WHITE;
         if (audioVideoSendButton != null && (!audioVideoColorApplied || audioVideoColor != lastAudioVideoColor)) {
             audioVideoColorApplied = true;
             lastAudioVideoColor = audioVideoColor;
@@ -15032,6 +15119,10 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private void updateAttachButtonTranslationX() {
         if (attachButton == null) return;
+        if (iosComposer) {
+            attachButton.setTranslationX(0);
+            return;
+        }
         attachButton.setTranslationX(attachLayoutPaddingTranslationX + attachLayoutTranslationX + (sendButton != null ? (
             -Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT + 12)) * sendButton.getAlpha()
         ) : 0));

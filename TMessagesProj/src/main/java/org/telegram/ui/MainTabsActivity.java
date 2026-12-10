@@ -11,6 +11,8 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
 import android.graphics.drawable.ShapeDrawable;
 import android.os.Build;
@@ -27,6 +29,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -106,6 +109,32 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_SETTINGS = 2;
     private static final int INDEX_CALLS = 3;
     private static final int INDEX_PROFILE = 4;
+
+    /** YK Chat: like iOS the bar always reads Contacts, Calls, Chats, Settings. */
+    private static boolean ykShowCallsTab() {
+        return true;
+    }
+
+    private FrameLayout searchCircle;
+    private BlurredBackgroundDrawable searchCircleBackground;
+    private ImageView searchCircleIcon;
+
+    private void ykOpenSearch() {
+        if (viewPager == null) {
+            return;
+        }
+        if (viewPager.getCurrentPosition() != POSITION_CHATS) {
+            selectTab(POSITION_CHATS, true);
+            viewPager.scrollToPosition(POSITION_CHATS);
+            AndroidUtilities.runOnUIThread(() -> {
+                if (dialogsActivity != null) {
+                    dialogsActivity.ykOpenSearch();
+                }
+            }, 350);
+        } else if (dialogsActivity != null) {
+            dialogsActivity.ykOpenSearch();
+        }
+    }
 
     private static int indexToPosition(int index) {
         return index > 2 ? index - 1 : index;
@@ -331,7 +360,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_CONTACTS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CONTACTS, R.string.MainTabsContacts);
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
-        tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
+        // YK Chat: the last tab is Settings (gear), as on iOS; it still opens the account switcher on long press
+        tabs[INDEX_PROFILE] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -361,6 +391,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                     return;
                 }
 
+                // YK Chat: a light tap feel when switching tabs, like iOS
+                try {
+                    v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP, android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                } catch (Exception ignore) {}
                 selectTab(position, true);
                 viewPager.scrollToPosition(position);
             });
@@ -368,7 +402,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabsView.addView(tabs[index]);
             tabsView.setViewVisible(view, true, false);
         }
-        checkUi_callTabVisible(getUserConfig().showCallsTab, false);
+        checkUi_callTabVisible(ykShowCallsTab(), false);
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -400,7 +434,28 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
-        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        // YK Chat: tabs pill + a separate round search button on its right, like iOS
+        final int searchSide = DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS;
+        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, searchSide - DialogsActivity.MAIN_TABS_MARGIN, 0));
+
+        searchCircle = new FrameLayout(context);
+        searchCircleBackground = iBlur3FactoryGlass.create(searchCircle, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
+        searchCircleBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+        searchCircleBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
+        searchCircle.setBackground(searchCircleBackground);
+        searchCircleIcon = new ImageView(context);
+        searchCircleIcon.setScaleType(ImageView.ScaleType.CENTER);
+        searchCircleIcon.setImageResource(R.drawable.outline_header_search);
+        searchCircleIcon.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_tabUnselected), PorterDuff.Mode.SRC_IN));
+        searchCircle.addView(searchCircleIcon, LayoutHelper.createFrame(DialogsActivity.MAIN_TABS_HEIGHT, DialogsActivity.MAIN_TABS_HEIGHT, Gravity.CENTER));
+        searchCircle.setContentDescription(getString(R.string.Search));
+        searchCircle.setOnClickListener(v -> {
+            try {
+                v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP, android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+            } catch (Exception ignore) {}
+            ykOpenSearch();
+        });
+        tabsViewWrapper.addView(searchCircle, LayoutHelper.createFrame(searchSide, searchSide, Gravity.BOTTOM | Gravity.RIGHT));
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
@@ -456,7 +511,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (getContext() == null || getParentActivity() == null) return false;
         final ItemOptions o = ItemOptions.makeOptions(this, anchor);
         o.add(R.drawable.menu_call_create, getString(R.string.GroupCallCreate2), () -> CallLogActivity.openCreateCall(this));
-        if (getUserConfig().showCallsTab) {
+        if (ykShowCallsTab()) {
             o.add(R.drawable.msg_archive_hide, getString(R.string.HideCallTab), () -> {
                 getUserConfig().setShowCallsTab(false);
                 checkUi_callTabVisible(false, true);
@@ -834,7 +889,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             args.putBoolean("hasMainTabs", true);
             return new ContactsActivity(args);
         } else if (position == POSITION_CALLS_OR_SETTINGS) {
-            if (getUserConfig().showCallsTab) {
+            if (ykShowCallsTab()) {
                 Bundle args = new Bundle();
                 args.putBoolean("needFinishFragment", false);
                 args.putBoolean("hasMainTabs", true);
@@ -850,6 +905,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
             return dialogsActivity;
         } else if (position == POSITION_PROFILE) {
+            if (ykShowCallsTab()) {
+                Bundle args = new Bundle();
+                args.putBoolean("hasMainTabs", true);
+                return new SettingsActivity(args);
+            }
             Bundle args = new Bundle();
             args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
             args.putBoolean("my_profile", true);
@@ -1016,7 +1076,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         } else if (id == NotificationCenter.needSetDayNightTheme) {
             clearAllHiddenFragments();
         } else if (id == NotificationCenter.callTabsVisibleToggled) {
-            final boolean callTabsVisible = getUserConfig().showCallsTab;
+            final boolean callTabsVisible = ykShowCallsTab();
             checkUi_callTabVisible(callTabsVisible, true);
             if (viewPager != null && viewPager.getCurrentPosition() == POSITION_CALLS_OR_SETTINGS) {
                 viewPager.scrollToPosition(POSITION_CHATS);
@@ -1082,7 +1142,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
 
         final float animatedPosition = viewPager.getPositionAnimated();
-        final float isProfile = 1f - MathUtils.clamp(Math.abs(POSITION_PROFILE - animatedPosition), 0, 1);
+        final float isProfile = ykShowCallsTab() ? 0f : 1f - MathUtils.clamp(Math.abs(POSITION_PROFILE - animatedPosition), 0, 1);
         final float hide = 1f - AndroidUtilities.getNavigationBarThirdButtonsFactor(0, 1f, navigationBarHeight);
         float alpha = (1f - isProfile * hide) * animatorTabsVisible.getFloatValue();
         if (tabletLayout) {
@@ -1108,6 +1168,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setEnabled(factor > 1);
         tabsView.setAlpha(factor);
         tabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        if (searchCircle != null) {
+            searchCircle.setAlpha(factor);
+            searchCircle.setScaleX(scale);
+            searchCircle.setScaleY(scale);
+            searchCircle.setClickable(factor > 0.5f);
+            searchCircle.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void checkUi_callTabVisible(boolean callTabsVisible, boolean animated) {
@@ -1289,6 +1356,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         blur3_updateFadeColors();
         if (tabsViewBackground != null) {
             tabsViewBackground.updateColors();
+        }
+        if (searchCircleBackground != null) {
+            searchCircleBackground.updateColors();
+            searchCircle.invalidate();
+        }
+        if (searchCircleIcon != null) {
+            searchCircleIcon.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_glass_tabUnselected), PorterDuff.Mode.SRC_IN));
         }
         blur3_invalidateBlur();
         if (fadeView != null) {

@@ -83,6 +83,35 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         blurredBackgroundDrawable.setRadius(dp(INPUT_BUBBLE_RADIUS));
     }
 
+    /** YK Chat: iOS composer — attach and mic sit in their own glass circles beside a narrower input pill. */
+    public interface IosComposer {
+        /** 0..1: how visible the left (attach) circle is */
+        float leftCircle();
+        /** 0..1: how visible the right (mic / send) circle is */
+        float rightCircle();
+    }
+
+    private IosComposer iosComposer;
+    private BlurredBackgroundDrawable iosLeftDrawable;
+    private BlurredBackgroundDrawable iosRightDrawable;
+    public static final int IOS_CIRCLE = 44;
+    public static final int IOS_GAP = 6;
+
+    public void setIosComposer(IosComposer composer, BlurredBackgroundDrawable left, BlurredBackgroundDrawable right) {
+        iosComposer = composer;
+        iosLeftDrawable = left;
+        iosRightDrawable = right;
+        if (left != null) {
+            left.setPadding(dp(7));
+            left.setRadius(dp(IOS_CIRCLE / 2f));
+        }
+        if (right != null) {
+            right.setPadding(dp(7));
+            right.setRadius(dp(IOS_CIRCLE / 2f));
+        }
+        invalidate();
+    }
+
     public void setUnderKeyboardBackgroundDrawable(BlurredBackgroundDrawable drawable) {
         underKeyboardBackgroundDrawable = drawable;
         underKeyboardBackgroundDrawable.enableInAppKeyboardOptimization();
@@ -96,6 +125,12 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     public void updateColors() {
         if (blurredBackgroundDrawable != null) {
             blurredBackgroundDrawable.updateColors();
+        }
+        if (iosLeftDrawable != null) {
+            iosLeftDrawable.updateColors();
+        }
+        if (iosRightDrawable != null) {
+            iosRightDrawable.updateColors();
         }
         if (underKeyboardBackgroundDrawable != null) {
             underKeyboardBackgroundDrawable.updateColors();
@@ -266,10 +301,17 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
 
         final int blurTop = getMeasuredHeight() - currentBlurredHeight;
 
+        float iosL = 0, iosR = 0;
+        if (iosComposer != null && drawInputBackground && inputBubbleOffsetLeft == 0 && inputBubbleOffsetRight == 0) {
+            iosL = Math.max(0, Math.min(1, iosComposer.leftCircle()));
+            iosR = Math.max(0, Math.min(1, iosComposer.rightCircle()));
+        }
+        final int iosShift = dp(IOS_CIRCLE + IOS_GAP);
+
         tmpRect.set(
-            Math.round(inputBubbleOffsetLeft),
+            Math.round(inputBubbleOffsetLeft + iosShift * iosL),
             0,
-            getMeasuredWidth() - Math.round(inputBubbleOffsetRight),
+            getMeasuredWidth() - Math.round(inputBubbleOffsetRight + iosShift * iosR),
             inputBubbleHeightRound
         );
         tmpRect.inset(0, -dp(7));
@@ -278,6 +320,20 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         blurredBackgroundDrawable.setBounds(tmpRect);
         if (drawInputBackground)
             blurredBackgroundDrawable.draw(canvas);
+
+        // the circles sit on the pill's bottom line, the pill's outer padding (7dp) on the screen edges
+        final int circleBottom = tmpRect.bottom;
+        final int circleTop = circleBottom - dp(IOS_CIRCLE) - dp(7) * 2;
+        if (iosL > 0 && iosLeftDrawable != null) {
+            iosLeftDrawable.setBounds(0, circleTop, dp(IOS_CIRCLE) + dp(7) * 2, circleBottom);
+            iosLeftDrawable.setAlpha((int) (255 * iosL));
+            iosLeftDrawable.draw(canvas);
+        }
+        if (iosR > 0 && iosRightDrawable != null) {
+            iosRightDrawable.setBounds(getMeasuredWidth() - dp(IOS_CIRCLE) - dp(7) * 2, circleTop, getMeasuredWidth(), circleBottom);
+            iosRightDrawable.setAlpha((int) (255 * iosR));
+            iosRightDrawable.draw(canvas);
+        }
 
         if (needDrawInAppKeyboard) {
             underKeyboardBackgroundDrawable.draw(canvas);

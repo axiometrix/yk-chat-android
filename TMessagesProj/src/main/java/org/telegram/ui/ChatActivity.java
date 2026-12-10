@@ -7862,6 +7862,13 @@ public class ChatActivity extends BaseFragment implements
             }
 
             @Override
+            protected void onIosComposerChanged() {
+                if (chatInputViewsContainer != null) {
+                    chatInputViewsContainer.invalidate();
+                }
+            }
+
+            @Override
             public boolean onInterceptTouchEvent(MotionEvent ev) {
                 if (getAlpha() != 1.0f) {
                     return false;
@@ -8118,6 +8125,24 @@ public class ChatActivity extends BaseFragment implements
         checkSendButtonBlockedByTyping(false);
 
         chatInputBubbleContainer.addView(chatActivityEnterView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 7, 0, 7, 0));
+
+        // YK Chat: iOS composer — attach and mic in their own glass circles
+        chatActivityEnterView.setIosComposer();
+        if (chatActivityEnterView.isIosComposer()) {
+            chatInputViewsContainer.setIosComposer(new ChatInputViewsContainer.IosComposer() {
+                @Override
+                public float leftCircle() {
+                    return chatActivityEnterView != null ? chatActivityEnterView.getIosLeftCircle() : 0;
+                }
+
+                @Override
+                public float rightCircle() {
+                    return chatActivityEnterView != null ? chatActivityEnterView.getIosRightCircle() : 0;
+                }
+            },
+                glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider),
+                glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider));
+        }
 
         int chatListIndex = contentView.indexOfChild(chatListView);
         chatListIndex = chatListIndex < 0 ? contentView.getChildCount() : (chatListIndex + 1);
