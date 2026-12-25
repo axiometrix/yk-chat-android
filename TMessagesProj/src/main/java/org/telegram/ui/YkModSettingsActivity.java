@@ -34,6 +34,9 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.hidePhone,
         YkSettings.showProfileId,
         YkSettings.fastDownload,
+        YkSettings.ghostRead,
+        YkSettings.ghostOnline,
+        YkSettings.ghostTyping,
     };
 
     @Override
@@ -67,6 +70,12 @@ public class YkModSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader(getString(R.string.YkModGhost)));
+        items.add(check(YkSettings.ghostRead, R.string.YkModGhostRead));
+        items.add(check(YkSettings.ghostOnline, R.string.YkModGhostOnline));
+        items.add(check(YkSettings.ghostTyping, R.string.YkModGhostTyping));
+        items.add(UItem.asShadow(getString(R.string.YkModGhostInfo)));
+
         items.add(UItem.asHeader(getString(R.string.YkModMessages)));
         items.add(check(YkSettings.timeWithSeconds, R.string.YkModTimeWithSeconds));
         items.add(check(YkSettings.exactNumbers, R.string.YkModExactNumbers));

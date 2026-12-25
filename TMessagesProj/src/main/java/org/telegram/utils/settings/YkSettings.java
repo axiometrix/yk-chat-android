@@ -17,6 +17,11 @@ public final class YkSettings {
     public static final BooleanSetting showProfileId = BooleanSetting.of("yk_show_profile_id", true);
     public static final BooleanSetting fastDownload = BooleanSetting.of("yk_fast_download", false);
 
+    // Telegram's API terms (1.4) forbid these three: they stay off until the user turns them on.
+    public static final BooleanSetting ghostRead = BooleanSetting.of("yk_ghost_read", false);
+    public static final BooleanSetting ghostOnline = BooleanSetting.of("yk_ghost_online", false);
+    public static final BooleanSetting ghostTyping = BooleanSetting.of("yk_ghost_typing", false);
+
     public static final int STICKER_SIZE_MIN = 40;
     public static final int STICKER_SIZE_MAX = 140;
     /** Percent of the usual sticker size. */

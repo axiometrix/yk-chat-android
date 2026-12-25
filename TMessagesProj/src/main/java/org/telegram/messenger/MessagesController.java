@@ -120,6 +120,7 @@ import org.telegram.ui.bots.BotWebViewSheet;
 import org.telegram.ui.bots.WebViewRequestProps;
 import org.telegram.ui.community.CommunityChatType;
 import org.telegram.ui.community.CommunityUtils;
+import org.telegram.utils.settings.YkSettings;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -10546,6 +10547,22 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
+    /** Sending a message makes the server show the account online: with the ghost setting on, the next timer tick reports offline again. */
+    public void resendOfflineIfGhost() {
+        if (!YkSettings.ghostOnline.get()) {
+            return;
+        }
+        Utilities.stageQueue.postRunnable(() -> {
+            offlineSent = false;
+            statusSettingState = 0;
+        });
+    }
+
+    /** Broadcast channels do not show who has read, so they are always reported and their counters stay in sync. */
+    private boolean isGhostReading(long dialogId) {
+        return YkSettings.ghostRead.get() && !ChatObject.isChannelAndNotMegaGroup(-dialogId, currentAccount);
+    }
+
     public void updateTimerProc() {
         long currentTime = System.currentTimeMillis();
 
@@ -10553,7 +10570,7 @@ public class MessagesController extends BaseController implements NotificationCe
         checkReadTasks();
 
         if (getUserConfig().isClientActivated()) {
-            if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
+            if (!ignoreSetOnline && !YkSettings.ghostOnline.get() && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
@@ -11412,7 +11429,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
-        if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
+        if (YkSettings.ghostTyping.get() || action < 0 || action >= sendingTypings.length || dialogId == 0) {
             return false;
         }
         final long selfId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
@@ -14443,7 +14460,7 @@ public class MessagesController extends BaseController implements NotificationCe
         getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, dialogId, arrayList);
         if (messageObject.getId() < 0) {
             markMessageAsRead(messageObject.getDialogId(), messageObject.messageOwner.random_id, Integer.MIN_VALUE);
-        } else {
+        } else if (messageObject.isSecretMedia() || !isGhostReading(dialogId)) { // self-destructing media is always reported, so that it disappears
             if (messageObject.messageOwner.peer_id.channel_id != 0) {
                 TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
                 req.channel = getInputChannel(messageObject.messageOwner.peer_id.channel_id);
@@ -14593,6 +14610,10 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
+        // Secret chats are always reported: reading there starts the sender's self-destruct timers.
+        if (!DialogObject.isEncryptedDialog(task.dialogId) && isGhostReading(task.dialogId)) {
+            return;
+        }
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
             TLRPC.TL_messages_readDiscussion req = new TLRPC.TL_messages_readDiscussion();
             req.msg_id = (int) task.replyId;

@@ -7975,6 +7975,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                             totalSent[0]++;
                             oldIds.add(oldId);
                             getStatsController().incrementSentItemsCount(ApplicationLoader.getCurrentNetworkType(), StatsController.TYPE_MESSAGES, 1);
+                            getMessagesController().resendOfflineIfGhost();
                             newMsgObj.send_state = MessageObject.MESSAGE_SEND_STATE_SENT;
                             newMsgObj.errorAllowedPriceStars = 0;
                             newMsgObj.errorNewPriceStars = 0;
@@ -8506,6 +8507,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                         if (!isSentError) {
                             getStatsController().incrementSentItemsCount(ApplicationLoader.getCurrentNetworkType(), StatsController.TYPE_MESSAGES, 1);
+                            getMessagesController().resendOfflineIfGhost();
                             newMsgObj.send_state = MessageObject.MESSAGE_SEND_STATE_SENT;
                             newMsgObj.errorNewPriceStars = 0;
                             newMsgObj.errorAllowedPriceStars = 0;

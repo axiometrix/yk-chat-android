@@ -4,6 +4,12 @@
     <string name="YkMod">YK Mod</string>
     <string name="YkModInfo">Qoʻshimcha funksiyalar</string>
 
+    <string name="YkModGhost">Ghost mode</string>
+    <string name="YkModGhostRead">«Oʻqildi» belgisini yubormaslik</string>
+    <string name="YkModGhostOnline">Online holatini yashirish</string>
+    <string name="YkModGhostTyping">«Yozyapti» holatini yubormaslik</string>
+    <string name="YkModGhostInfo">Bu Telegram API qoidalariga zid: Telegram ilovaning API kalitini oʻchirib qoʻyishi mumkin. Xabar yuborganda qisqa vaqt online koʻrinishingiz mumkin. Oʻqilgan chatlar boshqa qurilmalaringizda oʻqilmagan boʻlib turadi. Maxfiy chatlar va oʻzi yoʻqoladigan media oʻqilgani doim yuboriladi.</string>
+
     <string name="YkModMessages">Xabarlar</string>
     <string name="YkModTimeWithSeconds">Vaqtni soniyasi bilan koʻrsatish</string>
     <string name="YkModExactNumbers">Sonlarni toʻliq koʻrsatish</string>
