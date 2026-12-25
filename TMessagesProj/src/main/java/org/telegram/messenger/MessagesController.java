@@ -9540,6 +9540,41 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
+    /**
+     * YK Chat: deletes the messages for everyone, but leaves them in this app. What can't be kept (see {@link YkDeletedMessages})
+     * is deleted here too. Only for private chats and basic groups.
+     */
+    public void deleteMessagesForOthers(ArrayList<Integer> messages, long dialogId, int topicId) {
+        getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            final ArrayList<Integer> notKept = new ArrayList<>(messages);
+            YkDeletedMessages.keepOwnCopy(currentAccount, dialogId, notKept);
+            final ArrayList<Integer> kept = new ArrayList<>(messages);
+            kept.removeAll(notKept);
+            AndroidUtilities.runOnUIThread(() -> {
+                if (!notKept.isEmpty()) {
+                    deleteMessages(notKept, null, null, dialogId, topicId, true, 0);
+                }
+                if (kept.isEmpty()) {
+                    return;
+                }
+                final TLRPC.TL_messages_deleteMessages req = new TLRPC.TL_messages_deleteMessages();
+                req.id = kept;
+                req.revoke = true;
+                NativeByteBuffer data = null;
+                try {
+                    data = new NativeByteBuffer(12 + req.getObjectSize());
+                    data.writeInt32(24);
+                    data.writeInt64(dialogId);
+                    req.serializeToStream(data);
+                } catch (Exception e) {
+                    FileLog.e(e);
+                }
+                // with a task it only sends the request
+                deleteMessages(null, null, null, dialogId, true, 0, false, getMessagesStorage().createPendingTask(data), req, topicId);
+            });
+        });
+    }
+
     public void revertWelcomeEphemeralMessage(MessageObject ephemeralMessage) {
         if (ephemeralMessage == null) {
             return;

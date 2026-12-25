@@ -13,6 +13,7 @@
     <string name="YkModDeleted">Oʻchirilgan xabarlar</string>
     <string name="YkModKeepDeleted">Oʻchirilgan xabarlarni saqlab qolish</string>
     <string name="YkModKeepDeletedInfo">Suhbatdosh oʻchirgan xabar chatda qoladi va vaqti yonida «oʻchirilgan» deb yoziladi. Faqat yoqilgandan keyin oʻchirilgan va telefoningizga yetib kelgan xabarlar qoladi. Bir marta koʻriladigan va oʻzi yoʻqoladigan xabarlar hamda maxfiy chatlar saqlanmaydi.</string>
+    <string name="YkKeepOwnCopy">Oʻzimda saqlab qolish</string>
     <string name="YkDeletedMark">oʻchirilgan</string>
 
     <string name="YkModMessages">Xabarlar</string>

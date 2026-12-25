@@ -7894,6 +7894,7 @@ public class AlertsCreator {
         }
 
         final boolean[] deleteForAll = new boolean[1];
+        final boolean[] keepOwnCopy = new boolean[1];
         boolean canRevokeInbox = user != null && MessagesController.getInstance(currentAccount).canRevokePmInbox;
         int revokeTimeLimit;
         if (user != null) {
@@ -8096,10 +8097,27 @@ public class AlertsCreator {
                 }
                 cell.setPadding(LocaleController.isRTL ? dp(16) : dp(8), 0, LocaleController.isRTL ? dp(8) : dp(16), 0);
                 frameLayout.addView(cell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, 0, 0, 0));
+                // YK Chat: delete for the others, keep here
+                CheckBoxCell keepCell = new CheckBoxCell(activity, 1, resourcesProvider);
+                keepCell.setBackgroundDrawable(Theme.getSelectorDrawable(false));
+                keepCell.setText(getString(R.string.YkKeepOwnCopy), "", false, false);
+                keepCell.setPadding(LocaleController.isRTL ? dp(16) : dp(8), 0, LocaleController.isRTL ? dp(8) : dp(16), 0);
+                frameLayout.addView(keepCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP | Gravity.LEFT, 0, 48, 0, 0));
                 cell.setOnClickListener(v -> {
-                    CheckBoxCell cell1 = (CheckBoxCell) v;
                     deleteForAll[0] = !deleteForAll[0];
-                    cell1.setChecked(deleteForAll[0], true);
+                    cell.setChecked(deleteForAll[0], true);
+                    if (!deleteForAll[0] && keepOwnCopy[0]) {
+                        keepOwnCopy[0] = false;
+                        keepCell.setChecked(false, true);
+                    }
+                });
+                keepCell.setOnClickListener(v -> {
+                    keepOwnCopy[0] = !keepOwnCopy[0];
+                    keepCell.setChecked(keepOwnCopy[0], true);
+                    if (keepOwnCopy[0] && !deleteForAll[0]) {
+                        deleteForAll[0] = true;
+                        cell.setChecked(true, true);
+                    }
                 });
                 builder.setView(frameLayout);
                 builder.setCustomViewOffset(9);
@@ -8146,7 +8164,9 @@ public class AlertsCreator {
                 if (mergeDialogId != 0 && selectedMessage.messageOwner.peer_id != null && selectedMessage.messageOwner.peer_id.chat_id == -mergeDialogId) {
                     thisDialogId = mergeDialogId;
                 }
-                if (!ids.isEmpty()) {
+                if (!ids.isEmpty() && keepOwnCopy[0]) {
+                    MessagesController.getInstance(currentAccount).deleteMessagesForOthers(ids, thisDialogId, topicId);
+                } else if (!ids.isEmpty()) {
                     MessagesController.getInstance(currentAccount).deleteMessages(ids, random_ids, encryptedChat, thisDialogId, topicId, deleteForAll[0], mode);
                 }
                 for (MessageObject msg: ephemeralMessages) {
@@ -8168,7 +8188,13 @@ public class AlertsCreator {
                             }
                         }
                     }
-                    MessagesController.getInstance(currentAccount).deleteMessages(ids, random_ids, encryptedChat, (a == 1 && mergeDialogId != 0) ? mergeDialogId : thisDialogId, topicId, deleteForAll[0], mode);
+                    if (keepOwnCopy[0]) {
+                        if (!ids.isEmpty()) {
+                            MessagesController.getInstance(currentAccount).deleteMessagesForOthers(ids, (a == 1 && mergeDialogId != 0) ? mergeDialogId : thisDialogId, topicId);
+                        }
+                    } else {
+                        MessagesController.getInstance(currentAccount).deleteMessages(ids, random_ids, encryptedChat, (a == 1 && mergeDialogId != 0) ? mergeDialogId : thisDialogId, topicId, deleteForAll[0], mode);
+                    }
                     selectedMessages[a].clear();
                 }
             }

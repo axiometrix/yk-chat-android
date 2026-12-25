@@ -36,7 +36,18 @@ public final class YkDeletedMessages {
      * @param dialogId 0 for the messages of users and basic groups: their ids are unique in the account
      */
     static void keep(int account, long dialogId, ArrayList<Integer> ids) {
-        if (!YkSettings.keepDeleted.get() || ids == null || ids.isEmpty()) {
+        if (YkSettings.keepDeleted.get()) {
+            keep(account, dialogId, ids, false);
+        }
+    }
+
+    /** The same for the messages the user deletes only for the others: they stay whatever the setting is, own ones too. */
+    static void keepOwnCopy(int account, long dialogId, ArrayList<Integer> ids) {
+        keep(account, dialogId, ids, true);
+    }
+
+    private static void keep(int account, long dialogId, ArrayList<Integer> ids, boolean withOutgoing) {
+        if (ids == null || ids.isEmpty()) {
             return;
         }
         final long selfId = UserConfig.getInstance(account).getClientUserId();
@@ -45,8 +56,8 @@ public final class YkDeletedMessages {
         SQLiteCursor cursor = null;
         try {
             cursor = MessagesStorage.getInstance(account).getDatabase().queryFinalized(String.format(Locale.US,
-                "SELECT uid, mid, data, ttl FROM messages_v2 WHERE mid IN(%s) AND out = 0 AND %s",
-                TextUtils.join(",", ids), dialogId != 0 ? "uid = " + dialogId : "is_channel = 0"));
+                "SELECT uid, mid, data, ttl FROM messages_v2 WHERE mid IN(%s) AND mid > 0%s AND %s",
+                TextUtils.join(",", ids), withOutgoing ? "" : " AND out = 0", dialogId != 0 ? "uid = " + dialogId : "is_channel = 0"));
             while (cursor.next()) {
                 final long did = cursor.longValue(0);
                 final int id = cursor.intValue(1);
