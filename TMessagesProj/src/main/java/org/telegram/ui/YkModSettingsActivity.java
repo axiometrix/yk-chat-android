@@ -38,6 +38,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.ghostRead,
         YkSettings.ghostOnline,
         YkSettings.ghostTyping,
+        YkSettings.keepDeleted,
     };
 
     @Override
@@ -76,6 +77,10 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(check(YkSettings.ghostOnline, R.string.YkModGhostOnline));
         items.add(check(YkSettings.ghostTyping, R.string.YkModGhostTyping));
         items.add(UItem.asShadow(getString(R.string.YkModGhostInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModDeleted)));
+        items.add(check(YkSettings.keepDeleted, R.string.YkModKeepDeleted));
+        items.add(UItem.asShadow(getString(R.string.YkModKeepDeletedInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModMessages)));
         items.add(check(YkSettings.timeWithSeconds, R.string.YkModTimeWithSeconds));

@@ -13,6 +13,7 @@ public final class YkSettings {
     public static final BooleanSetting confirmSticker = BooleanSetting.of("yk_confirm_sticker", false);
     public static final BooleanSetting confirmGif = BooleanSetting.of("yk_confirm_gif", false);
     public static final BooleanSetting messageDetails = BooleanSetting.of("yk_message_details", true);
+    public static final BooleanSetting keepDeleted = BooleanSetting.of("yk_keep_deleted", false);
     public static final BooleanSetting repeatMessage = BooleanSetting.of("yk_repeat_message", true);
     public static final BooleanSetting showProfileId = BooleanSetting.of("yk_show_profile_id", true);
     public static final BooleanSetting fastDownload = BooleanSetting.of("yk_fast_download", false);

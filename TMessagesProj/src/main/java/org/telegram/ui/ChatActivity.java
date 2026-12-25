@@ -2907,6 +2907,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.didLoadSendAsPeers)
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
+            .add(NotificationCenter.ykDeletedMessagesKept)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -23141,6 +23142,18 @@ public class ChatActivity extends BaseFragment implements
             removeUnreadPlane(true);
             if (updated && chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged(false);
+            }
+        } else if (id == NotificationCenter.ykDeletedMessagesKept) {
+            final long did = (Long) args[0];
+            if (did != 0 ? did != dialog_id : ChatObject.isChannel(currentChat)) {
+                return;
+            }
+            for (int msgId : (ArrayList<Integer>) args[1]) {
+                final MessageObject messageObject = messagesDict[0].get(msgId);
+                if (messageObject != null) {
+                    messageObject.forceUpdate = true;
+                    updateMessageAnimated(messageObject, false);
+                }
             }
         } else if (id == NotificationCenter.messagesDeleted) {
             boolean scheduled = (Boolean) args[2];
