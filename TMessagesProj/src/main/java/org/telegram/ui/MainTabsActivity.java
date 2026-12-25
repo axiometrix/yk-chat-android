@@ -436,8 +436,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
         // YK Chat: tabs pill + a separate round search button on its right, like iOS
+        // Not centered: FrameLayout would move the pill left by the whole right margin, out of the screen
         final int searchSide = DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS;
-        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, searchSide - DialogsActivity.MAIN_TABS_MARGIN, 0));
+        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.LEFT, 0, 0, searchSide - DialogsActivity.MAIN_TABS_MARGIN, 0));
 
         searchCircle = new FrameLayout(context);
         searchCircleBackground = iBlur3FactoryGlass.create(searchCircle, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
