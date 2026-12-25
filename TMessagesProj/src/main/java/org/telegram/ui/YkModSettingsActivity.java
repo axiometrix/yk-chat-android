@@ -5,6 +5,8 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.content.Context;
 import android.view.View;
 
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
@@ -39,6 +41,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.ghostOnline,
         YkSettings.ghostTyping,
         YkSettings.keepDeleted,
+        YkSettings.ownStar,
     };
 
     @Override
@@ -123,6 +126,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(getString(R.string.YkModLook)));
         items.add(check(YkSettings.hideStories, R.string.YkModHideStories));
         items.add(check(YkSettings.hidePhone, R.string.YkModHidePhone));
+        items.add(check(YkSettings.ownStar, R.string.YkModOwnStar));
         items.add(check(YkSettings.showProfileId, R.string.YkModShowProfileId));
         items.add(UItem.asShadow(getString(R.string.YkModLookInfo)));
 
@@ -149,6 +153,10 @@ public class YkModSettingsActivity extends UniversalFragment {
             return;
         }
         SETTINGS[item.id - 1].toggle();
+        if (SETTINGS[item.id - 1] == YkSettings.ownStar) {
+            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
+            getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, getUserConfig().getCurrentUser());
+        }
         listView.adapter.update(true);
     }
 

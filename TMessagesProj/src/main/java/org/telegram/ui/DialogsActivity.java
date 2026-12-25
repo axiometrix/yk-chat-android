@@ -2948,7 +2948,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 showSelectStatusDialog();
             });
             SelectAnimatedEmojiDialog.preload(currentAccount);
-        } else if (user != null && MessagesController.getInstance(currentAccount).isPremiumUser(user)) {
+        } else if (user != null && (MessagesController.getInstance(currentAccount).isPremiumUser(user) || YkSettings.ownStar.get())) {
             if (premiumStar == null) {
                 premiumStar = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
                 premiumStar = new AnimatedEmojiDrawable.WrapSizeDrawable(premiumStar, dp(18), dp(18)) {
@@ -2965,7 +2965,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             premiumStar.setColorFilter(new PorterDuffColorFilter(lastPremiumStarColor = getThemedColor(Theme.key_profile_verifiedBackground), PorterDuff.Mode.MULTIPLY));
             statusDrawable.set(premiumStar, animated);
             statusDrawable.setParticles(false, animated);
-            actionBar.setRightDrawableOnClick(e -> {
+            // YK Chat: the star of ownStar is a picture only
+            actionBar.setRightDrawableOnClick(!MessagesController.getInstance(currentAccount).isPremiumUser(user) ? null : e -> {
                 if (dialogStoriesCellVisible && dialogStoriesCell != null && !dialogStoriesCell.isExpanded()) {
                     scrollToTop(true, true);
                     return;

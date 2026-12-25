@@ -44,6 +44,7 @@
     <string name="YkModLook">Koʻrinish va maxfiylik</string>
     <string name="YkModHideStories">Hikoyalar qatorini yashirish</string>
     <string name="YkModHidePhone">Raqamimni ilovada yashirish</string>
+    <string name="YkModOwnStar">Ismim yonida premium yulduzchasi (faqat menga koʻrinadi)</string>
     <string name="YkModShowProfileId">Profil menyusida ID raqami</string>
     <string name="YkModLookInfo">Raqam faqat shu telefon ekranida yashiriladi. Uni boshqalardan yashirish uchun «Maxfiylik» sozlamasidan foydalaning.</string>
 

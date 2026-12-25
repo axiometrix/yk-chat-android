@@ -11800,6 +11800,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     rightIconIsPremium = true;
                     nameTextView.setRightDrawable(getEmojiStatusDrawable(null, true, true));
                     nameTextViewRightDrawableContentDescription = LocaleController.getString(R.string.AccDescrPremium);
+                } else if (user.self && YkSettings.ownStar.get()) {
+                    rightIconIsPremium = true;
+                    nameTextView.setRightDrawable(getEmojiStatusDrawable(null, true, true));
+                    nameTextViewRightDrawableContentDescription = null;
                 } else {
                     nameTextView.setRightDrawable(null);
                     nameTextViewRightDrawableContentDescription = null;

@@ -36,7 +36,10 @@ import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.style.ImageSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -528,7 +531,16 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         avatarDrawable.setInfo(user);
         avatarView.setForUserOrChat(user, avatarDrawable);
-        titleView.setText(UserObject.getUserName(user));
+        if (YkSettings.ownStar.get() && user != null) {
+            final Drawable star = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
+            star.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_profile_verifiedBackground), PorterDuff.Mode.MULTIPLY));
+            star.setBounds(0, 0, dp(22), dp(22));
+            final SpannableStringBuilder name = new SpannableStringBuilder(UserObject.getUserName(user)).append(" *");
+            name.setSpan(new ImageSpan(star, ImageSpan.ALIGN_BOTTOM), name.length() - 1, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            titleView.setText(name);
+        } else {
+            titleView.setText(UserObject.getUserName(user));
+        }
         final StringBuilder sb = new StringBuilder();
         if (user != null && !YkSettings.hidePhone.get()) {
             sb.append(PhoneFormat.getInstance().format("+" + user.phone));
@@ -613,6 +625,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     @Override
     public void onResume() {
         super.onResume();
+        setInfo();
         if (listView.adapter != null) {
             listView.adapter.update(false);
         }
