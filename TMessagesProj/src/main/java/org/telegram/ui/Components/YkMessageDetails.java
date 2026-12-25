@@ -10,11 +10,13 @@ import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
+import org.telegram.messenger.YkEditHistory;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 
+import java.util.ArrayList;
 import java.util.Date;
 
 /** The "Details" dialog of a message: its ids, exact times and file information. */
@@ -36,6 +38,31 @@ public final class YkMessageDetails {
             .setNeutralButton(getString(R.string.YkCopyId), (dialog, which) -> copy(fragment, String.valueOf(message.getId())))
             .setNegativeButton(getString(R.string.Close), null)
             .create());
+    }
+
+    /** The earlier texts of an edited message. */
+    public static void showEdits(BaseFragment fragment, long dialogId, ArrayList<Integer> ids, Theme.ResourcesProvider resourcesProvider) {
+        YkEditHistory.load(fragment.getCurrentAccount(), dialogId, ids, versions -> {
+            final Context context = fragment.getParentActivity();
+            if (context == null) {
+                return;
+            }
+            final StringBuilder sb = new StringBuilder();
+            for (YkEditHistory.Version version : versions) {
+                if (sb.length() > 0) {
+                    sb.append("\n\n");
+                }
+                sb.append(date(version.date)).append('\n').append(version.text);
+            }
+            final AlertDialog.Builder builder = new AlertDialog.Builder(context, resourcesProvider)
+                .setTitle(getString(R.string.YkEditHistory))
+                .setMessage(versions.isEmpty() ? getString(R.string.YkEditHistoryEmpty) : sb)
+                .setNegativeButton(getString(R.string.Close), null);
+            if (!versions.isEmpty()) {
+                builder.setPositiveButton(getString(R.string.YkCopyAll), (dialog, which) -> copy(fragment, sb.toString()));
+            }
+            fragment.showDialog(builder.create());
+        });
     }
 
     private static void copy(BaseFragment fragment, String text) {

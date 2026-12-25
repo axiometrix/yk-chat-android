@@ -18,6 +18,7 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 - Fayllarni tezroq yuklab olish
 - O'chirilgan xabarlarni saqlash (standart holatda o'chiq), `YkDeletedMessages.java`
 - Xabarni faqat boshqalardan o'chirib, o'zida saqlab qolish (o'chirish oynasidagi belgi; shaxsiy chat va oddiy guruhlar)
+- Tahrirlangan xabarlarning oldingi matnlari, `YkEditHistory.java`
 - Shisha tiniqligi: shaffof panellar, chetida nur sinishi (Android 13+), `ClearGlass.java` va `liquid_glass_shader.agsl`
 - Ghost mode: «oʻqildi», online va «yozyapti» holatlarini yubormaslik (odatda oʻchiq). Telegram API qoidalarining 1.4-bandi buni taqiqlaydi, API kalit oʻchirilishi mumkin.
 

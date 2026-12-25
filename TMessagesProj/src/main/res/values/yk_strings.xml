@@ -27,7 +27,7 @@
     <string name="YkModMessageMenu">Xabar menyusi</string>
     <string name="YkModMessageDetails">«Tafsilotlar» bandi</string>
     <string name="YkModRepeatMessage">«Takrorlash» bandi</string>
-    <string name="YkModMessageMenuInfo">Tafsilotlar xabar ID raqami, aniq vaqti va fayl maʼlumotini koʻrsatadi. Takrorlash xabarni shu chatga sizning nomingizdan yana yuboradi.</string>
+    <string name="YkModMessageMenuInfo">Tafsilotlar xabar ID raqami, aniq vaqti va fayl maʼlumotini koʻrsatadi. Tahrirlash tarixi tahrirlangan xabarning oldingi matnlarini koʻrsatadi. Takrorlash xabarni shu chatga sizning nomingizdan yana yuboradi.</string>
 
     <string name="YkModConfirm">Yuborishdan oldin soʻrash</string>
     <string name="YkModConfirmSticker">Stiker</string>
@@ -52,6 +52,8 @@
     <string name="YkModFastDownload">Fayllarni tezroq yuklab olish</string>
     <string name="YkModNetworkInfo">Fayl kattaroq boʻlaklarda va koʻproq oqimda yuklanadi. Sekin internetda oʻchirib qoʻying.</string>
 
+    <string name="YkEditHistory">Tahrirlash tarixi</string>
+    <string name="YkEditHistoryEmpty">Oldingi matn saqlanmagan. Faqat shu telefonga yetib kelgan va keyin tahrirlangan xabarlarning eski matni saqlanadi.</string>
     <string name="YkMessageDetails">Tafsilotlar</string>
     <string name="YkRepeatMessage">Takrorlash</string>
     <string name="YkCopyAll">Nusxalash</string>

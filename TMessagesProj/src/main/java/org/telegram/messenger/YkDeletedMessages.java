@@ -91,7 +91,7 @@ public final class YkDeletedMessages {
             NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.ykDeletedMessagesKept, dialogId, kept));
     }
 
-    private static boolean canKeep(TLRPC.Message message) {
+    static boolean canKeep(TLRPC.Message message) {
         return message != null
             && !(message instanceof TLRPC.TL_messageService)
             && !(message instanceof TLRPC.TL_messageEmpty)

@@ -1300,6 +1300,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_YK_REPEAT = 1000;
     public final static int OPTION_YK_DETAILS = 1001;
+    public final static int OPTION_YK_EDITS = 1002;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -35012,6 +35013,18 @@ public class ChatActivity extends BaseFragment implements
                 getMediaDataController().addRecentSticker(MediaDataController.TYPE_FAVE, selectedObject, selectedObject.getDocument(), (int) (System.currentTimeMillis() / 1000), true);
                 break;
             }
+            case OPTION_YK_EDITS: {
+                final ArrayList<Integer> editedIds = new ArrayList<>();
+                if (selectedObjectGroup != null) {
+                    for (MessageObject messageObject : selectedObjectGroup.messages) {
+                        editedIds.add(messageObject.getId());
+                    }
+                } else {
+                    editedIds.add(selectedObject.getId());
+                }
+                YkMessageDetails.showEdits(this, selectedObject.getDialogId(), editedIds, themeDelegate);
+                break;
+            }
             case OPTION_YK_DETAILS: {
                 YkMessageDetails.show(this, selectedObject, themeDelegate);
                 break;
@@ -47177,6 +47190,11 @@ public class ChatActivity extends BaseFragment implements
                 items.add(getString(R.string.YkRepeatMessage));
                 options.add(OPTION_YK_REPEAT);
                 icons.add(R.drawable.msg_forward);
+            }
+            if (YkSettings.editHistory.get() && currentEncryptedChat == null && !message.messageOwner.edit_hide && (message.messageOwner.flags & TLRPC.MESSAGE_FLAG_EDITED) != 0) {
+                items.add(getString(R.string.YkEditHistory));
+                options.add(OPTION_YK_EDITS);
+                icons.add(R.drawable.msg_log);
             }
             if (YkSettings.messageDetails.get()) {
                 items.add(getString(R.string.YkMessageDetails));

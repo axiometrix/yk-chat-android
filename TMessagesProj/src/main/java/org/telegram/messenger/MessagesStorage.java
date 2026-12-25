@@ -14846,6 +14846,10 @@ public class MessagesStorage extends BaseController {
                 cursor.dispose();
                 cursor = null;
 
+                for (int a = 0, N = messagesByDialogs.size(); a < N; a++) {
+                    YkEditHistory.forget(database, messagesByDialogs.keyAt(a), messagesByDialogs.valueAt(a));
+                }
+
                 ArrayList<TopicKey> topicsToDelete = null;
 
                 if (dialogId != 0) {

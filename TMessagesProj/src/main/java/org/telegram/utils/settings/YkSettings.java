@@ -14,6 +14,7 @@ public final class YkSettings {
     public static final BooleanSetting confirmGif = BooleanSetting.of("yk_confirm_gif", false);
     public static final BooleanSetting messageDetails = BooleanSetting.of("yk_message_details", true);
     public static final BooleanSetting keepDeleted = BooleanSetting.of("yk_keep_deleted", false);
+    public static final BooleanSetting editHistory = BooleanSetting.of("yk_edit_history", true);
     public static final BooleanSetting repeatMessage = BooleanSetting.of("yk_repeat_message", true);
     /** Only a star next to the own name on this device: it opens no Premium feature and nobody else sees it. */
     public static final BooleanSetting ownStar = BooleanSetting.of("yk_own_star", false);

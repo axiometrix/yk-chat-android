@@ -42,6 +42,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.ghostTyping,
         YkSettings.keepDeleted,
         YkSettings.ownStar,
+        YkSettings.editHistory,
     };
 
     @Override
@@ -95,6 +96,7 @@ public class YkModSettingsActivity extends UniversalFragment {
 
         items.add(UItem.asHeader(getString(R.string.YkModMessageMenu)));
         items.add(check(YkSettings.messageDetails, R.string.YkModMessageDetails));
+        items.add(check(YkSettings.editHistory, R.string.YkEditHistory));
         items.add(check(YkSettings.repeatMessage, R.string.YkModRepeatMessage));
         items.add(UItem.asShadow(getString(R.string.YkModMessageMenuInfo)));
 
