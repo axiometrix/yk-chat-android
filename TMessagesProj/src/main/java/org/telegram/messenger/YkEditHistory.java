@@ -104,6 +104,16 @@ public final class YkEditHistory {
         }
     }
 
+    /** After whole histories were deleted: the texts whose messages are gone. Runs in the storage queue. */
+    static void forgetOrphans(SQLiteDatabase database) {
+        try {
+            createTable(database);
+            database.executeFast("DELETE FROM yk_edits WHERE NOT EXISTS (SELECT 1 FROM messages_v2 m WHERE m.mid = yk_edits.mid AND m.uid = yk_edits.uid)").stepThis().dispose();
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+    }
+
     private static TLRPC.Message load(SQLiteDatabase database, long dialogId, int id) throws SQLiteException {
         final SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM messages_v2 WHERE uid = %d AND mid = %d", dialogId, id));
         try {

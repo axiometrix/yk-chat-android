@@ -13,6 +13,7 @@ import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.utils.settings.BooleanSetting;
+import org.telegram.utils.settings.IntSetting;
 import org.telegram.utils.settings.YkSettings;
 
 import java.util.ArrayList;
@@ -22,6 +23,10 @@ public class YkModSettingsActivity extends UniversalFragment {
 
     private static final int STICKER_SIZE_STEP = 10;
     private static final int GLASS_STEP = 5;
+
+    /** Apart from the ids of the checks, which are places in SETTINGS. */
+    private static final int ID_GLASS = 1000;
+    private static final int ID_STICKER_SIZE = 1001;
 
     private static final BooleanSetting[] SETTINGS = {
         YkSettings.timeWithSeconds,
@@ -106,23 +111,11 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YkModConfirmInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModGlass)));
-        items.add(UItem.asIntSlideView(
-            0,
-            0, YkSettings.glassClarity.get() / GLASS_STEP, 100 / GLASS_STEP,
-            value -> value * GLASS_STEP + "%",
-            value -> YkSettings.glassClarity.set(value * GLASS_STEP)
-        ));
+        items.add(slider(ID_GLASS, YkSettings.glassClarity, 0, 100, GLASS_STEP));
         items.add(UItem.asShadow(getString(R.string.YkModGlassInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModStickerSize)));
-        items.add(UItem.asIntSlideView(
-            0,
-            YkSettings.STICKER_SIZE_MIN / STICKER_SIZE_STEP,
-            YkSettings.stickerSize.get() / STICKER_SIZE_STEP,
-            YkSettings.STICKER_SIZE_MAX / STICKER_SIZE_STEP,
-            value -> value * STICKER_SIZE_STEP + "%",
-            value -> YkSettings.stickerSize.set(value * STICKER_SIZE_STEP)
-        ));
+        items.add(slider(ID_STICKER_SIZE, YkSettings.stickerSize, YkSettings.STICKER_SIZE_MIN, YkSettings.STICKER_SIZE_MAX, STICKER_SIZE_STEP));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.YkModLook)));
@@ -147,6 +140,22 @@ public class YkModSettingsActivity extends UniversalFragment {
             }
         }
         return UItem.asCheck(id, getString(text)).setChecked(setting.get());
+    }
+
+    private static UItem slider(int id, IntSetting setting, int min, int max, int step) {
+        final UItem[] item = new UItem[1];
+        item[0] = UItem.asIntSlideView(
+            0,
+            min / step, setting.get() / step, max / step,
+            value -> value * step + "%",
+            value -> {
+                setting.set(value * step);
+                // the row is bound from the item again when it is scrolled back into view
+                item[0].intValue = value;
+            }
+        );
+        item[0].id = id;
+        return item[0];
     }
 
     @Override

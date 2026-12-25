@@ -10594,7 +10594,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     /** Broadcast channels do not show who has read, so they are always reported and their counters stay in sync. */
-    private boolean isGhostReading(long dialogId) {
+    boolean isGhostReading(long dialogId) {
         return YkSettings.ghostRead.get() && !ChatObject.isChannelAndNotMegaGroup(-dialogId, currentAccount);
     }
 
@@ -14521,6 +14521,9 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
         getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
+        if (isGhostReading(did)) {
+            return;
+        }
         if (channelId != 0) {
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
             req.channel = getInputChannel(channelId);
@@ -14755,6 +14758,9 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         getMessagesStorage().resetMentionsCount(dialogId, topicId, 0);
+        if (isGhostReading(dialogId)) {
+            return;
+        }
         TLRPC.TL_messages_readMentions req = new TLRPC.TL_messages_readMentions();
         req.peer = getInputPeer(dialogId);
         if (topicId != 0) {

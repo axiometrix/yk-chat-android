@@ -532,7 +532,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         avatarDrawable.setInfo(user);
         avatarView.setForUserOrChat(user, avatarDrawable);
         if (YkSettings.ownStar.get() && user != null) {
-            final Drawable star = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
+            final Drawable star = titleView.getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
             star.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_profile_verifiedBackground), PorterDuff.Mode.MULTIPLY));
             star.setBounds(0, 0, dp(22), dp(22));
             final SpannableStringBuilder name = new SpannableStringBuilder(UserObject.getUserName(user)).append(" *");
