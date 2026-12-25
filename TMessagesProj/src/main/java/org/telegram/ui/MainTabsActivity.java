@@ -181,6 +181,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     @RequiresApi(api = Build.VERSION_CODES.S)
     private GlassSourceRenderNode createTabSource(boolean frosted) {
         final GlassSourceRenderNode source = new GlassSourceRenderNode(null);
+        source.setClearGlassSupported(!frosted);
         source.setupRenderer(new RenderNodeWithHash.Renderer() {
             @Override
             public void renderNodeCalculateHash(IBlur3Hash hash) {

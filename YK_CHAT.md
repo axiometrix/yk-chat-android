@@ -16,6 +16,7 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 - Stiker va GIF yuborishdan oldin soʻrash
 - Hikoyalar qatorini va oʻz raqamini ekranda yashirish, profil menyusida ID
 - Fayllarni tezroq yuklab olish
+- Shisha tiniqligi: shaffof panellar, chetida nur sinishi (Android 13+), `ClearGlass.java` va `liquid_glass_shader.agsl`
 - Ghost mode: «oʻqildi», online va «yozyapti» holatlarini yubormaslik (odatda oʻchiq). Telegram API qoidalarining 1.4-bandi buni taqiqlaydi, API kalit oʻchirilishi mumkin.
 
 Sozlamalar `YkSettings.java` da, sahifa `YkModSettingsActivity.java` da, matnlar `yk_strings.xml` da.

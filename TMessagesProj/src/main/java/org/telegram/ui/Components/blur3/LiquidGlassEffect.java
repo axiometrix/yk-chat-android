@@ -49,6 +49,17 @@ public class LiquidGlassEffect {
     private float arrowAxisX, arrowAxisY, arrowDirX, arrowDirY;
     private boolean arrowChanged;
 
+    private float clarity;
+    private boolean clarityChanged = true;
+
+    /** YK Chat: 0 for the usual glass, see {@link org.telegram.utils.glass.ClearGlass}. The shape with an arrow has no colored rim. */
+    public void setClarity(float clarity) {
+        if (this.clarity != clarity) {
+            this.clarity = clarity;
+            clarityChanged = true;
+        }
+    }
+
     /**
      * An arrow on a side of the shape (a hint), see {@link org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable#setArrow}.
      * In the pixels of the screen: the point of the edge on the arrow's axis from the shape's center, the direction out of
@@ -114,9 +125,11 @@ public class LiquidGlassEffect {
             Math.abs(this.intensity - intensity) > 0.1f ||
             Math.abs(this.index - index) > 0.1f ||
             this.foregroundColor != foregroundColor ||
-            arrowChanged
+            arrowChanged ||
+            clarityChanged
         ) {
             arrowChanged = false;
+            clarityChanged = false;
             if (arrowHeight > 0) {
                 if (arrowShader == null) {
                     arrowShader = new RuntimeShader(AndroidUtilities.readRes(R.raw.liquid_glass_arrow_shader));
@@ -148,6 +161,9 @@ public class LiquidGlassEffect {
             shader.setFloatUniform("refract_intensity", this.intensity = intensity);
             shader.setFloatUniform("refract_index", this.index = index);
             shader.setFloatUniform("foreground_color_premultiplied", r, g, b, a);
+            if (shader == plainShader) {
+                shader.setFloatUniform("clarity", clarity);
+            }
             if (shader == arrowShader) {
                 shader.setFloatUniform("arrow", arrowHeight * scale, arrowTipRadius * scale, arrowFilletRadius * scale, arrowStripe * scale);
                 shader.setFloatUniform("arrow_axis", arrowAxisX * scale, arrowAxisY * scale, arrowDirX, arrowDirY);

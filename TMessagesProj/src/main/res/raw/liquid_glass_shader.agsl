@@ -7,6 +7,8 @@ uniform float thickness;
 uniform float refract_index;
 uniform float refract_intensity;
 uniform float4 foreground_color_premultiplied;
+// YK Chat: how clear the glass is, 0 for the usual one. A clear glass splits the colors at its rim and catches the light there
+uniform float clarity;
 
 half sdfRect(half2 p, half4 r) {
   r.xy = (p.x > 0.0) ? r.xy : r.zw;
@@ -24,7 +26,6 @@ half4 srcOver(half4 src, half4 dst) {
 half4 main(in float2 fragCoord) {
   half2 p = fragCoord - center;
   half sdRaw = sdfRect(p, radius);
-  half2 uv = fragCoord;
   // past the edge the lens goes on as at the edge: the outline clips it, but a downsampled glass is upscaled over it
   half sd = min(sdRaw, 0.0);
   half sdX = sdfRect(p + half2(1.0, 0.0), radius);
@@ -39,9 +40,25 @@ half4 main(in float2 fragCoord) {
   half h = sd < -thickness ? thickness : sqrt(sd * (-2.0 * thickness - sd));
   half refract_length = (h + 8.0 * thickness) / -refract_vec.z;
 
-  uv += refract_vec.xy * refract_length * refract_intensity;
+  float2 shift = refract_vec.xy * refract_length * refract_intensity;
   // on a small shape the edge samples past the far side: stay within the shape, whatever the grid of a downsampled node
-  uv = clamp(uv, center - size + 0.5, center + size - 0.5);
+  float2 lo = center - size + 0.5;
+  float2 hi = center + size - 0.5;
+  half4 color = img.eval(clamp(fragCoord + shift, lo, hi));
 
-  return srcOver(half4(foreground_color_premultiplied), img.eval(uv));
+  if (clarity > 0.0 && n_cos > 0.0) {
+    float split = 0.12 * clarity;
+    color.r = img.eval(clamp(fragCoord + shift * (1.0 - split), lo, hi)).r;
+    color.b = img.eval(clamp(fragCoord + shift * (1.0 + split), lo, hi)).b;
+
+    // the light comes from the top left: the rim is lit there, a bit opposite, and darker in between
+    half facing = dot(normal.xy, half2(-0.5, -0.866));
+    half rim = n_cos2 * n_cos2;
+    half light = rim * (0.42 * max(facing, 0.0) + 0.22 * max(-facing, 0.0)) * clarity;
+    half shade = n_cos2 * (1.0 - abs(facing)) * 0.22 * clarity;
+    color.rgb = color.rgb * (1.0 - shade);
+    color.rgb += (half3(color.a) - color.rgb) * light;
+  }
+
+  return srcOver(half4(foreground_color_premultiplied), color);
 }

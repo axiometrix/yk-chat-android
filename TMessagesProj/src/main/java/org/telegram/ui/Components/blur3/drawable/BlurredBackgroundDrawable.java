@@ -33,6 +33,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.Blur3HashImpl;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.LiquidGlassEffect;
+import org.telegram.utils.glass.ClearGlass;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProviderThemed;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProvider;
@@ -1276,6 +1277,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
                 } else {
                     liquidGlassEffect.clearArrow();
                 }
+                final GlassSource unwrapped = getUnwrappedSource();
+                final boolean clear = ClearGlass.isEnabled() && Color.alpha(backgroundColor) != 255
+                    && unwrapped instanceof GlassSourceRenderNode && ((GlassSourceRenderNode) unwrapped).isClearGlassSupported();
+                liquidGlassEffect.setClarity(clear ? ClearGlass.CLARITY : 0);
                 liquidGlassEffect.update(
                     body.width(), body.height(),
                     body.left - b.left, body.top - b.top,
@@ -1283,7 +1288,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
                     thickness,
                     boundProps.liquidIntensity,
                     boundProps.liquidIndex,
-                    backgroundColor,
+                    clear ? ClearGlass.tint(backgroundColor) : backgroundColor,
                     originX - sL, originY - sT,
                     downsample
                 );

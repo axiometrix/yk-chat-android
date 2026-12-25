@@ -62,11 +62,24 @@ public final class GlassSourceRenderNode implements GlassSource, BlurredBackgrou
     public void setScrollableNoiseSuppressor(DownscaleScrollableNoiseSuppressor scrollableNoiseSuppressor, int index) {
         this.scrollableNoiseSuppressor = scrollableNoiseSuppressor;
         this.scrollableNoiseSuppressorIndex = index;
+        this.clearGlassSupported = index == DownscaleScrollableNoiseSuppressor.DRAW_GLASS;
     }
 
     @RequiresApi(api = Build.VERSION_CODES.S)
     public void setGlassCaptureSourceCanvas(GlassCaptureSourceCanvas glassCaptureSourceCanvas, GlassCaptureSourceCanvas.SourceIndex sourceIndex) {
         this.glassCaptureSourceCanvas = glassCaptureSourceCanvas.getSource(sourceIndex);
+        this.clearGlassSupported = sourceIndex == GlassCaptureSourceCanvas.SourceIndex.GLASS;
+    }
+
+    private boolean clearGlassSupported;
+
+    /** YK Chat: the source is the lightly blurred one: a glass over it may be clear. Over a frosted one it keeps its tint. */
+    public void setClearGlassSupported(boolean clearGlassSupported) {
+        this.clearGlassSupported = clearGlassSupported;
+    }
+
+    public boolean isClearGlassSupported() {
+        return clearGlassSupported;
     }
 
     public void setUnderSource(GlassSource underSource) {

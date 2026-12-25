@@ -19,6 +19,7 @@ import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.utils.RenderNodeEffects;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
+import org.telegram.utils.glass.ClearGlass;
 import org.telegram.utils.glass.positions.GlassPositionsArray;
 
 import java.util.ArrayList;
@@ -428,13 +429,13 @@ public class DownscaleScrollableNoiseSuppressor {
             if (isLiquidGlassEnabled) {
                 if (simpleMode) {
                     renderNodesForGlass = new DownscaledRenderNode("glass", 0, true);
-                    renderNodesForGlass.setScale(4, 4);
-                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(6f), RenderNodeEffects.getSaturationX3RenderEffect());
+                    renderNodesForGlass.setScale(ClearGlass.downsample(4), ClearGlass.downsample(4));
+                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(ClearGlass.blur(6f)), ClearGlass.saturation());
                 } else {
                     renderNodesForGlass = new DownscaledRenderNode("glass", 1, true);
-                    renderNodesForGlass.setScale(4, 4);
-                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(6f));
-                    renderNodesForGlass.setSecondaryEffect(0, RenderNodeEffects.getSaturationX3RenderEffect());
+                    renderNodesForGlass.setScale(ClearGlass.downsample(4), ClearGlass.downsample(4));
+                    renderNodesForGlass.setPrimaryEffectBlur(dpf2(ClearGlass.blur(6f)));
+                    renderNodesForGlass.setSecondaryEffect(0, ClearGlass.saturation());
                 }
                 renderNodesForBlur = new DownscaledRenderNode("blur", 0);
                 renderNodesForBlur.setScale(8, 8);

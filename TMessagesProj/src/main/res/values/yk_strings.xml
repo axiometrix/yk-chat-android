@@ -30,6 +30,9 @@
     <string name="YkModConfirmStickerQuestion">Stiker yuborilsinmi?</string>
     <string name="YkModConfirmGifQuestion">GIF yuborilsinmi?</string>
 
+    <string name="YkModGlass">Shisha tiniqligi</string>
+    <string name="YkModGlassInfo">Qancha katta boʻlsa, tugma va panellar shuncha shaffof. Oʻzgarish ilovani yopib qayta ochgandan keyin koʻrinadi. Android 13 va undan yangi versiyada ishlaydi.</string>
+
     <string name="YkModStickerSize">Stiker oʻlchami</string>
 
     <string name="YkModLook">Koʻrinish va maxfiylik</string>

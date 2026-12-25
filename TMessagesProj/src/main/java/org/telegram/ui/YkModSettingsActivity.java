@@ -19,6 +19,7 @@ import java.util.ArrayList;
 public class YkModSettingsActivity extends UniversalFragment {
 
     private static final int STICKER_SIZE_STEP = 10;
+    private static final int GLASS_STEP = 5;
 
     private static final BooleanSetting[] SETTINGS = {
         YkSettings.timeWithSeconds,
@@ -93,6 +94,15 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(check(YkSettings.confirmSticker, R.string.YkModConfirmSticker));
         items.add(check(YkSettings.confirmGif, R.string.YkModConfirmGif));
         items.add(UItem.asShadow(getString(R.string.YkModConfirmInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModGlass)));
+        items.add(UItem.asIntSlideView(
+            0,
+            0, YkSettings.glassClarity.get() / GLASS_STEP, 100 / GLASS_STEP,
+            value -> value * GLASS_STEP + "%",
+            value -> YkSettings.glassClarity.set(value * GLASS_STEP)
+        ));
+        items.add(UItem.asShadow(getString(R.string.YkModGlassInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModStickerSize)));
         items.add(UItem.asIntSlideView(

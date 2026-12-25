@@ -22,6 +22,9 @@ public final class YkSettings {
     public static final BooleanSetting ghostOnline = BooleanSetting.of("yk_ghost_online", false);
     public static final BooleanSetting ghostTyping = BooleanSetting.of("yk_ghost_typing", false);
 
+    /** Percent, 0 for the usual glass; {@link org.telegram.utils.glass.ClearGlass} reads it once per launch. */
+    public static final IntSetting glassClarity = IntSetting.of("yk_glass_clarity", 75);
+
     public static final int STICKER_SIZE_MIN = 40;
     public static final int STICKER_SIZE_MAX = 140;
     /** Percent of the usual sticker size. */
