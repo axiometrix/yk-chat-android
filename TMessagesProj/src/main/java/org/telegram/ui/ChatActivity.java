@@ -347,6 +347,7 @@ import org.telegram.ui.iv.RichHtml;
 import org.telegram.utils.glass.GlassEngine;
 import org.telegram.utils.glass.positions.GlassPositionsArray;
 import org.telegram.utils.glass.positions.GlassPositionsMerger;
+import org.telegram.utils.settings.YkSettings;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -1297,6 +1298,8 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_WELCOME_REVERT = 116;
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
+    public final static int OPTION_YK_REPEAT = 1000;
+    public final static int OPTION_YK_DETAILS = 1001;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -6863,6 +6866,9 @@ public class ChatActivity extends BaseFragment implements
                         wasManualScroll = true;
                         scrollingChatListView = true;
                     } else if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                        if (YkSettings.hideKeyboardOnScroll.get() && isKeyboardVisible()) {
+                            AndroidUtilities.hideKeyboard(getParentActivity().getCurrentFocus());
+                        }
                         pollHintCell = null;
                         wasManualScroll = true;
                         scrollingFloatingDate = true;
@@ -34993,6 +34999,20 @@ public class ChatActivity extends BaseFragment implements
                 getMediaDataController().addRecentSticker(MediaDataController.TYPE_FAVE, selectedObject, selectedObject.getDocument(), (int) (System.currentTimeMillis() / 1000), true);
                 break;
             }
+            case OPTION_YK_DETAILS: {
+                YkMessageDetails.show(this, selectedObject, themeDelegate);
+                break;
+            }
+            case OPTION_YK_REPEAT: {
+                final ArrayList<MessageObject> repeated = new ArrayList<>();
+                if (selectedObjectGroup != null) {
+                    repeated.addAll(selectedObjectGroup.messages);
+                } else {
+                    repeated.add(selectedObject);
+                }
+                AlertsCreator.ensurePaidMessageConfirmation(currentAccount, getDialogId(), repeated.size(), payStars -> forwardMessages(repeated, true, false, true, 0, payStars));
+                break;
+            }
             case OPTION_COPY_LINK: {
                 TLRPC.TL_channels_exportMessageLink req = new TLRPC.TL_channels_exportMessageLink();
                 if (selectedObject == replyingMessageObject && isComments) {
@@ -47137,6 +47157,19 @@ public class ChatActivity extends BaseFragment implements
             items.add(getString(R.string.WelcomeMessageRevert));
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
+        }
+
+        if (chatMode == MODE_DEFAULT && !isInsideContainer && message.messageOwner != null && message.messageOwner.action == null && message.getId() > 0 && !message.isSponsored() && !isEphemeral && !message.isWelcomeMessage()) {
+            if (YkSettings.repeatMessage.get() && allowChatActions && !noforwardsOrPaidMedia && !message.needDrawBluredPreview() && currentEncryptedChat == null && message.canForwardMessage() && (currentChat == null || ChatObject.canSendMessages(currentChat))) {
+                items.add(getString(R.string.YkRepeatMessage));
+                options.add(OPTION_YK_REPEAT);
+                icons.add(R.drawable.msg_forward);
+            }
+            if (YkSettings.messageDetails.get()) {
+                items.add(getString(R.string.YkMessageDetails));
+                options.add(OPTION_YK_DETAILS);
+                icons.add(R.drawable.msg_info);
+            }
         }
     }
 

@@ -1,0 +1,27 @@
+package org.telegram.utils.settings;
+
+/** YK Chat's own options, shown in {@link org.telegram.ui.YkModSettingsActivity}. Whatever changes the usual look or behaviour is off by default. */
+public final class YkSettings {
+
+    public static final BooleanSetting timeWithSeconds = BooleanSetting.of("yk_time_with_seconds", false);
+    public static final BooleanSetting exactNumbers = BooleanSetting.of("yk_exact_numbers", false);
+    public static final BooleanSetting editedIcon = BooleanSetting.of("yk_edited_icon", false);
+    public static final BooleanSetting hideShareButton = BooleanSetting.of("yk_hide_share_button", false);
+    public static final BooleanSetting hideKeyboardOnScroll = BooleanSetting.of("yk_hide_keyboard_on_scroll", false);
+    public static final BooleanSetting hideStories = BooleanSetting.of("yk_hide_stories", false);
+    public static final BooleanSetting hidePhone = BooleanSetting.of("yk_hide_phone", false);
+    public static final BooleanSetting confirmSticker = BooleanSetting.of("yk_confirm_sticker", false);
+    public static final BooleanSetting confirmGif = BooleanSetting.of("yk_confirm_gif", false);
+    public static final BooleanSetting messageDetails = BooleanSetting.of("yk_message_details", true);
+    public static final BooleanSetting repeatMessage = BooleanSetting.of("yk_repeat_message", true);
+    public static final BooleanSetting showProfileId = BooleanSetting.of("yk_show_profile_id", true);
+    public static final BooleanSetting fastDownload = BooleanSetting.of("yk_fast_download", false);
+
+    public static final int STICKER_SIZE_MIN = 40;
+    public static final int STICKER_SIZE_MAX = 140;
+    /** Percent of the usual sticker size. */
+    public static final IntSetting stickerSize = IntSetting.of("yk_sticker_size", 100);
+
+    private YkSettings() {
+    }
+}

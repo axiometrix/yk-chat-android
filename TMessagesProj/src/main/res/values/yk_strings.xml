@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YK Chat's own strings. The app is made for Uzbek speakers and ships only the default locale's resources, so they are in Uzbek here. -->
+<resources>
+    <string name="YkMod">YK Mod</string>
+    <string name="YkModInfo">Qoʻshimcha funksiyalar</string>
+
+    <string name="YkModMessages">Xabarlar</string>
+    <string name="YkModTimeWithSeconds">Vaqtni soniyasi bilan koʻrsatish</string>
+    <string name="YkModExactNumbers">Sonlarni toʻliq koʻrsatish</string>
+    <string name="YkModEditedIcon">«Tahrirlangan» oʻrniga ✎ belgisi</string>
+    <string name="YkModHideShareButton">Xabar yonidagi ulashish tugmasini yashirish</string>
+    <string name="YkModHideKeyboardOnScroll">Chatni surganda klaviaturani yopish</string>
+    <string name="YkModMessagesInfo">Toʻliq son: 12.3K oʻrniga 12345 koʻrinadi.</string>
+
+    <string name="YkModMessageMenu">Xabar menyusi</string>
+    <string name="YkModMessageDetails">«Tafsilotlar» bandi</string>
+    <string name="YkModRepeatMessage">«Takrorlash» bandi</string>
+    <string name="YkModMessageMenuInfo">Tafsilotlar xabar ID raqami, aniq vaqti va fayl maʼlumotini koʻrsatadi. Takrorlash xabarni shu chatga sizning nomingizdan yana yuboradi.</string>
+
+    <string name="YkModConfirm">Yuborishdan oldin soʻrash</string>
+    <string name="YkModConfirmSticker">Stiker</string>
+    <string name="YkModConfirmGif">GIF</string>
+    <string name="YkModConfirmInfo">Tasodifan bosib yuborishning oldini oladi.</string>
+    <string name="YkModConfirmStickerQuestion">Stiker yuborilsinmi?</string>
+    <string name="YkModConfirmGifQuestion">GIF yuborilsinmi?</string>
+
+    <string name="YkModStickerSize">Stiker oʻlchami</string>
+
+    <string name="YkModLook">Koʻrinish va maxfiylik</string>
+    <string name="YkModHideStories">Hikoyalar qatorini yashirish</string>
+    <string name="YkModHidePhone">Raqamimni ilovada yashirish</string>
+    <string name="YkModShowProfileId">Profil menyusida ID raqami</string>
+    <string name="YkModLookInfo">Raqam faqat shu telefon ekranida yashiriladi. Uni boshqalardan yashirish uchun «Maxfiylik» sozlamasidan foydalaning.</string>
+
+    <string name="YkModNetwork">Tarmoq</string>
+    <string name="YkModFastDownload">Fayllarni tezroq yuklab olish</string>
+    <string name="YkModNetworkInfo">Fayl kattaroq boʻlaklarda va koʻproq oqimda yuklanadi. Sekin internetda oʻchirib qoʻying.</string>
+
+    <string name="YkMessageDetails">Tafsilotlar</string>
+    <string name="YkRepeatMessage">Takrorlash</string>
+    <string name="YkCopyAll">Nusxalash</string>
+    <string name="YkCopyId">ID ni nusxalash</string>
+    <string name="YkDetailMessageId">Xabar ID</string>
+    <string name="YkDetailChatId">Chat ID</string>
+    <string name="YkDetailSenderId">Yuboruvchi ID</string>
+    <string name="YkDetailDate">Yuborilgan</string>
+    <string name="YkDetailEdited">Tahrirlangan</string>
+    <string name="YkDetailForwarded">Asl xabar vaqti</string>
+    <string name="YkDetailViews">Koʻrishlar</string>
+    <string name="YkDetailForwards">Ulashishlar</string>
+    <string name="YkDetailFileName">Fayl nomi</string>
+    <string name="YkDetailFileSize">Fayl hajmi</string>
+    <string name="YkDetailMime">Fayl turi</string>
+    <string name="YkDetailResolution">Oʻlchami</string>
+    <string name="YkDetailDc">Maʼlumot markazi</string>
+</resources>

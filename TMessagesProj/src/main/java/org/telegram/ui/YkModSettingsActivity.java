@@ -1,0 +1,135 @@
+package org.telegram.ui;
+
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.content.Context;
+import android.view.View;
+
+import org.telegram.messenger.R;
+import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
+import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.utils.settings.BooleanSetting;
+import org.telegram.utils.settings.YkSettings;
+
+import java.util.ArrayList;
+
+/** The options YK Chat adds on top of the client it is based on. */
+public class YkModSettingsActivity extends UniversalFragment {
+
+    private static final int STICKER_SIZE_STEP = 10;
+
+    private static final BooleanSetting[] SETTINGS = {
+        YkSettings.timeWithSeconds,
+        YkSettings.exactNumbers,
+        YkSettings.editedIcon,
+        YkSettings.hideShareButton,
+        YkSettings.hideKeyboardOnScroll,
+        YkSettings.messageDetails,
+        YkSettings.repeatMessage,
+        YkSettings.confirmSticker,
+        YkSettings.confirmGif,
+        YkSettings.hideStories,
+        YkSettings.hidePhone,
+        YkSettings.showProfileId,
+        YkSettings.fastDownload,
+    };
+
+    @Override
+    protected boolean useSimpleActionBar() {
+        return true;
+    }
+
+    @Override
+    public View createView(Context context) {
+        setHasOwnBackground(true);
+        fragmentView = super.createView(context);
+        listView.setSections();
+        listView.setSectionsDrawBackground(true);
+        return fragmentView;
+    }
+
+    @Override
+    protected RecyclerListView getListViewForSimpleGlass() {
+        return listView;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
+    @Override
+    protected CharSequence getTitle() {
+        return getString(R.string.YkMod);
+    }
+
+    @Override
+    protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader(getString(R.string.YkModMessages)));
+        items.add(check(YkSettings.timeWithSeconds, R.string.YkModTimeWithSeconds));
+        items.add(check(YkSettings.exactNumbers, R.string.YkModExactNumbers));
+        items.add(check(YkSettings.editedIcon, R.string.YkModEditedIcon));
+        items.add(check(YkSettings.hideShareButton, R.string.YkModHideShareButton));
+        items.add(check(YkSettings.hideKeyboardOnScroll, R.string.YkModHideKeyboardOnScroll));
+        items.add(UItem.asShadow(getString(R.string.YkModMessagesInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModMessageMenu)));
+        items.add(check(YkSettings.messageDetails, R.string.YkModMessageDetails));
+        items.add(check(YkSettings.repeatMessage, R.string.YkModRepeatMessage));
+        items.add(UItem.asShadow(getString(R.string.YkModMessageMenuInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModConfirm)));
+        items.add(check(YkSettings.confirmSticker, R.string.YkModConfirmSticker));
+        items.add(check(YkSettings.confirmGif, R.string.YkModConfirmGif));
+        items.add(UItem.asShadow(getString(R.string.YkModConfirmInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModStickerSize)));
+        items.add(UItem.asIntSlideView(
+            0,
+            YkSettings.STICKER_SIZE_MIN / STICKER_SIZE_STEP,
+            YkSettings.stickerSize.get() / STICKER_SIZE_STEP,
+            YkSettings.STICKER_SIZE_MAX / STICKER_SIZE_STEP,
+            value -> value * STICKER_SIZE_STEP + "%",
+            value -> YkSettings.stickerSize.set(value * STICKER_SIZE_STEP)
+        ));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(getString(R.string.YkModLook)));
+        items.add(check(YkSettings.hideStories, R.string.YkModHideStories));
+        items.add(check(YkSettings.hidePhone, R.string.YkModHidePhone));
+        items.add(check(YkSettings.showProfileId, R.string.YkModShowProfileId));
+        items.add(UItem.asShadow(getString(R.string.YkModLookInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModNetwork)));
+        items.add(check(YkSettings.fastDownload, R.string.YkModFastDownload));
+        items.add(UItem.asShadow(getString(R.string.YkModNetworkInfo)));
+    }
+
+    /** A row's id is its setting's place in SETTINGS, plus one. */
+    private static UItem check(BooleanSetting setting, int text) {
+        int id = 0;
+        for (int i = 0; i < SETTINGS.length; i++) {
+            if (SETTINGS[i] == setting) {
+                id = i + 1;
+                break;
+            }
+        }
+        return UItem.asCheck(id, getString(text)).setChecked(setting.get());
+    }
+
+    @Override
+    protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id < 1 || item.id > SETTINGS.length) {
+            return;
+        }
+        SETTINGS[item.id - 1].toggle();
+        listView.adapter.update(true);
+    }
+
+    @Override
+    protected boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        return false;
+    }
+}

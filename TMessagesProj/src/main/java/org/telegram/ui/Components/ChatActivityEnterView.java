@@ -215,6 +215,8 @@ import org.telegram.ui.iv.BlockRow;
 import org.telegram.ui.iv.RichEditor;
 import org.telegram.ui.iv.RichHtml;
 import org.telegram.ui.iv.RichMessageConvert;
+import org.telegram.utils.settings.BooleanSetting;
+import org.telegram.utils.settings.YkSettings;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -7581,6 +7583,19 @@ public class ChatActivityEnterView extends FrameLayout implements
         return false;
     }
 
+    /** Asks before sending when the setting is on. Returns false when there is nothing to ask. */
+    private boolean confirmSend(BooleanSetting setting, int question, Runnable onConfirmed) {
+        if (!setting.get() || parentActivity == null) {
+            return false;
+        }
+        new AlertDialog.Builder(parentActivity, resourcesProvider)
+            .setTitle(LocaleController.getString(question))
+            .setPositiveButton(LocaleController.getString(R.string.Send), (dialog, which) -> onConfirmed.run())
+            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+            .show();
+        return true;
+    }
+
     public static boolean checkPremiumAnimatedEmoji(int currentAccount, long dialogId, BaseFragment parentFragment, FrameLayout container, CharSequence message) {
         if (message == null || parentFragment == null) {
             return false;
@@ -12612,7 +12627,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 delegate.onMessageSend(null, notify, scheduleDate, 0, 0);
                             }
                         };
-                        if (!showConfirmAlert(runnable)) {
+                        if (!showConfirmAlert(runnable) && !confirmSend(YkSettings.confirmGif, R.string.YkModConfirmGifQuestion, runnable)) {
                             runnable.run();
                         }
                     });
@@ -12886,7 +12901,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                 };
-                if (!showConfirmAlert(runnable)) {
+                if (!showConfirmAlert(runnable) && !confirmSend(YkSettings.confirmSticker, R.string.YkModConfirmStickerQuestion, runnable)) {
                     runnable.run();
                 }
             });

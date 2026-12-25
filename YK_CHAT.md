@@ -10,6 +10,15 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 - Kontaktlar akkaunt turi: `uz.yk.chat`
 - `BuildVars.java`: rasmiy API kalit olib tashlandi, yangilanish tekshiruvi, Google Play toʻlovlari va passkey oʻchirildi
 
+## YK Mod (Sozlamalar → YK Mod)
+- Xabarlar: soniyali vaqt, toʻliq sonlar, ✎ belgisi, ulashish tugmasini yashirish, surganda klaviaturani yopish, stiker oʻlchami
+- Xabar menyusi: Tafsilotlar (ID, aniq vaqt, fayl maʼlumoti, DC) va Takrorlash
+- Stiker va GIF yuborishdan oldin soʻrash
+- Hikoyalar qatorini va oʻz raqamini ekranda yashirish, profil menyusida ID
+- Fayllarni tezroq yuklab olish
+
+Sozlamalar `YkSettings.java` da, sahifa `YkModSettingsActivity.java` da, matnlar `yk_strings.xml` da.
+
 ## Yigʻishdan oldin (majburiy)
 1. https://my.telegram.org ga telefon raqamingiz bilan kiring → **API development tools** → ilova yarating.
    `api_id` va `api_hash` ni `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java` dagi

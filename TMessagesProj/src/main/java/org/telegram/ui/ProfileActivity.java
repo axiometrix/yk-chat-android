@@ -327,6 +327,7 @@ import org.telegram.ui.bots.ChannelAffiliateProgramsFragment;
 import org.telegram.ui.bots.SetupEmojiStatusSheet;
 import org.telegram.ui.community.CommunitySheet;
 import org.telegram.ui.QrShare.QrShareActivity;
+import org.telegram.utils.settings.YkSettings;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -608,6 +609,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int edit_color = 40;
     private final static int edit_profile = 41;
     private final static int copy_link_profile = 42;
+    private final static int yk_copy_id = 1000;
     private final static int set_username = 43;
     private final static int bot_privacy = 44;
     private final static int delete_group = 45;
@@ -2834,6 +2836,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 //                        return;
 //                    }
                     presentFragment(new PeerColorActivity(0).startOnProfile().setOnApplied(ProfileActivity.this));
+                } else if (id == yk_copy_id) {
+                    if (AndroidUtilities.addToClipboard(String.valueOf(getProfileId()))) {
+                        BulletinFactory.of(ProfileActivity.this).createCopyBulletin(getString(R.string.TextCopied)).show();
+                    }
                 } else if (id == copy_link_profile) {
                     TLRPC.User user = getMessagesController().getUser(userId);
                     if (AndroidUtilities.addToClipboard(getMessagesController().linkPrefix + "/" + UserObject.getPublicUsername(user))) {
@@ -11069,7 +11075,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
                 infoStartRow = rowCount;
-                if (!isBot && (hasPhone || !hasInfo)) {
+                if (!isBot && (hasPhone || !hasInfo) && !(YkSettings.hidePhone.get() && userId == getUserConfig().getClientUserId())) {
                     phoneRow = rowCount++;
                 }
                 if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
@@ -12299,6 +12305,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         return color;
     }
 
+    private long getProfileId() {
+        return userId != 0 ? userId : chatId;
+    }
+
     private void createActionBarMenu(boolean animated) {
         if (actionBar == null || otherItem == null) {
             return;
@@ -12551,6 +12561,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 otherItem.addSubItem(leave_group, R.drawable.msg_leave, LocaleController.getString(R.string.DeleteAndExit));
                 leaveAction = true;
             }
+        }
+
+        if (YkSettings.showProfileId.get() && getProfileId() != 0) {
+            otherItem.addSubItem(yk_copy_id, R.drawable.msg_copy, "ID: " + getProfileId());
         }
 
         if (imageUpdater != null) {

@@ -271,6 +271,7 @@ import org.telegram.ui.community.CommunityUtils;
 import org.telegram.ui.community.cells.CommunityRequestsCell;
 import org.telegram.utils.glass.GlassEngine;
 import org.telegram.utils.glass.positions.GlassPositionsMerger;
+import org.telegram.utils.settings.YkSettings;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -12435,6 +12436,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else {
             newVisibility = !onlySelfStories && getStoriesController().hasStories();
             onlySelfStories = getStoriesController().hasOnlySelfStories();
+        }
+        if (YkSettings.hideStories.get() && !isArchive()) {
+            newVisibility = false;
+            onlySelfStories = false;
         }
 
         hasOnlySlefStories = onlySelfStories;
