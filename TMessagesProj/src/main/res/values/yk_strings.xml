@@ -4,7 +4,7 @@
     <string name="YkMod">YK Mod</string>
     <string name="YkModInfo">Qoʻshimcha funksiyalar</string>
 
-    <string name="YkModGhost">Ghost mode</string>
+    <string name="YkModGhost">Ghost rejim</string>
     <string name="YkModGhostRead">«Oʻqildi» belgisini yubormaslik</string>
     <string name="YkModGhostOnline">Online holatini yashirish</string>
     <string name="YkModGhostTyping">«Yozyapti» holatini yubormaslik</string>
@@ -20,7 +20,7 @@
     <string name="YkModTimeWithSeconds">Vaqtni soniyasi bilan koʻrsatish</string>
     <string name="YkModExactNumbers">Sonlarni toʻliq koʻrsatish</string>
     <string name="YkModEditedIcon">«Tahrirlangan» oʻrniga ✎ belgisi</string>
-    <string name="YkModHideShareButton">Xabar yonidagi ulashish tugmasini yashirish</string>
+    <string name="YkModHideShareButton">Ulashish tugmasini yashirish</string>
     <string name="YkModHideKeyboardOnScroll">Chatni surganda klaviaturani yopish</string>
     <string name="YkModPriceInSom">Narxni soʻmda koʻrsatish</string>
     <string name="YkModMessagesInfo">Narx: xabardagi 100$ yoki 50 yevroga bossangiz, Markaziy bank kursi boʻyicha soʻmda chiqadi. Toʻliq son: 12.3K oʻrniga 12345 koʻrinadi.</string>
@@ -46,9 +46,9 @@
     <string name="YkModLook">Koʻrinish va maxfiylik</string>
     <string name="YkModHideStories">Hikoyalar qatorini yashirish</string>
     <string name="YkModHidePhone">Raqamimni ilovada yashirish</string>
-    <string name="YkModOwnStar">Ismim yonida premium yulduzchasi (faqat menga koʻrinadi)</string>
+    <string name="YkModOwnStar">Ismim yonida premium yulduzcha</string>
     <string name="YkModShowProfileId">Profil menyusida ID raqami</string>
-    <string name="YkModLookInfo">Raqam faqat shu telefon ekranida yashiriladi. Uni boshqalardan yashirish uchun «Maxfiylik» sozlamasidan foydalaning.</string>
+    <string name="YkModLookInfo">Yulduzcha faqat sizga koʻrinadi. Raqam faqat shu telefon ekranida yashiriladi. Uni boshqalardan yashirish uchun «Maxfiylik» sozlamasidan foydalaning.</string>
 
     <string name="YkModNetwork">Tarmoq</string>
     <string name="YkModFastDownload">Fayllarni tezroq yuklab olish</string>
@@ -104,4 +104,5 @@
     <string name="YkIconNeon">Neon</string>
     <string name="YkIconGlass">Shisha</string>
     <string name="YkIconSamarkand">Samarqand</string>
+    <string name="YkIntroMessage">**Telegram** API asosida ishlaydigan\n**tez** va **bepul** ilova.</string>
 </resources>

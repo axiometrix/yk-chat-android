@@ -6,7 +6,8 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 ## Nimalar oʻzgartirildi
 - Ilova nomi: **YK Chat** (barcha tillarda `AppName`)
 - Paket nomi (applicationId): `uz.yk.chat` (`gradle.properties` → `APP_PACKAGE`)
-- Logo: barcha ishga tushirish ikonkalari YK logosiga almashtirildi (Telegram samolyoti olib tashlandi)
+- Logo: ishga tushirish ikonkalari, kirish ekrani, bildirishnoma belgisi va shartlar oynasi YK logosiga almashtirildi (Telegram samolyoti olib tashlandi)
+- Ilovaning oʻzi haqidagi matnlarda «Telegram» oʻrniga «YK Chat» chiqadi (`YkName.java`); tarmoq, akkaunt va xizmatlar haqidagi matnlar oʻzgarmagan
 - Kontaktlar akkaunt turi: `uz.yk.chat`
 - Pastki menyu: Qoʻngʻiroqlar, Chatlar, Sozlamalar, Profil va alohida qidiruv tugmasi (`MainTabsActivity.java`). Kontaktlar chatlar roʻyxatidagi uch nuqta ichida
 - `BuildVars.java`: rasmiy API kalit olib tashlandi, yangilanish tekshiruvi, Google Play toʻlovlari va passkey oʻchirildi
@@ -14,6 +15,8 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 ## YK Mod (Sozlamalar → YK Mod)
 - Xabarlar: soniyali vaqt, toʻliq sonlar, ✎ belgisi, ulashish tugmasini yashirish, surganda klaviaturani yopish, stiker oʻlchami
 - Xabar menyusi: Tafsilotlar (ID, aniq vaqt, fayl maʼlumoti, DC) va Takrorlash
+- Narxni soʻmda koʻrish: xabardagi 100$, 50 yevro kabi narx bosilsa, Markaziy bank (cbu.uz) kursi boʻyicha soʻmda chiqadi (`PriceFinder.java`, `YkCurrencyRates.java`, `YkPriceMenu.java`)
+- Lotin ↔ kirill: xabarni yoki butun chatni boshqa alifboda koʻrsatadi, yozayotgan matnni ham oʻgiradi (`UzbekScript.java`, `YkScripts.java`)
 - Stiker va GIF yuborishdan oldin soʻrash
 - Hikoyalar qatorini va oʻz raqamini ekranda yashirish, profil menyusida ID
 - Fayllarni tezroq yuklab olish
@@ -22,9 +25,13 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 - Xabarni faqat boshqalardan o'chirib, o'zida saqlab qolish (o'chirish oynasidagi belgi; shaxsiy chat va oddiy guruhlar)
 - Tahrirlangan xabarlarning oldingi matnlari, `YkEditHistory.java`
 - Shisha tiniqligi: shaffof panellar, chetida nur sinishi (Android 13+), `ClearGlass.java` va `liquid_glass_shader.agsl`
-- Ghost mode: «oʻqildi», online va «yozyapti» holatlarini yubormaslik (odatda oʻchiq). Telegram API qoidalarining 1.4-bandi buni taqiqlaydi, API kalit oʻchirilishi mumkin.
+- Ghost rejim: «oʻqildi», online va «yozyapti» holatlarini yubormaslik (odatda oʻchiq). Telegram API qoidalarining 1.4-bandi buni taqiqlaydi, API kalit oʻchirilishi mumkin.
 
 Sozlamalar `YkSettings.java` da, sahifa `YkModSettingsActivity.java` da, matnlar `yk_strings.xml` da.
+
+## GitHub’da APK yigʻish
+Actions → **APK yigʻish** → Run workflow. `release` turi tez ishlaydigan tayyor ilova, `debug` sinov uchun. Ikkalasining paket nomi
+(`uz.yk.chat.beta`) va kaliti bir xil: biri ikkinchisining ustiga oʻrnatiladi, qayta kirish shart emas. APK ish sahifasining pastida: `YKChat-apk`.
 
 ## Yigʻishdan oldin (majburiy)
 1. https://my.telegram.org ga telefon raqamingiz bilan kiring → **API development tools** → ilova yarating.

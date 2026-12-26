@@ -148,6 +148,9 @@ android {
         minSdkVersion 23
         targetSdkVersion 36
 
+        // YK Chat: the number of the build that made the APK, 0 for a build at home
+        buildConfigField "int", "YK_BUILD", (project.findProperty('YK_BUILD') ?: '0').toString()
+
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
         multiDexEnabled true

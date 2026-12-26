@@ -97,11 +97,13 @@ android {
             debuggable false
             jniDebuggable false
             signingConfig signingConfigs.release
+            // YK Chat: -PYK_APP_SUFFIX=.beta makes an APK that installs over the first (debug) ones, so nobody has to log in again
+            applicationIdSuffix project.findProperty('YK_APP_SUFFIX') ?: ''
             minifyEnabled true
             shrinkResources true
             multiDexEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
-            ndk.debugSymbolLevel = 'FULL'
+            ndk.debugSymbolLevel = 'NONE'
         }
     }
 

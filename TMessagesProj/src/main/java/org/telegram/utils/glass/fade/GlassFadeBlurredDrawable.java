@@ -28,6 +28,7 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.utils.GradientProtectionDrawable;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.utils.glass.source.GlassSourceColor;
+import org.telegram.utils.glass.ClearGlass;
 import org.telegram.utils.glass.GlassDrawable;
 import org.telegram.utils.glass.GlassSettings;
 import org.telegram.utils.glass.source.GlassSource;
@@ -39,6 +40,8 @@ import java.util.Arrays;
 public class GlassFadeBlurredDrawable extends GlassDrawable {
     private static final int LEGACY_DOWNSAMPLE = 5;
     private static final int DOWNSAMPLED_NODE_PADDING = 1;
+    /** The usual blur of {@link org.telegram.utils.glass.GlassCaptureSourceCanvas.SourceIndex#BLURRED}, dp. */
+    private static final float SOURCE_BLUR = 7;
 
     private enum SourceType {
         DEFAULT,
@@ -577,6 +580,9 @@ public class GlassFadeBlurredDrawable extends GlassDrawable {
             canvas.drawRect(0f, 0f, width, height, maskPaint);
             canvas.restore();
             contentNode.endRecording();
+            final float missingBlur = useDownsampledSource ? ClearGlass.missingBlur(SOURCE_BLUR, downsample) : 0;
+            contentNode.setRenderEffect(missingBlur > 0 ? RenderEffect.createBlurEffect(
+                    missingBlur, missingBlur, Shader.TileMode.CLAMP) : null);
 
             shaderDirty = false;
         }
@@ -694,6 +700,11 @@ public class GlassFadeBlurredDrawable extends GlassDrawable {
                     || effectPoolOffsetY[effectIndex] != shaderOffsetY) {
                 runtimeShader.setFloatUniform("shader_offset", shaderOffsetX, shaderOffsetY);
                 effect = RenderEffect.createRuntimeShaderEffect(runtimeShader, "content");
+                final float missingBlur = useDownsampledSource ? ClearGlass.missingBlur(SOURCE_BLUR, downsample) : 0;
+                if (missingBlur > 0) {
+                    effect = RenderEffect.createChainEffect(effect, RenderEffect.createBlurEffect(
+                            missingBlur, missingBlur, Shader.TileMode.CLAMP));
+                }
                 effectPool[effectIndex] = effect;
                 effectPoolOffsetX[effectIndex] = shaderOffsetX;
                 effectPoolOffsetY[effectIndex] = shaderOffsetY;

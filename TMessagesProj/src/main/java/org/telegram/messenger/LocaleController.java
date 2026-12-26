@@ -4796,6 +4796,11 @@ public class LocaleController {
 
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
+        return YkName.inText(stringRes, findString(key, stringRes, fallback));
+    }
+
+    @Nullable
+    private String findString(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 

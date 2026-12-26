@@ -2,11 +2,20 @@ name: APK yig'ish
 
 on:
   workflow_dispatch:
+    inputs:
+      type:
+        description: "release: tez, tayyor ilova. debug: sinov uchun, sekinroq"
+        type: choice
+        options: [release, debug]
+        default: release
   push:
     branches: [main]
 
+env:
+  YK_TYPE: ${{ inputs.type || 'release' }}
+
 concurrency:
-  group: build-apk
+  group: build-apk-${{ inputs.type || 'release' }}
   cancel-in-progress: true
 
 jobs:
@@ -70,16 +79,31 @@ jobs:
           find TMessagesProj/jni "$ANDROID_HOME/ndk/27.2.12479018" "$ANDROID_HOME/cmake/3.22.1" -type f -print0 \
             | xargs -0 touch -h -d '2020-01-01 00:00:00'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: cxx
         with:
           path: |
             TMessagesProj/.cxx
             TMessagesProj/build/intermediates/cxx
-          key: cxx-arm64-debug-${{ hashFiles('TMessagesProj/jni/**', 'TMessagesProj/build.gradle') }}
+          key: cxx-arm64-${{ env.YK_TYPE }}-${{ hashFiles('TMessagesProj/jni/**', 'TMessagesProj/build.gradle') }}
 
-      # a normal installable build (no android.injected.* flags: those make a "test only" APK the phone refuses)
+      # on its own, so that its objects are kept even when something after it fails
+      - name: Build the C++ part
+        if: steps.cxx.outputs.cache-hit != 'true'
+        run: ./gradlew ":TMessagesProj:externalNativeBuild${YK_TYPE^}" --no-daemon --stacktrace
+
+      - uses: actions/cache/save@v4
+        if: steps.cxx.outputs.cache-hit != 'true'
+        with:
+          path: |
+            TMessagesProj/.cxx
+            TMessagesProj/build/intermediates/cxx
+          key: ${{ steps.cxx.outputs.cache-primary-key }}
+
+      # a normal installable build (no android.injected.* flags: those make a "test only" APK the phone refuses).
+      # Both types have the same package name and key: one installs over the other and nobody has to log in again.
       - name: Build APK (arm64)
-        run: ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
+        run: ./gradlew ":TMessagesProj_App:assembleAfat${YK_TYPE^}" -PYK_APP_SUFFIX=.beta -PYK_BUILD=${{ github.run_number }} --no-daemon --stacktrace
 
       - name: Collect APK
         run: |

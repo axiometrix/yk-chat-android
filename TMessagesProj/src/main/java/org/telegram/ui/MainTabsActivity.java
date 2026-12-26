@@ -1172,11 +1172,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
                 accountSwitchHint = new HintView2(getContext(), HintView2.DIRECTION_BOTTOM);
                 accountSwitchHint.setTranslationY(-navigationBarHeight + dp(4));
-                accountSwitchHint.setPadding(dp(7.33f), 0, dp(7.33f), 0);
+                // YK Chat: ends before the round button of the chats, which would cover its text
+                final float right = 7.33f + 72;
+                accountSwitchHint.setPadding(dp(7.33f), 0, dp(right), 0);
                 accountSwitchHint.setMultilineText(false);
                 accountSwitchHint.setCloseButton(true);
                 accountSwitchHint.setText(getString(R.string.SwitchAccountHint));
-                accountSwitchHint.setJoint(1, -translate + 7.33f);
+                accountSwitchHint.setJoint(1, -translate + right);
                 contentView.addView(accountSwitchHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 0, 0, 0, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
                 accountSwitchHint.setOnHiddenListener(() -> AndroidUtilities.removeFromParent(accountSwitchHint));
                 accountSwitchHint.setDuration(8000);

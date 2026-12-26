@@ -5,6 +5,7 @@ import android.os.Build;
 
 import androidx.annotation.RequiresApi;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.utils.RenderNodeEffects;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.utils.settings.YkSettings;
@@ -32,6 +33,12 @@ public final class ClearGlass {
     /** The blur of the usual glass in dp, less for a clear one. */
     public static float blur(float usual) {
         return usual + (1.5f - usual) * CLARITY;
+    }
+
+    /** The fades under the headers stay soft, or the scrolled texts would mix with the titles: the blur that is missing there, in px. */
+    public static float missingBlur(float usual, int downsample) {
+        final float left = blur(usual);
+        return isEnabled() && left < usual ? AndroidUtilities.dpf2((float) Math.sqrt(usual * usual - left * left)) / downsample : 0;
     }
 
     /** A weaker blur needs a finer source. */
