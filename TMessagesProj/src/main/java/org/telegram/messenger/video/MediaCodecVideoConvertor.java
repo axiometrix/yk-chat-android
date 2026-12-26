@@ -528,6 +528,16 @@ public class MediaCodecVideoConvertor {
                                         hdrFragmentShader(originalWidth, originalHeight, resultWidth, resultHeight, false, hdrInfo, 8, rotationValue == 90 || rotationValue == 270),
                                         false
                                 );
+                            } else if (isRound && cropState != null) {
+                                final int scaledWidth = Math.round(resultWidth * cropState.cropScale);
+                                final int scaledHeight = Math.round(resultHeight * cropState.cropScale);
+                                if (Math.max(scaledWidth, scaledHeight) / (float) Math.max(originalHeight, originalWidth) < 0.9f) {
+                                    outputSurface.changeFragmentShader(
+                                            createFragmentShader(originalWidth, originalHeight, scaledWidth, scaledHeight, true, 8, rotationValue == 90 || rotationValue == 270),
+                                            createFragmentShader(originalWidth, originalHeight, scaledWidth, scaledHeight, false, 8, rotationValue == 90 || rotationValue == 270),
+                                            false
+                                    );
+                                }
                             } else if (!isRound && Math.max(resultHeight, resultHeight) / (float) Math.max(originalHeight, originalWidth) < 0.9f) {
                                 outputSurface.changeFragmentShader(
                                         createFragmentShader(originalWidth, originalHeight, resultWidth, resultHeight, true, 8, rotationValue == 90 || rotationValue == 270),

@@ -104,5 +104,9 @@
     <string name="YkIconNeon">Neon</string>
     <string name="YkIconGlass">Shisha</string>
     <string name="YkIconSamarkand">Samarqand</string>
+    <string name="YkSendAsRoundVideo">Dumaloq video qilib yuborish</string>
+    <string name="YkRoundVideoHint">Oʻrta qismi olinadi</string>
+    <string name="YkRoundVideoHintLong">Oʻrta qismi, birinchi 60 soniyasi</string>
+    <string name="YkRoundVideoError">Bu videoni dumaloq qilib boʻlmadi</string>
     <string name="YkIntroMessage">**Telegram** API asosida ishlaydigan\n**tez** va **bepul** ilova.</string>
 </resources>

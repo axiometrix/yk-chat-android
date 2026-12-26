@@ -194,6 +194,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.messenger.WebFile;
+import org.telegram.messenger.YkRoundVideo;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.camera.Size;
 import org.telegram.messenger.chromecast.ChromecastController;
@@ -2994,6 +2995,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         default boolean canSchedule() { return false; }
         default boolean canSetTimer() { return false; }
         default boolean canSendAsFile() { return true; }
+        default boolean canSendAsRoundVideo() { return false; }
 
         default boolean forceAllInGroup() {
             return false;
@@ -7450,6 +7452,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             final boolean showSchedule = !canEdit && canScheduleMessage && !hasTtl;
             final boolean showWithoutSound = !(canEdit && canReplace) && !userIsSelf;
             final boolean multipleSelected = placeProvider != null && placeProvider.getSelectedCount() > 1;
+            final Collection<?> roundVideos = getItemsToSendAsRoundVideo();
 
             final ItemOptions options = ItemOptions.makeOptions(containerView, new DarkThemeResourceProvider(), view)
                 .addIf(showSendAsFile, R.drawable.msg_sendfile, getString(multipleSelected ? R.string.SendAsFiles : R.string.SendAsFile), () -> sendPressed(true, 0, 0, false, true, false))
@@ -7457,6 +7460,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 .addIf(canReplace, R.drawable.msg_replace, getString(R.string.ReplacePhoto), this::replacePressed)
                 .addIf(showSchedule, R.drawable.msg_calendar2, getString(userIsSelf ? R.string.SetReminder : R.string.ScheduleMessage), this::showScheduleDatePickerDialog)
                 .addIf(showWithoutSound, R.drawable.input_notify_off, getString(R.string.SendWithoutSound), () -> sendPressed(false, 0, 0));
+            if (YkRoundVideo.areVideos(roundVideos)) {
+                options.add(R.drawable.input_video, getString(R.string.YkSendAsRoundVideo), YkRoundVideo.getHint(roundVideos), this::sendAsRoundVideo);
+            }
 
             if (options.getItemsCount() == 0) return false;
 
@@ -7989,6 +7995,35 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
     private void replacePressed() {
         sendPressed(false, 0, 0, true, false, false);
+    }
+
+    private boolean sendingAsRoundVideo;
+
+    /** True only while the provider is told to send: the chosen videos then go out as round messages. */
+    public boolean isSendingAsRoundVideo() {
+        return sendingAsRoundVideo;
+    }
+
+    private void sendAsRoundVideo() {
+        sendingAsRoundVideo = true;
+        try {
+            sendPressed(true, 0, 0);
+        } finally {
+            sendingAsRoundVideo = false;
+        }
+    }
+
+    /** What the send button would send now, or nothing where round videos are not possible. */
+    private Collection<?> getItemsToSendAsRoundVideo() {
+        if (placeProvider == null || sendPhotoType != 0 || !placeProvider.canSendAsRoundVideo() || currentIndex < 0 || currentIndex >= imagesArrLocals.size()) {
+            return Collections.emptyList();
+        }
+        final Object current = imagesArrLocals.get(currentIndex);
+        if (isCurrentVideo && current instanceof MediaController.MediaEditState) {
+            ((MediaController.MediaEditState) current).editedInfo = getCurrentVideoEditedInfo();
+        }
+        final HashMap<Object, Object> selected = placeProvider.getSelectedPhotos();
+        return selected == null || selected.isEmpty() ? Collections.singletonList(current) : selected.values();
     }
 
     private void sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean replace, boolean forceDocument, boolean confirmed) {

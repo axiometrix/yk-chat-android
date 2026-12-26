@@ -197,6 +197,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
+import org.telegram.messenger.YkRoundVideo;
 import org.telegram.messenger.YkScripts;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.camera.CameraView;
@@ -13168,6 +13169,11 @@ public class ChatActivity extends BaseFragment implements
                     if (editingMessageObject != null && editingMessageObject.messageOwner != null) {
                         editingMessageObject.messageOwner.invert_media = invertMedia;
                     }
+                    if (button == ChatAttachAlert.BUTTON_ROUND_VIDEO) {
+                        chatAttachAlert.dismiss(true);
+                        sendRoundVideos(notify, scheduleDate, scheduleRepeatPeriod, payStars);
+                        return;
+                    }
                     if (button == 8 || button == 7 || button == 4 && !chatAttachAlert.getPhotoLayout().getSelectedPhotos().isEmpty()) {
                         if (chatAttachAlert != null && button != 8) {
                             chatAttachAlert.dismiss(true);
@@ -13282,6 +13288,60 @@ public class ChatActivity extends BaseFragment implements
                     ChatActivity.this.doOnIdle(runnable);
                 }
             });
+        }
+    }
+
+    /** Sends the videos chosen in the attach sheet as round messages. */
+    private void sendRoundVideos(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars) {
+        final HashMap<Object, Object> photos = chatAttachAlert.getPhotoLayout().getSelectedPhotos();
+        final ArrayList<YkRoundVideo.Source> videos = new ArrayList<>();
+        CharSequence text = "";
+        for (Object key : chatAttachAlert.getPhotoLayout().getSelectedPhotosOrder()) {
+            final MediaController.PhotoEntry entry = (MediaController.PhotoEntry) photos.get(key);
+            if (entry == null || !entry.isVideo || entry.path == null) {
+                continue;
+            }
+            videos.add(new YkRoundVideo.Source(entry.path, entry.editedInfo, entry.ttl));
+            if (TextUtils.isEmpty(text) && !TextUtils.isEmpty(entry.caption)) {
+                text = ChatActivityEnterView.applyMessageEntities(entry.entities, entry.caption, chatActivityEnterView.getEditField().getPaint().getFontMetricsInt());
+            }
+            entry.reset();
+        }
+        if (videos.isEmpty()) {
+            return;
+        }
+
+        final MessageObject replyTo = replyingMessageObject;
+        final MessageObject thread = getThreadMessage();
+        final ReplyQuote quote = replyingQuote;
+        final SendMessageChatArguments chatArguments = getMessageChatSendParams();
+        final long monoForumPeerId = getSendMonoForumPeerId();
+        final MessageSuggestionParams suggestion = messageSuggestionParams;
+        YkRoundVideo.prepare(getAccountInstance(), videos, dialog_id, new YkRoundVideo.Listener() {
+            @Override
+            public void onReady(TLRPC.TL_document document, VideoEditedInfo video, String outputPath, int ttl) {
+                final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(document, video, outputPath, dialog_id, replyTo, thread, null, null, null, new HashMap<>(), notify, scheduleDate, scheduleRepeatPeriod, ttl, null, null, false, false);
+                params.replyQuote = quote;
+                params.sendMessageChatArguments = chatArguments;
+                params.payStars = payStars;
+                params.monoForumPeer = monoForumPeerId;
+                params.suggestionParams = suggestion;
+                getSendMessagesHelper().sendMessage(params);
+            }
+
+            @Override
+            public void onFailed() {
+                if (getContext() != null) {
+                    BulletinFactory.of(ChatActivity.this).createErrorBulletin(getString(R.string.YkRoundVideoError)).show();
+                }
+            }
+        });
+        afterMessageSend();
+        // Round messages can't have a caption, so the text goes to the message field instead of getting lost
+        chatActivityEnterView.setFieldText(text);
+        if (scheduleDate != 0) {
+            scheduledMessagesCount = Math.max(0, scheduledMessagesCount) + videos.size();
+            updateScheduledInterface(true);
         }
     }
 

@@ -111,6 +111,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
+import org.telegram.messenger.YkRoundVideo;
 import org.telegram.messenger.utils.EphemeralMessagesHelper;
 import org.telegram.messenger.utils.FBool;
 import org.telegram.messenger.utils.GradientProtectionDrawable;
@@ -682,6 +683,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
 
         FragmentFloatingButton.setAnimatedVisibility(moveCaptionButton, factor);
     }
+
+    /** Like the send button (7), but the chosen videos go out as round messages. */
+    public static final int BUTTON_ROUND_VIDEO = 1007;
 
     public interface ChatAttachViewDelegate {
         default boolean selectItemOnClicking() {
@@ -4011,6 +4015,15 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                     }
                 });
             }
+            if (editingMessageObject == null && (currentAttachLayout == photoLayout || currentAttachLayout == photoPreviewLayout) && YkRoundVideo.canSendTo(chatActivity) && YkRoundVideo.areVideos(photoLayout.getSelectedPhotos().values())) {
+                options.add(R.drawable.input_video, getString(R.string.YkSendAsRoundVideo), YkRoundVideo.getHint(photoLayout.getSelectedPhotos().values()), () -> {
+                    final boolean shownDialog = sendRoundVideos();
+                    if (messageSendPreview != null) {
+                        messageSendPreview.dismiss(!shownDialog);
+                        messageSendPreview = null;
+                    }
+                });
+            }
             if (editingMessageObject == null && canHaveStars && chatActivity != null && ChatObject.isChannelAndNotMegaGroup(chatActivity.getCurrentChat()) && chatActivity.getCurrentChatInfo() != null && chatActivity.getCurrentChatInfo().paid_media_allowed) {
                 ActionBarMenuSubItem item = options.add(R.drawable.menu_feature_paid, getString(R.string.PaidMediaButton), null).getLast();
                 item.setOnClickListener(v -> {
@@ -4483,6 +4496,17 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             return;
         }
         currentAttachLayout.applyCaption(getCommentView().getText());
+    }
+
+    private boolean sendRoundVideos() {
+        if (buttonPressed) {
+            return false;
+        }
+        applyCaption();
+        return AlertsCreator.ensurePaidMessageConfirmation(currentAccount, getDialogId(), photoLayout.getSelectedPhotos().size() + getAdditionalMessagesCount(), payStars -> {
+            setButtonPressed(true);
+            delegate.didPressedButton(BUTTON_ROUND_VIDEO, true, true, 0, 0, 0, false, false, payStars);
+        });
     }
 
     private boolean sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia) {
