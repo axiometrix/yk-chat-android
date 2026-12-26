@@ -82,6 +82,7 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
     private RadialProgressView progressView;
     private TextView progressText;
     private TextView retryButton;
+    private LinearLayout content;
     private LinearLayout controls;
     private TextView namesButton;
     private final ArrayList<View> styleViews = new ArrayList<>();
@@ -143,7 +144,7 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
         });
 
         root = new RootView(context);
-        final LinearLayout layout = new LinearLayout(context);
+        final LinearLayout layout = content = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.addView(actionBar, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
@@ -249,7 +250,6 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
         }
         style = value;
         root.invalidate();
-        setNavigationBarColor(getNavigationBarColor());
         for (View view : styleViews) {
             view.invalidate();
         }
@@ -456,6 +456,35 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
     @Override
     public int getNavigationBarColor() {
         return ColorUtils.blendARGB(style.middle, 0xFF000000, .55f);
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
+    @Override
+    public boolean drawEdgeNavigationBar() {
+        return false;
+    }
+
+    @Override
+    public void onInsets(int left, int top, int right, int bottom) {
+        content.setPadding(0, 0, 0, bottom);
+    }
+
+    @Override
+    public void onBecomeFullyVisible() {
+        super.onBecomeFullyVisible();
+        AndroidUtilities.setLightNavigationBar(getParentActivity(), false);
+    }
+
+    @Override
+    public void onBecomeFullyHidden() {
+        super.onBecomeFullyHidden();
+        if (getParentActivity() instanceof LaunchActivity) {
+            ((LaunchActivity) getParentActivity()).checkSystemBarColors(true, true, true);
+        }
     }
 
     @Override
