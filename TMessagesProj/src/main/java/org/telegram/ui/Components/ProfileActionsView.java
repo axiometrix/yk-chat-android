@@ -599,6 +599,12 @@ public class ProfileActionsView extends View {
         actions.add(action);
     }
 
+    public void addStory() {
+        final Action action = new Action(ActionButton.STORY);
+        action.key = KEY_STORY;
+        actions.add(action);
+    }
+
     public void addSettings() {
         final Action action = new Action(ActionButton.SETTINGS);
         action.key = KEY_SETTINGS;

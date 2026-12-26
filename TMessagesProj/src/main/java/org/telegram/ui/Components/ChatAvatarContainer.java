@@ -24,6 +24,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.text.Layout;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -693,7 +694,8 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             starFgItem.measure(MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
         }
         setMeasuredDimension(width, MeasureSpec.getSize(heightMeasureSpec));
-        if (lastWidth != -1 && lastWidth != width && lastWidth > width) {
+        // YK Chat: a centered name keeps its place when the menu grows, a fading copy of it would only flicker
+        if (lastWidth != -1 && lastWidth != width && lastWidth > width && !glassMode) {
             fadeOutToLessWidth(lastWidth);
         }
         SimpleTextView titleTextLargerCopyView = this.titleTextLargerCopyView.get();
@@ -793,13 +795,32 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         if (titleTextView != null) {
             titleTextView.setGravity(Gravity.CENTER_HORIZONTAL);
         }
+        // the padding on the right of a left aligned status would move a centered one off the middle
         if (subtitleTextView != null) {
             subtitleTextView.setGravity(Gravity.CENTER_HORIZONTAL);
+            subtitleTextView.setPadding(0, 0, 0, 0);
         }
         if (animatedSubtitleTextView != null) {
             animatedSubtitleTextView.setGravity(Gravity.CENTER_HORIZONTAL);
+            animatedSubtitleTextView.setPadding(0, 0, 0, 0);
         }
+        // in proportion to the smaller name
+        emojiStatusDrawable.setSize(dp(20));
         glassMode = true;
+    }
+
+    private Drawable glassMuteIcon;
+
+    /** YK Chat: on the glass the mute icon has the color of the status under the name: the gray of the chat list gets lost on it. */
+    public Drawable getMuteIcon(Drawable themed) {
+        if (!glassMode) {
+            return themed;
+        }
+        if (glassMuteIcon == null) {
+            glassMuteIcon = getResources().getDrawable(R.drawable.list_mute).mutate();
+            ThemeBind.drawableColorFilter(this, glassMuteIcon, Theme.key_actionBarDefaultSubtitle, resourcesProvider, PorterDuff.Mode.SRC_IN);
+        }
+        return glassMuteIcon;
     }
 
     @Override
@@ -1000,7 +1021,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         rightDrawableIsScam = false;
         if (scam || fake) {
             rightDrawableIsScam = true;
-            if (!(titleTextView.getRightDrawable() instanceof ScamDrawable)) {
+            if (!(titleTextView.getRightDrawable2() instanceof ScamDrawable)) {
                 ScamDrawable drawable = new ScamDrawable(11, scam ? 0 : 1);
                 drawable.setColor(getThemedColor(Theme.key_actionBarDefaultSubtitle));
                 titleTextView.setRightDrawable2(drawable);
@@ -1017,7 +1038,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             titleTextView.setRightDrawable2(verifiedDrawable);
             rightDrawableIsScamOrVerified = true;
             rightDrawable2ContentDescription = getString(R.string.AccDescrVerified);
-        } else if (titleTextView.getRightDrawable() instanceof ScamDrawable) {
+        } else if (titleTextView.getRightDrawable2() instanceof ScamDrawable) {
             titleTextView.setRightDrawable2(null);
             rightDrawableIsScamOrVerified = false;
             rightDrawable2ContentDescription = null;
@@ -1800,12 +1821,13 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         float width = 0;
 
         if (titleTextView != null) {
-            float w = titleTextView.getExactWidthIncludeDrawables();
+            // getExactWidthIncludeDrawables counts the badges twice: the pill was wider than the name and its badges
+            float w = glassMode ? Layout.getDesiredWidth(titleTextView.getText(), titleTextView.getPaint()) + titleTextView.getSideDrawablesSize() : titleTextView.getExactWidthIncludeDrawables();
             if (glassMode && titleTextView.getMeasuredWidth() > 0) w = Math.min(w, titleTextView.getMeasuredWidth());
             width = Math.max(width, w);
         }
         if (subtitleTextView != null) {
-            float w = subtitleTextView.getExactWidthIncludeDrawables();
+            float w = glassMode ? Layout.getDesiredWidth(subtitleTextView.getText(), subtitleTextView.getPaint()) + subtitleTextView.getSideDrawablesSize() : subtitleTextView.getExactWidthIncludeDrawables();
             if (glassMode && subtitleTextView.getMeasuredWidth() > 0) w = Math.min(w, subtitleTextView.getMeasuredWidth());
             width = Math.max(width, w);
         }

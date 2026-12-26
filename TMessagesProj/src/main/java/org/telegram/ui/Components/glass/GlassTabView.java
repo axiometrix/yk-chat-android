@@ -125,6 +125,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
             final float offset = (visualWidth - getMeasuredWidth()) / 2f;
             imageView.setTranslationX(offset);
             textView.setTranslationX(offset);
+            if (avatarTab) {
+                backupImageView.setTranslationX(offset);
+            }
         }
     }
 
@@ -137,7 +140,41 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     public void setGestureSelectedOverride(float gestureSelectedOverride, boolean allow) {
         this.gestureSelectedOverride = gestureSelectedOverride;
         this.hasGestureSelectedOverride = allow;
+        checkAvatarScale();
         invalidate();
+    }
+
+    /** The photo of the profile tab: selected it gets a ring, as the other icons get filled and colored. */
+    private boolean avatarTab;
+    private Paint avatarRingPaint;
+
+    private float getSelectedFactor() {
+        return hasGestureSelectedOverride ? gestureSelectedOverride : isSelectedAnimator.getFloatValue();
+    }
+
+    private void checkAvatarScale() {
+        if (avatarTab) {
+            final float scale = lerp(1f, 0.78f, MathUtils.clamp(getSelectedFactor(), 0, 1)) * attachScale;
+            backupImageView.setScaleX(scale);
+            backupImageView.setScaleY(scale);
+        }
+    }
+
+    private void drawAvatarRing(Canvas canvas) {
+        final float factor = MathUtils.clamp(getSelectedFactor(), 0, 1);
+        if (!avatarTab || factor <= 0) {
+            return;
+        }
+        if (avatarRingPaint == null) {
+            avatarRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            avatarRingPaint.setStyle(Paint.Style.STROKE);
+        }
+        avatarRingPaint.setStrokeWidth(dpf2(1.66f));
+        avatarRingPaint.setColor(Theme.multAlpha(colorSelected, factor));
+        canvas.drawCircle(
+            backupImageView.getX() + backupImageView.getWidth() / 2f,
+            backupImageView.getY() + backupImageView.getHeight() / 2f,
+            backupImageView.getWidth() / 2f, avatarRingPaint);
     }
 
     public void setSkipDrawSelector(boolean skipDrawSelector) {
@@ -171,6 +208,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         }
 
         super.dispatchDraw(canvas);
+        drawAvatarRing(canvas);
 
         if (hasCounter > 0) {
             canvas.save();
@@ -245,6 +283,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
     public void onFactorChanged(int id, float factor, float fraction, FactorAnimator callee) {
         if (id == ANIMATOR_ID_IS_SELECTED) {
             applyColors();
+            checkAvatarScale();
         }
         invalidate();
     }
@@ -430,6 +469,8 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     public static GlassTabView createAvatar(Context context, Theme.ResourcesProvider resourcesProvider, int currentAccount, @StringRes int stringRes) {
         GlassTabView tab = new GlassTabView(context);
+        tab.resourcesProvider = resourcesProvider;
+        tab.avatarTab = true;
         tab.textView.setText(LocaleController.getString(stringRes));
         tab.imageView.setVisibility(GONE);
 

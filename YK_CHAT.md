@@ -8,6 +8,7 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 - Paket nomi (applicationId): `uz.yk.chat` (`gradle.properties` → `APP_PACKAGE`)
 - Logo: barcha ishga tushirish ikonkalari YK logosiga almashtirildi (Telegram samolyoti olib tashlandi)
 - Kontaktlar akkaunt turi: `uz.yk.chat`
+- Pastki menyu: Qoʻngʻiroqlar, Chatlar, Sozlamalar, Profil va alohida qidiruv tugmasi (`MainTabsActivity.java`). Kontaktlar chatlar roʻyxatidagi uch nuqta ichida
 - `BuildVars.java`: rasmiy API kalit olib tashlandi, yangilanish tekshiruvi, Google Play toʻlovlari va passkey oʻchirildi
 
 ## YK Mod (Sozlamalar → YK Mod)

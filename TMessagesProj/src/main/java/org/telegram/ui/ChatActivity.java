@@ -20448,7 +20448,7 @@ public class ChatActivity extends BaseFragment implements
             titleHiddenRightIcon = rightIcon;
             titleHiddenRightIconColor = getThemedColor(Theme.key_windowBackgroundWhiteHintText);
         } else if (!UserObject.isReplyUser(currentUser) && (!isThreadChat() || isTopic) && isMuted) {
-            rightIcon = getThemedDrawable(Theme.key_drawable_muteIconDrawable);
+            rightIcon = avatarContainer.getMuteIcon(getThemedDrawable(Theme.key_drawable_muteIconDrawable));
         }
         Drawable leftIcon = null;
         if (currentEncryptedChat != null) {

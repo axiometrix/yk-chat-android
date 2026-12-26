@@ -93,6 +93,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
     private int lastWidth;
 
     private int offsetX;
+    /** The layout's own shift of a centered line (an RTL line starts at its right), offsetX is where the text is seen. */
+    private int layoutOffsetX;
+    /** A centered RTL line that is too long: its start, on the right, stays and the left end fades out. */
+    private boolean centeredRtlOverflow;
     private int offsetY;
     private int textWidth;
     private int totalWidth;
@@ -338,8 +342,16 @@ public class SimpleTextView extends View implements Drawable.Callback {
                 textHeight = layout.getLineBottom(0);
             }
 
+            layoutOffsetX = 0;
+            centeredRtlOverflow = false;
             if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER_HORIZONTAL) {
-                offsetX = (width - textWidth) / 2 - (int) layout.getLineLeft(0);
+                offsetX = (width - textWidth) / 2;
+                layoutOffsetX = -(int) layout.getLineLeft(0);
+                if (offsetX < 0 && (ellipsizeByGradient || scrollNonFitText)) {
+                    // too long to be centered: show it from its start, as a left aligned title does
+                    centeredRtlOverflow = ellipsizeByGradient && layout.getParagraphDirection(0) == Layout.DIR_RIGHT_TO_LEFT;
+                    offsetX = centeredRtlOverflow ? width - textWidth : 0;
+                }
             } else if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.LEFT) {
                 if (firstLineLayout != null) {
                     offsetX = -(int) firstLineLayout.getLineLeft(0);
@@ -875,7 +887,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
         if (replacedDrawable != null && replacedText != null) {
             int x = (int) (-scrollingOffset + replacingDrawableTextOffset);
             if ((gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER_HORIZONTAL) {
-                x += offsetX;
+                x += offsetX + layoutOffsetX;
             }
             int y;
             if ((gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.CENTER_VERTICAL) {
@@ -994,10 +1006,10 @@ public class SimpleTextView extends View implements Drawable.Callback {
                 wrapBackgroundDrawable.setBounds(x, 0, x + w, getMeasuredHeight());
                 wrapBackgroundDrawable.draw(canvas);
             }
-            if (offsetX + textOffsetX != 0 || offsetY != 0 || scrollingOffset != 0) {
+            if (offsetX + layoutOffsetX + textOffsetX != 0 || offsetY != 0 || scrollingOffset != 0) {
                 canvas.save();
-                canvas.translate(offsetX + textOffsetX - scrollingOffset, offsetY);
-                layoutX += offsetX + textOffsetX - scrollingOffset;
+                canvas.translate(offsetX + layoutOffsetX + textOffsetX - scrollingOffset, offsetY);
+                layoutX += offsetX + layoutOffsetX + textOffsetX - scrollingOffset;
                 layoutY += offsetY;
             }
             drawLayout(canvas);
@@ -1031,7 +1043,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
                 canvas.translate(nextScrollX, 0);
                 drawLayout(canvas);
             }
-            if (offsetX + textOffsetX != 0 || offsetY != 0 || scrollingOffset != 0) {
+            if (offsetX + layoutOffsetX + textOffsetX != 0 || offsetY != 0 || scrollingOffset != 0) {
                 canvas.restore();
             }
             if (rightDrawable != null && !rightDrawableHidden && rightDrawableScale > 0 && !rightDrawableOutside && rightDrawableInside) {
@@ -1092,10 +1104,13 @@ public class SimpleTextView extends View implements Drawable.Callback {
             } else if (ellipsizeByGradient && textDoesNotFit && fadeEllpsizePaint != null) {
                 canvas.save();
                 updateFadePaints();
-                if (!ellipsizeByGradientLeft) {
+                if (centeredRtlOverflow && !ellipsizeByGradientLeft) {
+                    canvas.translate(textOffsetX + fadeEllpsizePaintWidth, 0);
+                    canvas.scale(-1, 1);
+                } else if (!ellipsizeByGradientLeft) {
                     canvas.translate(getMaxTextWidth() - paddingRight - fadeEllpsizePaintWidth - dp(rightDrawable != null && !(rightDrawable instanceof AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable) && rightDrawableOutside ? +2 : 0), 0);
                 }
-                canvas.drawRect(textOffsetX, 0, fadeEllpsizePaintWidth, getMeasuredHeight(), fadeEllpsizePaint);
+                canvas.drawRect(ellipsizeByGradientLeft ? textOffsetX : 0, 0, fadeEllpsizePaintWidth, getMeasuredHeight(), fadeEllpsizePaint);
                 canvas.restore();
             }
             updateScrollAnimation();
@@ -1119,7 +1134,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
             leftDrawable.draw(canvas);
         }
         if (rightDrawable != null && rightDrawableOutside) {
-            int x = Math.min(textOffsetX + textWidth + drawablePadding + (scrollingOffset == 0 ? -nextScrollX : (int) -scrollingOffset) + nextScrollX, getMaxTextWidth() - paddingRight + drawablePadding);
+            int x = Math.min(getCenteredOffset() + textOffsetX + textWidth + drawablePadding + (scrollingOffset == 0 ? -nextScrollX : (int) -scrollingOffset) + nextScrollX, getMaxTextWidth() - paddingRight + drawablePadding);
             int dw = (int) (rightDrawable.getIntrinsicWidth() * rightDrawableScale);
             int dh = (int) (rightDrawable.getIntrinsicHeight() * rightDrawableScale);
             int y;
@@ -1135,7 +1150,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
         }
         if (rightDrawable2 != null && rightDrawableOutside) {
             int x = Math.min(
-                    textOffsetX + textWidth + drawablePadding + (scrollingOffset == 0 ? -nextScrollX : (int) -scrollingOffset) + nextScrollX,
+                    getCenteredOffset() + textOffsetX + textWidth + drawablePadding + (scrollingOffset == 0 ? -nextScrollX : (int) -scrollingOffset) + nextScrollX,
                     getMaxTextWidth() - paddingRight + drawablePadding
             );
             if (rightDrawable != null) {
@@ -1152,6 +1167,11 @@ public class SimpleTextView extends View implements Drawable.Callback {
             rightDrawable2.setBounds(x, y, x + dw, y + dh);
             rightDrawable2.draw(canvas);
         }
+    }
+
+    /** Where a centered line starts: the drawables outside of the text follow it (they used to stay as for a left aligned one). */
+    private int getCenteredOffset() {
+        return (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER_HORIZONTAL ? Math.max(0, offsetX) : 0;
     }
 
     public int getRightDrawableX() {

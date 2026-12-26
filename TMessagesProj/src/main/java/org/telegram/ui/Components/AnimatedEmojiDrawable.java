@@ -1174,6 +1174,10 @@ public class AnimatedEmojiDrawable extends Drawable {
             this.account = account;
         }
 
+        public void setSize(int size) {
+            this.size = size;
+        }
+
         public void setParentView(View parentView) {
             changeProgress.setParent(parentView);
             particlesAlpha.setParent(parentView);

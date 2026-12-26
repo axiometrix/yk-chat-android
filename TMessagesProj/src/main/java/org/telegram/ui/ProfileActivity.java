@@ -3967,7 +3967,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         itemOptions.show();
                         break;
                     case ProfileActionsView.KEY_SETTINGS:
-                        presentFragment(new SettingsActivity());
+                        final BaseFragment tabs = hasMainTabs && getParentLayout() != null && !getParentLayout().getFragmentStack().isEmpty()
+                            ? getParentLayout().getFragmentStack().get(getParentLayout().getFragmentStack().size() - 1) : null;
+                        if (tabs instanceof MainTabsActivity) {
+                            ((MainTabsActivity) tabs).openSettingsTab();
+                        } else {
+                            presentFragment(new SettingsActivity());
+                        }
                         break;
                 }
             });
@@ -5649,7 +5655,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     actionsView.beginApplyingActions();
                     actionsView.addCameraAction();
                     actionsView.addEditInfo();
-                    actionsView.addSettings();
+                    if (hasMainTabs && !YkSettings.hideStories.get() && getMessagesController().storiesEnabled()) {
+                        // YK Chat: the settings are the tab next to this one
+                        actionsView.addStory();
+                    } else {
+                        actionsView.addSettings();
+                    }
                     actionsView.commitActions();
                 } else {
                     writeButton.setAnimation(cameraDrawable);
