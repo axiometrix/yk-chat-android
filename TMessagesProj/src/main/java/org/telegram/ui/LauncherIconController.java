@@ -3,6 +3,14 @@ package org.telegram.ui;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
+
+import androidx.core.content.ContextCompat;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
@@ -22,6 +30,36 @@ public class LauncherIconController {
         Context ctx = ApplicationLoader.applicationContext;
         int i = ctx.getPackageManager().getComponentEnabledSetting(icon.getComponentName(ctx));
         return i == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || i == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && icon == LauncherIcon.DEFAULT;
+    }
+
+    /** YK Chat: the one on the home screen now. */
+    public static LauncherIcon getIcon() {
+        for (LauncherIcon icon : LauncherIcon.values()) {
+            if (isEnabled(icon)) {
+                return icon;
+            }
+        }
+        return LauncherIcon.DEFAULT;
+    }
+
+    /** YK Chat: a picture of the icon with round corners, as a launcher shows it. */
+    public static Bitmap draw(LauncherIcon icon, int size, float radius) {
+        final Bitmap layers = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        final Canvas canvas = new Canvas(layers);
+        // a launcher shows the middle two thirds of the layers
+        final int outside = size / 4;
+        for (int layer : new int[]{icon.background, icon.foreground}) {
+            final Drawable drawable = ContextCompat.getDrawable(ApplicationLoader.applicationContext, layer);
+            if (drawable != null) {
+                drawable.setBounds(-outside, -outside, size + outside, size + outside);
+                drawable.draw(canvas);
+            }
+        }
+        final Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setShader(new BitmapShader(layers, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        new Canvas(result).drawRoundRect(0, 0, size, size, radius, radius, paint);
+        return result;
     }
 
     public static void setIcon(LauncherIcon icon) {

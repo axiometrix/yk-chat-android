@@ -44,6 +44,11 @@ public final class YkSettings {
     /** The user's own theme, night mode and icon while one of {@link org.telegram.ui.ActionBar.YkThemes} is in use. */
     public static final StringSetting ownLook = StringSetting.of("yk_own_look", "");
 
+    /** What {@link org.telegram.messenger.YkUpdater} has found: the newest build, when it was looked for and when it was offered. */
+    public static final StringSetting updateRelease = StringSetting.of("yk_update_release", "");
+    public static final LongSetting updateChecked = LongSetting.of("yk_update_checked", 0);
+    public static final LongSetting updateOffered = LongSetting.of("yk_update_offered", 0);
+
     /** Writes to the disk what is still pending, before the process ends. */
     public static void flush() {
         SettingsPreferences.get().edit().commit();

@@ -215,7 +215,7 @@ public final class YkThemes {
             setAccent(theme, Theme.DEFALT_THEME_ACCENT_ID);
         }
         Theme.showTheme(theme, theme.currentAccentId, nightType, from);
-        if (isLookIcon(getIcon())) {
+        if (isLookIcon(LauncherIconController.getIcon())) {
             setIcon(icon);
         }
     }
@@ -227,7 +227,7 @@ public final class YkThemes {
         Theme.ThemeAccent accent = null;
         LauncherIcon icon = null;
         if (own != null) {
-            theme = Theme.getTheme(own.optString("theme"));
+            theme = Theme.getTheme(own.optString("shown", own.optString("theme")));
             icon = getIcon(own.optString("icon"));
             final JSONObject accents = own.optJSONObject("accents");
             if (theme != null && theme.themeAccentsMap != null && accents != null) {
@@ -235,11 +235,11 @@ public final class YkThemes {
             }
         }
         if (theme == null) {
-            theme = getCurrent() == null ? Theme.getCurrentTheme() : Theme.getTheme("Blue");
+            theme = getCurrent() == null ? Theme.getActiveTheme() : Theme.getTheme("Blue");
             accent = getCurrent() == null ? theme.getAccent(false) : null;
         }
         if (icon == null) {
-            icon = getCurrent() == null ? getIcon() : LauncherIcon.DEFAULT;
+            icon = getCurrent() == null ? LauncherIconController.getIcon() : LauncherIcon.DEFAULT;
         }
         final boolean dark = theme.isDark();
         int[] background = dark ? new int[]{0xFF6C7FA6, 0xFF2E344B, 0xFF7874A7, 0xFF333258} : new int[]{0xFFDBDDBB, 0xFF6BA587, 0xFFD5D88D, 0xFF88B884};
@@ -266,17 +266,20 @@ public final class YkThemes {
         final JSONObject own = new JSONObject();
         final Theme.ThemeInfo theme = Theme.getCurrentTheme();
         own.put("theme", theme.getKey());
+        // the night theme, if it is night now
+        own.put("shown", Theme.getActiveTheme().getKey());
         final JSONObject accents = new JSONObject();
         for (Look look : Look.values()) {
             accents.put(look.theme, Theme.getTheme(look.theme).currentAccentId);
         }
         accents.put(theme.getKey(), theme.currentAccentId);
+        accents.put(Theme.getActiveTheme().getKey(), Theme.getActiveTheme().currentAccentId);
         own.put("accents", accents);
         for (String name : new String[]{LAST_DAY_THEME, LAST_DARK_THEME}) {
             own.putOpt(name, themeConfig().getString(name, null));
         }
         int nightType = Theme.selectedAutoNightType;
-        LauncherIcon icon = getIcon();
+        LauncherIcon icon = LauncherIconController.getIcon();
         if (before != null) {
             // the last look was left with the app's own theme settings: the night mode it turned off and its icon stayed
             if (nightType == Theme.AUTO_NIGHT_TYPE_NONE) {
@@ -330,15 +333,6 @@ public final class YkThemes {
             }
         }
         return false;
-    }
-
-    private static LauncherIcon getIcon() {
-        for (LauncherIcon icon : LauncherIcon.values()) {
-            if (LauncherIconController.isEnabled(icon)) {
-                return icon;
-            }
-        }
-        return LauncherIcon.DEFAULT;
     }
 
     private static LauncherIcon getIcon(String name) {

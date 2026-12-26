@@ -140,6 +140,7 @@ import org.telegram.messenger.TopicsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.YkUpdater;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.utils.pip.PipCoordinator;
 import org.telegram.messenger.utils.FrameMetricsOverlayView;
@@ -221,6 +222,7 @@ import org.telegram.ui.Components.poll.PollAttachedMediaPack;
 import org.telegram.ui.Components.spoilers.SpoilerEffect2;
 import org.telegram.ui.Components.voip.VoIPHelper;
 import org.telegram.ui.Components.voip.VoIPPiPView;
+import org.telegram.ui.Components.YkUpdateSheet;
 import org.telegram.ui.Gifts.GiftSheet;
 import org.telegram.ui.Stars.ISuperRipple;
 import org.telegram.ui.Gifts.AuctionJoinSheet;
@@ -6117,8 +6119,24 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         return foundContacts;
     }
 
+    /** YK Chat: only over the main page, whatever else the user is doing goes first. */
+    private void offerYkUpdate() {
+        final BaseFragment fragment = getSafeLastFragment();
+        if (!isResumed || !YkUpdater.isTimeToOffer() || SharedConfig.isWaitingForPasscodeEnter || !(fragment instanceof MainTabsActivity || fragment instanceof DialogsActivity) || fragment.getVisibleDialog() != null) {
+            return;
+        }
+        YkUpdater.setOffered();
+        fragment.showDialog(new YkUpdateSheet(this, fragment.getResourceProvider()));
+    }
+
     private boolean firstAppUpdateCheck = true;
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
+        // YK Chat: its own releases
+        if (YkUpdater.isTimeToCheck()) {
+            YkUpdater.check(loaded -> offerYkUpdate());
+        } else {
+            offerYkUpdate();
+        }
         if (!ApplicationLoader.isStandaloneBuild() && !ApplicationLoader.isBetaBuild()) {
             return;
         }

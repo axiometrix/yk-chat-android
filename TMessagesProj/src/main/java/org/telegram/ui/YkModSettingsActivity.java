@@ -6,17 +6,22 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.View;
 
+import org.telegram.messenger.BuildConfig;
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.YkUpdater;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Cells.AppIconsSelectorCell;
 import org.telegram.ui.Cells.YkThemesCell;
+import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.ui.Components.YkUpdateSheet;
 import org.telegram.utils.font.IosFont;
 import org.telegram.utils.settings.BooleanSetting;
 import org.telegram.utils.settings.IntSetting;
@@ -33,6 +38,7 @@ public class YkModSettingsActivity extends UniversalFragment {
     /** Apart from the ids of the checks, which are places in SETTINGS. */
     private static final int ID_GLASS = 1000;
     private static final int ID_STICKER_SIZE = 1001;
+    private static final int ID_UPDATE = 1002;
 
     private static final BooleanSetting[] SETTINGS = {
         YkSettings.timeWithSeconds,
@@ -95,6 +101,11 @@ public class YkModSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        if (YkUpdater.isSupported() && YkUpdater.getRelease() != null) {
+            items.add(UItem.asButton(ID_UPDATE, R.drawable.msg_download, getString(R.string.YkModUpdateAvailable), YkUpdater.getRelease().version + " (" + YkUpdater.getRelease().build + ")").accent());
+            items.add(UItem.asShadow(null));
+        }
+
         items.add(UItem.asHeader(getString(R.string.YkModThemes)));
         items.add(UItem.asCustom(themesView, LayoutHelper.WRAP_CONTENT));
         items.add(UItem.asShadow(getString(R.string.YkModThemesInfo)));
@@ -158,6 +169,12 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(getString(R.string.YkModNetwork)));
         items.add(check(YkSettings.fastDownload, R.string.YkModFastDownload));
         items.add(UItem.asShadow(getString(R.string.YkModNetworkInfo)));
+
+        if (YkUpdater.isSupported() && YkUpdater.getRelease() == null) {
+            items.add(UItem.asHeader(getString(R.string.YkModUpdate)));
+            items.add(UItem.asButton(ID_UPDATE, getString(R.string.YkModUpdateCheck), BuildVars.BUILD_VERSION_STRING + " (" + BuildConfig.YK_BUILD + ")"));
+            items.add(UItem.asShadow(getString(R.string.YkModUpdateInfo)));
+        }
     }
 
     /** A row's id is its setting's place in SETTINGS, plus one. */
@@ -190,6 +207,10 @@ public class YkModSettingsActivity extends UniversalFragment {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_UPDATE) {
+            openUpdate();
+            return;
+        }
         if (item.id < 1 || item.id > SETTINGS.length) {
             return;
         }
@@ -202,6 +223,25 @@ public class YkModSettingsActivity extends UniversalFragment {
             offerRestart();
         }
         listView.adapter.update(true);
+    }
+
+    private void openUpdate() {
+        if (YkUpdater.getRelease() != null) {
+            showDialog(new YkUpdateSheet(getParentActivity(), getResourceProvider()));
+            return;
+        }
+        YkUpdater.check(loaded -> {
+            if (getParentActivity() == null || isFinished) {
+                return;
+            }
+            listView.adapter.update(true);
+            if (YkUpdater.getRelease() != null) {
+                YkUpdater.setOffered();
+                openUpdate();
+            } else {
+                BulletinFactory.of(this).createSimpleBulletin(loaded ? R.raw.done : R.raw.error, getString(loaded ? R.string.YkUpdateNone : R.string.YkUpdateNoConnection)).show();
+            }
+        });
     }
 
     private void offerRestart() {

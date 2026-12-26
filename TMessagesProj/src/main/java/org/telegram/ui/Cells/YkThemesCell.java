@@ -16,14 +16,12 @@ import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -40,6 +38,7 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.MotionBackgroundDrawable;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
+import org.telegram.ui.LauncherIconController;
 import org.telegram.utils.font.AppTextPaint;
 
 /** YK Chat: a row of cards with a small chat in each. A tap on one gives the app that look ({@link YkThemes}). */
@@ -64,7 +63,7 @@ public class YkThemesCell extends RecyclerListView {
         setFocusable(false);
         setItemAnimator(null);
         setLayoutAnimation(null);
-        setSelectorDrawableColor(Color.TRANSPARENT);
+        setDrawSelection(false);
         // a card that was out of sight during a change has to be bound again
         setItemViewCacheSize(0);
 
@@ -167,9 +166,8 @@ public class YkThemesCell extends RecyclerListView {
             placeholderPaint.setColor(description.intensity < 0 ? Color.BLACK : description.background[0]);
             setPicture(pictures[position], false);
             if (picture == null) {
-                final Context context = getContext().getApplicationContext();
                 Utilities.globalQueue.postRunnable(() -> {
-                    final Bitmap drawn = drawPicture(context, description, dp(CARD_WIDTH), dp(CARD_HEIGHT));
+                    final Bitmap drawn = drawPicture(description, dp(CARD_WIDTH), dp(CARD_HEIGHT));
                     AndroidUtilities.runOnUIThread(() -> {
                         pictures[position] = drawn;
                         if (this.position == position) {
@@ -254,7 +252,7 @@ public class YkThemesCell extends RecyclerListView {
 
     /** Not for the UI thread. The sizes are in hundredths of the width. */
     @Nullable
-    private static Bitmap drawPicture(Context context, YkThemes.Picture picture, int width, int height) {
+    private static Bitmap drawPicture(YkThemes.Picture picture, int width, int height) {
         try {
             final Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
             final Canvas canvas = new Canvas(result);
@@ -293,27 +291,14 @@ public class YkThemesCell extends RecyclerListView {
             drawLine(canvas, rect, 9, 9.5f, 33, unit, paint);
 
             final int size = (int) (46 * unit);
-            final Bitmap icon = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-            final Canvas iconCanvas = new Canvas(icon);
-            // an adaptive icon is larger than what a launcher shows of it
-            final int extra = (int) (size * .275f);
-            for (int layer : new int[]{picture.icon.background, picture.icon.foreground}) {
-                final Drawable drawable = ContextCompat.getDrawable(context, layer);
-                if (drawable != null) {
-                    drawable.setBounds(-extra, -extra, size + extra, size + extra);
-                    drawable.draw(iconCanvas);
-                }
-            }
-            final float left = (width - size) / 2f, top = height - size - 15 * unit;
+            final float left = (width - size) / 2f, top = height - size - 15 * unit, radius = 12 * unit;
             rect.set(left, top, left + size, top + size);
-            final BitmapShader iconShader = new BitmapShader(icon, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-            final Matrix iconMatrix = new Matrix();
-            iconMatrix.setTranslate(left, top);
-            iconShader.setLocalMatrix(iconMatrix);
+            rect.inset(unit, unit);
             paint.setColor(Color.BLACK);
-            paint.setShader(iconShader);
             paint.setShadowLayer(7 * unit, 0, 2 * unit, 0x50000000);
-            canvas.drawRoundRect(rect, 13 * unit, 13 * unit, paint);
+            canvas.drawRoundRect(rect, radius, radius, paint);
+            paint.clearShadowLayer();
+            canvas.drawBitmap(LauncherIconController.draw(picture.icon, size, radius), left, top, paint);
             return result;
         } catch (Throwable e) {
             FileLog.e(e);
