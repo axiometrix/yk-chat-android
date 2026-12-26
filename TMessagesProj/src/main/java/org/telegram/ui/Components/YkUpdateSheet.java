@@ -230,7 +230,6 @@ public class YkUpdateSheet extends BottomSheet implements NotificationCenter.Not
     private final class MainButton extends ButtonWithCounterView {
 
         private final Paint emptyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final AnimatedFloat progress = new AnimatedFloat(this, 0, 300, CubicBezierInterpolator.EASE_OUT);
         private final AnimatedFloat empty = new AnimatedFloat(this, 0, 220, CubicBezierInterpolator.EASE_OUT);
 
         MainButton(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -241,7 +240,7 @@ public class YkUpdateSheet extends BottomSheet implements NotificationCenter.Not
         protected void onDraw(Canvas canvas) {
             final boolean loading = state == YkUpdater.State.DOWNLOADING;
             final float alpha = empty.set(loading ? 1 : 0);
-            final float part = progress.set(loading ? YkUpdater.getProgress() : state == YkUpdater.State.READY ? 1 : 0);
+            final float part = loading ? YkUpdater.getProgress() : 1;
             if (alpha > 0) {
                 emptyPaint.setColor(Theme.multAlpha(getThemedColor(Theme.key_dialogBackground), .4f * alpha));
                 canvas.save();

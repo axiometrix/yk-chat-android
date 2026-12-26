@@ -51,6 +51,9 @@ public final class YkSettings {
     public static final LongSetting updateChecked = LongSetting.of("yk_update_checked", 0);
     public static final LongSetting updateOffered = LongSetting.of("yk_update_offered", 0);
 
+    /** The last year whose summary the chat list does not remind of any more. */
+    public static final IntSetting yearSeen = IntSetting.of("yk_year_seen", 0);
+
     /** Writes to the disk what is still pending, before the process ends. */
     public static void flush() {
         SettingsPreferences.get().edit().commit();

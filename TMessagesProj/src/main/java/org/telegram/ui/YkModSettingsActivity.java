@@ -1,5 +1,6 @@
 package org.telegram.ui;
 
+import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
@@ -13,6 +14,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.YkLock;
 import org.telegram.messenger.YkUpdater;
+import org.telegram.messenger.YkYear;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Cells.AppIconsSelectorCell;
 import org.telegram.ui.Cells.YkThemesCell;
@@ -43,6 +45,7 @@ public class YkModSettingsActivity extends UniversalFragment {
     private static final int ID_UPDATE = 1002;
     private static final int ID_LOCK_FOLDER = 1003;
     private static final int ID_LOCK_PIN = 1004;
+    private static final int ID_YEAR = 1005;
 
     private static final BooleanSetting[] SETTINGS = {
         YkSettings.timeWithSeconds,
@@ -110,6 +113,9 @@ public class YkModSettingsActivity extends UniversalFragment {
             items.add(UItem.asButton(ID_UPDATE, R.drawable.msg_download, getString(R.string.YkModUpdateAvailable), YkUpdater.getRelease().version + " (" + YkUpdater.getRelease().build + ")").accent());
             items.add(UItem.asShadow(null));
         }
+
+        items.add(UItem.asButton(ID_YEAR, R.drawable.msg_calendar2, formatString(R.string.YkYearRow, YkYear.getYear())));
+        items.add(UItem.asShadow(getString(R.string.YkYearRowInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModThemes)));
         items.add(UItem.asCustom(themesView, LayoutHelper.WRAP_CONTENT));
@@ -224,6 +230,10 @@ public class YkModSettingsActivity extends UniversalFragment {
     protected void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == ID_UPDATE) {
             openUpdate();
+            return;
+        }
+        if (item.id == ID_YEAR) {
+            presentFragment(new YkYearActivity());
             return;
         }
         if (item.id == ID_LOCK_FOLDER) {

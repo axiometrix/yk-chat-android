@@ -15,6 +15,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -41,6 +42,8 @@ import org.telegram.utils.settings.YkSettings;
 public class YkPinSheet extends BottomSheet {
 
     private static final int KEY_SIZE = 68;
+    /** The lock closes before this frame of its animation and opens after it. */
+    private static final int LOCKED_FRAME = 37;
 
     private final Activity activity;
     /** What the user does here: enters the PIN, or thinks one up and repeats it. */
@@ -97,6 +100,13 @@ public class YkPinSheet extends BottomSheet {
         iconView = new RLottieImageView(activity);
         iconView.setScaleType(ImageView.ScaleType.CENTER);
         iconView.setAnimation(R.raw.passcode_lock, 58, 58);
+        final RLottieDrawable lock = iconView.getAnimatedDrawable();
+        lock.setCustomEndFrame(LOCKED_FRAME);
+        if (creates) {
+            iconView.playAnimation();
+        } else {
+            lock.setCurrentFrame(LOCKED_FRAME, false);
+        }
         iconLayout.addView(iconView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         layout.addView(iconLayout, LayoutHelper.createLinear(72, 72, Gravity.CENTER_HORIZONTAL, 0, 24, 0, 0));
 
@@ -164,6 +174,15 @@ public class YkPinSheet extends BottomSheet {
         final int color = getThemedColor(Theme.key_dialogTextBlack);
         ThemeBind.selectorBackground(result, Theme.createSimpleSelectorCircleDrawable(dp(KEY_SIZE), Theme.multAlpha(color, .06f), Theme.multAlpha(color, .12f)),
             ThemeBind.multAlpha(Theme.key_dialogTextBlack, .06f), ThemeBind.multAlpha(Theme.key_dialogTextBlack, .12f), resourcesProvider);
+        // counts as soon as the finger is down: whoever types fast has the next one there before this one is up
+        result.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                add(digit);
+            }
+            v.setPressed(event.getActionMasked() == MotionEvent.ACTION_DOWN || event.getActionMasked() == MotionEvent.ACTION_MOVE);
+            return true;
+        });
+        // for screen readers and keyboards
         result.setOnClickListener(v -> add(digit));
         ScaleStateListAnimator.apply(result);
         return result;

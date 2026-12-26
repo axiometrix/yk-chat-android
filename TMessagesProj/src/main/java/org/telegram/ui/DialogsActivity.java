@@ -132,6 +132,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.XiaomiUtilities;
 import org.telegram.messenger.YkLock;
+import org.telegram.messenger.YkYear;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.utils.FBool;
 import org.telegram.messenger.utils.GradientProtectionDrawable;
@@ -6218,6 +6219,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             );
             dialogsHintCell.setOnCloseListener(v -> {
                 MessagesController.getInstance(currentAccount).removeSuggestion(0, "USERPIC_SETUP");
+                updateDialogsHint();
+            });
+        } else if (folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT && YkYear.isSeason() && YkSettings.yearSeen.get() != YkYear.getYear()) {
+            dialogsHintCellVisible = true;
+            dialogsHintCell.setCompact(true);
+            dialogsHintCell.setOnClickListener(v -> {
+                YkSettings.yearSeen.set(YkYear.getYear());
+                presentFragment(new YkYearActivity());
+                AndroidUtilities.runOnUIThread(this::updateDialogsHint, 250);
+            });
+            dialogsHintCell.setText(
+                AndroidUtilities.replaceSingleTag("**" + formatString(R.string.YkYearHintTitle, YkYear.getYear()) + "**", Theme.key_windowBackgroundWhiteValueText, AndroidUtilities.REPLACING_TAG_TYPE_LINKBOLD, null),
+                getString(R.string.YkYearHintText)
+            );
+            dialogsHintCell.setOnCloseListener(v -> {
+                YkSettings.yearSeen.set(YkYear.getYear());
                 updateDialogsHint();
             });
         } else if (folderId == 0 && communityId == 0 && ApplicationLoader.applicationLoaderInstance != null) {
