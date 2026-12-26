@@ -464,11 +464,6 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
     }
 
     @Override
-    public boolean drawEdgeNavigationBar() {
-        return false;
-    }
-
-    @Override
     public void onInsets(int left, int top, int right, int bottom) {
         content.setPadding(0, 0, 0, bottom);
     }
