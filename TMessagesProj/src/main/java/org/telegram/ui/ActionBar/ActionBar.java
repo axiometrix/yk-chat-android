@@ -2483,7 +2483,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         final int s = dp(46);
 
         final boolean iosHideMenu = isIosMenuHidden();
-        if (menu != null && menu.getVisibility() != GONE) {
+        // the selection bar hides the menu itself: brought back here, it would lie unseen over the bar's last button and take its taps
+        if (menu != null && menu.getVisibility() != GONE && !actionModeVisible) {
             final int v = iosHideMenu ? INVISIBLE : VISIBLE;
             if (menu.getVisibility() != v) {
                 menu.setVisibility(v);
