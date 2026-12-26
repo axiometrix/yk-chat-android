@@ -1,0 +1,6 @@
+rasm w1 (400, 888)
+      1 application-icon-65534:'res/BWP.xml'
+      1 application-icon-65535:'res/BWP.xml'
+      1 application-label:'YK Chat'
+      1 application: label='YK Chat' icon='res/BWP.xml'
+tugadi: 0
