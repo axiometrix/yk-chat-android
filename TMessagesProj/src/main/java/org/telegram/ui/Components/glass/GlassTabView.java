@@ -262,6 +262,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         counter.setText(text, animated);
         isHasCounterAnimator.setValue(!TextUtils.isEmpty(text), animated);
         isHasCounterErrorAnimator.setValue(isError, animated);
+        invalidate();
     }
 
     public void setPremiumBadge(boolean usePremiumBadge) {

@@ -179,5 +179,5 @@
     <string name="YkYearSave">Saqlash</string>
     <string name="YkYearSaved">Rasm galereyaga saqlandi</string>
     <string name="YkYearHintTitle">%1$d-yil yakuningizni koʻring</string>
-    <string name="YkYearHintText">Kim bilan eng koʻp yozishdingiz? Bosing va bilib oling.</string>
+    <string name="YkYearHintText">Kim bilan eng koʻp yozishdingiz?</string>
 </resources>
