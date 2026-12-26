@@ -16,6 +16,7 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 - Stiker va GIF yuborishdan oldin soʻrash
 - Hikoyalar qatorini va oʻz raqamini ekranda yashirish, profil menyusida ID
 - Fayllarni tezroq yuklab olish
+- Ilova ikonkasini tanlash: YK logosining 10 ta koʻrinishi, hammasi bepul (`LauncherIconController.java`, `yk_icon_*`)
 - O'chirilgan xabarlarni saqlash (standart holatda o'chiq), `YkDeletedMessages.java`
 - Xabarni faqat boshqalardan o'chirib, o'zida saqlab qolish (o'chirish oynasidagi belgi; shaxsiy chat va oddiy guruhlar)
 - Tahrirlangan xabarlarning oldingi matnlari, `YkEditHistory.java`

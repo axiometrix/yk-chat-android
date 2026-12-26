@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/yk_icon_samarkand_bg" />
+    <foreground android:drawable="@drawable/yk_icon_samarkand_fg" />
+    <monochrome android:drawable="@drawable/icon_plane" />
+</adaptive-icon>

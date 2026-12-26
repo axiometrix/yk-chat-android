@@ -34,12 +34,18 @@ public class LauncherIconController {
     }
 
     public enum LauncherIcon {
-        DEFAULT("DefaultIcon", R.drawable.icon_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconDefault),
-        VINTAGE("VintageIcon", R.drawable.icon_6_background_sa, R.mipmap.icon_6_foreground_sa, R.string.AppIconVintage),
-        AQUA("AquaIcon", R.drawable.icon_4_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconAqua),
-        PREMIUM("PremiumIcon", R.drawable.icon_3_background_sa, R.mipmap.icon_3_foreground_sa, R.string.AppIconPremium, true),
-        TURBO("TurboIcon", R.drawable.icon_5_background_sa, R.mipmap.icon_5_foreground_sa, R.string.AppIconTurbo, true),
-        NOX("NoxIcon", R.mipmap.icon_2_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconNox, true);
+        // YK Chat: the logo in its own colors, all of them free. The keys are the names of the aliases in the manifest: the
+        // older ones keep Telegram's names, so that a chosen icon survives an update.
+        DEFAULT("DefaultIcon", R.mipmap.icon_background_clip, R.mipmap.icon_foreground, R.string.YkIconDefault),
+        BLUE("VintageIcon", R.drawable.yk_icon_blue_bg, R.drawable.yk_icon_blue_fg, R.string.YkIconBlue),
+        GREEN("AquaIcon", R.drawable.yk_icon_green_bg, R.drawable.yk_icon_green_fg, R.string.YkIconGreen),
+        FIRE("TurboIcon", R.drawable.yk_icon_fire_bg, R.drawable.yk_icon_fire_fg, R.string.YkIconFire),
+        GOLD("PremiumIcon", R.drawable.yk_icon_gold_bg, R.drawable.yk_icon_gold_fg, R.string.YkIconGold),
+        NIGHT("NoxIcon", R.drawable.yk_icon_night_bg, R.drawable.yk_icon_night_fg, R.string.YkIconNight),
+        WHITE("WhiteIcon", R.drawable.yk_icon_white_bg, R.drawable.yk_icon_white_fg, R.string.YkIconWhite),
+        NEON("NeonIcon", R.drawable.yk_icon_neon_bg, R.drawable.yk_icon_neon_fg, R.string.YkIconNeon),
+        GLASS("GlassIcon", R.drawable.yk_icon_glass_bg, R.drawable.yk_icon_glass_fg, R.string.YkIconGlass),
+        SAMARKAND("SamarkandIcon", R.drawable.yk_icon_samarkand_bg, R.drawable.yk_icon_samarkand_fg, R.string.YkIconSamarkand);
 
         public final String key;
         public final int background;

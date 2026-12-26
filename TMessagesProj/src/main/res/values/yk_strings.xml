@@ -77,4 +77,16 @@
     <string name="YkModFontRestart">Yangi shrift ilova qayta ochilganda koʻrinadi. Hozir qayta ochilsinmi?</string>
     <string name="YkModRestartNow">Qayta ochish</string>
     <string name="YkModRestartLater">Keyinroq</string>
+    <string name="YkModIcon">Ilova ikonkasi</string>
+    <string name="YkModIconInfo">Ikonka bosh ekranda bir necha soniyada almashadi. Baʼzi telefonlarda yorliq bosh ekrandan yoʻqolishi mumkin: uni ilovalar roʻyxatidan qayta qoʻying.</string>
+    <string name="YkIconDefault">Asosiy</string>
+    <string name="YkIconBlue">Moviy</string>
+    <string name="YkIconGreen">Yashil</string>
+    <string name="YkIconFire">Olov</string>
+    <string name="YkIconGold">Oltin</string>
+    <string name="YkIconNight">Tun</string>
+    <string name="YkIconWhite">Oq</string>
+    <string name="YkIconNeon">Neon</string>
+    <string name="YkIconGlass">Shisha</string>
+    <string name="YkIconSamarkand">Samarqand</string>
 </resources>

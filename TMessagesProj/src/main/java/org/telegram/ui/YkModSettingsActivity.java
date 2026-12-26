@@ -10,6 +10,8 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.Cells.AppIconsSelectorCell;
+import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -54,6 +56,8 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.iosFont,
     };
 
+    private AppIconsSelectorCell iconsView;
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;
@@ -62,6 +66,7 @@ public class YkModSettingsActivity extends UniversalFragment {
     @Override
     public View createView(Context context) {
         setHasOwnBackground(true);
+        iconsView = new AppIconsSelectorCell(context, this, currentAccount);
         fragmentView = super.createView(context);
         listView.setSections();
         listView.setSectionsDrawBackground(true);
@@ -113,6 +118,10 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(check(YkSettings.confirmSticker, R.string.YkModConfirmSticker));
         items.add(check(YkSettings.confirmGif, R.string.YkModConfirmGif));
         items.add(UItem.asShadow(getString(R.string.YkModConfirmInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModIcon)));
+        items.add(UItem.asCustom(iconsView, LayoutHelper.WRAP_CONTENT));
+        items.add(UItem.asShadow(getString(R.string.YkModIconInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModGlass)));
         items.add(slider(ID_GLASS, YkSettings.glassClarity, 0, 100, GLASS_STEP));
