@@ -16,6 +16,8 @@ public final class YkSettings {
     public static final BooleanSetting keepDeleted = BooleanSetting.of("yk_keep_deleted", false);
     public static final BooleanSetting editHistory = BooleanSetting.of("yk_edit_history", true);
     public static final BooleanSetting repeatMessage = BooleanSetting.of("yk_repeat_message", true);
+    /** The hidden chats open with a fingerprint too, not only with their PIN. */
+    public static final BooleanSetting lockFingerprint = BooleanSetting.of("yk_lock_fingerprint", true);
     /** The item that shows an Uzbek message in the other alphabet; only this device shows it so. */
     public static final BooleanSetting otherScript = BooleanSetting.of("yk_other_script", true);
     /** A tap on a price shows it in so'm at the rate of the Central Bank. */

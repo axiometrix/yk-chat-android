@@ -9730,7 +9730,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isDialogsEndReached(int folderId) {
-        return dialogsEndReached.get(folderId);
+        return folderId == YkLock.FOLDER || dialogsEndReached.get(folderId);
     }
 
     public boolean isLoadingDialogs(int folderId) {
@@ -9738,7 +9738,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isServerDialogsEndReached(int folderId) {
-        return serverDialogsEndReached.get(folderId);
+        return folderId == YkLock.FOLDER || serverDialogsEndReached.get(folderId);
     }
 
     public boolean hasHiddenArchive() {
@@ -12449,7 +12449,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void checkIfFolderEmpty(int folderId) {
-        if (folderId == 0) {
+        if (folderId == 0 || folderId == YkLock.FOLDER) {
             return;
         }
         getMessagesStorage().checkIfFolderEmpty(folderId);
@@ -12552,7 +12552,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void loadDialogs(final int folderId, int offset, int count, boolean fromCache, Runnable onEmptyCallback) {
-        if (loadingDialogs.get(folderId) || resetingDialogs) {
+        if (loadingDialogs.get(folderId) || resetingDialogs || folderId == YkLock.FOLDER) {
             return;
         }
         loadingDialogs.put(folderId, true);
@@ -12822,6 +12822,32 @@ public class MessagesController extends BaseController implements NotificationCe
     public void forceResetDialogs() {
         resetDialogs(true, getMessagesStorage().getLastSeqValue(), getMessagesStorage().getLastPtsValue(), getMessagesStorage().getLastDateValue(), getMessagesStorage().getLastQtsValue());
         getNotificationsController().deleteAllNotificationChannels();
+    }
+
+    /** The hidden chats that are too old to have come with the first pages of the chat list. */
+    public void loadLockedDialogs() {
+        final ArrayList<Long> missing = new ArrayList<>();
+        for (long dialogId : YkLock.getLocked(currentAccount)) {
+            if (dialogs_dict.get(dialogId) == null && !DialogObject.isEncryptedDialog(dialogId)) {
+                missing.add(dialogId);
+            }
+        }
+        if (missing.isEmpty()) {
+            return;
+        }
+        getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            for (long dialogId : missing) {
+                final TLRPC.User user = dialogId > 0 ? getMessagesStorage().getUser(dialogId) : null;
+                final TLRPC.Chat chat = dialogId < 0 ? getMessagesStorage().getChat(-dialogId) : null;
+                AndroidUtilities.runOnUIThread(() -> {
+                    putUser(user, true);
+                    putChat(chat, true);
+                    if (user != null || chat != null) {
+                        loadUnknownDialog(getInputPeer(dialogId), 0);
+                    }
+                });
+            }
+        });
     }
 
     protected void loadUnknownDialog(final TLRPC.InputPeer peer, long taskId) {
@@ -16232,6 +16258,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
     public void performLogout(int type) {
         YkScripts.clear(currentAccount);
+        YkLock.clear(currentAccount);
         if (type == 1) {
             GramWalletStorage.wipeForUser(ApplicationLoader.applicationContext, currentAccount, getUserConfig().getClientUserId());
             unregistedPush();
@@ -17309,6 +17336,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void reorderPinnedDialogs(int folderId, ArrayList<TLRPC.InputDialogPeer> order, long taskId) {
+        if (folderId == YkLock.FOLDER) {
+            return;
+        }
         TLRPC.TL_messages_reorderPinnedDialogs req = new TLRPC.TL_messages_reorderPinnedDialogs();
         req.folder_id = folderId;
         req.force = true;
@@ -17454,7 +17484,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void loadPinnedDialogs(final int folderId, long newDialogId, ArrayList<Long> order) {
-        if (loadingPinnedDialogs.indexOfKey(folderId) >= 0 || getUserConfig().isPinnedDialogsLoaded(folderId)) {
+        if (folderId == YkLock.FOLDER || loadingPinnedDialogs.indexOfKey(folderId) >= 0 || getUserConfig().isPinnedDialogsLoaded(folderId)) {
             return;
         }
         loadingPinnedDialogs.put(folderId, 1);
@@ -22557,6 +22587,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 for (int a = 0, N = allDialogs.size(); a < N; a++) {
                     final TLRPC.Dialog d = allDialogs.get(a);
+                    if (YkLock.isLocked(currentAccount, d.id)) {
+                        continue;
+                    }
                     final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
                     if (d instanceof TLRPC.TL_dialog || isCommunity) {
                         long dialogId = d.id;
@@ -22596,6 +22629,15 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
+            if (YkLock.isLocked(currentAccount, d.id)) {
+                // YK Chat: in no list but the hidden folder's
+                ArrayList<TLRPC.Dialog> hidden = dialogsByFolder.get(YkLock.FOLDER);
+                if (hidden == null) {
+                    dialogsByFolder.put(YkLock.FOLDER, hidden = new ArrayList<>());
+                }
+                hidden.add(d);
+                continue;
+            }
             if (d instanceof TLRPC.TL_dialog) {
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                 if (messageObjects != null) {

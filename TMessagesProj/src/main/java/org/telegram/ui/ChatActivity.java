@@ -197,6 +197,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
+import org.telegram.messenger.YkLock;
 import org.telegram.messenger.YkRoundVideo;
 import org.telegram.messenger.YkScripts;
 import org.telegram.messenger.browser.Browser;
@@ -8774,6 +8775,7 @@ public class ChatActivity extends BaseFragment implements
 
         flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
             currentEncryptedChat != null ||
+            YkLock.isLocked(currentAccount, getDialogId()) ||
             isPeerNoForwards()
         );
 

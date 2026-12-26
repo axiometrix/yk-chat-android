@@ -167,7 +167,7 @@ public class MessagesStorage extends BaseController {
     }
 
     public int getMainUnreadCount() {
-        return mainUnreadCount;
+        return YkLock.hasLocked(currentAccount) ? Math.max(0, mainUnreadCount - YkLock.getUnreadCount(currentAccount)) : mainUnreadCount;
     }
 
     public int getArchiveUnreadCount() {
@@ -18690,6 +18690,9 @@ public class MessagesStorage extends BaseController {
 
             for (int a = 0; a < searchResults.size(); a++) {
                 DialogsSearchAdapter.DialogSearchResult dialogSearchResult = searchResults.get(a);
+                if (YkLock.isHiddenFromSearch(currentAccount, dialogSearchResult.object)) {
+                    continue;
+                }
                 resultArray.add(dialogSearchResult.object);
                 resultArrayNames.add(dialogSearchResult.name);
             }
@@ -18698,7 +18701,7 @@ public class MessagesStorage extends BaseController {
                 cursor = getDatabase().queryFinalized("SELECT u.data, u.status, u.name, u.uid FROM users as u INNER JOIN contacts as c ON u.uid = c.uid");
                 while (cursor.next()) {
                     long uid = cursor.longValue(3);
-                    if (dialogsResult.indexOfKey(uid) >= 0) {
+                    if (dialogsResult.indexOfKey(uid) >= 0 || YkLock.isLocked(currentAccount, uid) && !YkLock.isOpen()) {
                         continue;
                     }
                     String name = cursor.stringValue(2);

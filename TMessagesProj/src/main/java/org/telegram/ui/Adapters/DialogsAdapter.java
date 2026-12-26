@@ -916,7 +916,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             } else {
                 return DialogsEmptyCell.TYPE_FILTER_ADDING_CHATS;
             }
-        } else if (folderId == 1) {
+        } else if (folderId != 0) {
             return DialogsEmptyCell.TYPE_FILTER_NO_CHATS_TO_DISPLAY;
         } else {
             return onlineContacts != null ? DialogsEmptyCell.TYPE_WELCOME_WITH_CONTACTS : DialogsEmptyCell.TYPE_WELCOME_NO_CONTACTS;

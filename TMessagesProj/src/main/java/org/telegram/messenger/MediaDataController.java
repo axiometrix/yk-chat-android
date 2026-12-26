@@ -4996,6 +4996,20 @@ public class MediaDataController extends BaseController {
     private static RectF bitmapRect;
     private static Path roundPath;
 
+    /** The frequent contacts without the hidden chats. */
+    public ArrayList<TLRPC.TL_topPeer> getVisibleHints() {
+        if (!YkLock.hasLocked(currentAccount)) {
+            return hints;
+        }
+        final ArrayList<TLRPC.TL_topPeer> result = new ArrayList<>(hints.size());
+        for (TLRPC.TL_topPeer hint : hints) {
+            if (!YkLock.isLocked(currentAccount, DialogObject.getPeerDialogId(hint.peer))) {
+                result.add(hint);
+            }
+        }
+        return result;
+    }
+
     public void buildShortcuts() {
         if (Build.VERSION.SDK_INT < 23) {
             return;
@@ -5006,6 +5020,7 @@ public class MediaDataController extends BaseController {
         }
         ArrayList<TLRPC.TL_topPeer> hintsFinal = new ArrayList<>();
         if (SharedConfig.passcodeHash.length() <= 0) {
+            final ArrayList<TLRPC.TL_topPeer> hints = getVisibleHints();
             for (int a = 0; a < hints.size(); a++) {
                 hintsFinal.add(hints.get(a));
                 if (hintsFinal.size() == maxShortcuts - 2) {

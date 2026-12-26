@@ -131,6 +131,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.XiaomiUtilities;
+import org.telegram.messenger.YkLock;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.utils.FBool;
 import org.telegram.messenger.utils.GradientProtectionDrawable;
@@ -259,6 +260,7 @@ import org.telegram.ui.Components.StickersAlert;
 import org.telegram.ui.Components.SwipeGestureSettingsView;
 import org.telegram.ui.Components.UndoView;
 import org.telegram.ui.Components.ViewPagerFixed;
+import org.telegram.ui.Components.YkPinSheet;
 import org.telegram.ui.Stories.DialogStoriesCell;
 import org.telegram.ui.Stories.StoriesController;
 import org.telegram.ui.Stories.StoriesListPlaceProvider;
@@ -588,6 +590,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuSubItem addToFolderItem;
     @Nullable
     private ActionBarMenuSubItem removeFromFolderItem;
+    private ActionBarMenuSubItem lockItem;
     @Nullable
     private ActionBarMenuSubItem archiveItem;
     @Nullable
@@ -716,6 +719,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private final static int pin2 = 108;
     private final static int add_to_folder = 109;
     private final static int remove_from_folder = 110;
+    private final static int lock = 111;
     private final static int community_ungroup = 111;
 
     private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
@@ -2426,6 +2430,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (!onlySelect && parentPage.isDefaultDialogType() && slidingView == null && viewHolder.itemView instanceof DialogCell) {
                 DialogCell dialogCell = (DialogCell) viewHolder.itemView;
                 long dialogId = dialogCell.getDialogId();
+                if (isHiddenFolder()) {
+                    return 0;
+                }
                 if (actionBar.isActionModeShowed(null)) {
                     TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
                     if (!allowMoving || dialog == null || !isDialogPinned(dialog) || DialogObject.isFolderDialogId(dialogId)) {
@@ -2875,6 +2882,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         loadDialogs(getAccountInstance());
         getMessagesController().getStoriesController().loadAllStories();
         getMessagesController().loadPinnedDialogs(folderId, 0, null);
+        if (isHiddenFolder()) {
+            getMessagesController().loadLockedDialogs();
+        }
         if (databaseMigrationHint != null && !getMessagesStorage().isDatabaseMigrationInProgress()) {
             View localView = databaseMigrationHint;
             if (localView.getParent() != null) {
@@ -3427,7 +3437,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 actionBar.setBackButtonDrawable(backDrawable = new BackDrawable(false));
             }
             if (folderId != 0) {
-                actionBar.setTitle(getString(R.string.ArchivedChats));
+                actionBar.setTitle(getString(isHiddenFolder() ? R.string.YkLockFolder : R.string.ArchivedChats));
             } else if (communityId != 0) {
                 actionBar.setTitle(DialogObject.getName(community));
                 actionBar.setAdditionalTextLeft(dp(28));
@@ -3607,7 +3617,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (tabId < 0 || tabId >= dialogFilters.size()) {
                         return 0;
                     }
-                    return getMessagesController().getDialogFilters().get(tabId).unreadCount;
+                    final MessagesController.DialogFilter filter = getMessagesController().getDialogFilters().get(tabId);
+                    return YkLock.hasLocked(currentAccount) ? Math.max(0, filter.unreadCount - YkLock.getUnreadCount(currentAccount, filter)) : filter.unreadCount;
                 }
 
                 @Override
@@ -3937,6 +3948,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         undoView.showWithAction(did, UndoView.ACTION_REMOVED_FROM_FOLDER, neverShow.size(), filter, null, null);
                     }
                     hideActionMode(false);
+                } else if (id == lock) {
+                    lockSelectedDialogs();
                 } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                     performSelectedDialogsAction(selectedDialogs, id, true, false);
                 }
@@ -6677,6 +6690,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         removeFromFolderItem = otherItem.addSubItem(remove_from_folder, R.drawable.msg_removefolder, LocaleController.getString(R.string.FilterRemoveFrom));
         readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
         clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
+        lockItem = otherItem.addSubItem(lock, R.drawable.msg_secret, getString(R.string.YkLock));
         blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));
 
         muteItem.setOnLongClickListener(e -> {
@@ -7446,7 +7460,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 FiltersView.MediaFilterData filterData = new FiltersView.MediaFilterData(R.drawable.search_users_filled, DialogObject.getShortName(community), null, FiltersView.FILTER_TYPE_CHAT);
                 filterData.setUser(community);
                 addSearchFilter(filterData);
-            } else if (folderId != 0 && (rightSlidingDialogContainer == null || !rightSlidingDialogContainer.hasFragment())) {
+            } else if (isArchive() && (rightSlidingDialogContainer == null || !rightSlidingDialogContainer.hasFragment())) {
                 FiltersView.MediaFilterData filterData = new FiltersView.MediaFilterData(R.drawable.chats_archive, R.string.ArchiveSearchFilter, null, FiltersView.FILTER_TYPE_ARCHIVE);
                 addSearchFilter(filterData);
             }
@@ -9797,6 +9811,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 canDeleteCount++;
             }
         }
+        if (isHiddenFolder()) {
+            // these chats have places of their own in the chat list and the archive, here they are only by date
+            canArchiveCount = canUnarchiveCount = 0;
+        }
+        if (lockItem != null) {
+            boolean canLock = communityId == 0 && communitiesCount == 0;
+            for (int a = 0; a < count && canLock; a++) {
+                canLock = canBeHidden(selectedDialogs.get(a));
+            }
+            lockItem.setVisibility(canLock ? View.VISIBLE : View.GONE);
+            lockItem.setTextAndIcon(getString(isHiddenFolder() ? R.string.YkUnlock : R.string.YkLock), isHiddenFolder() ? R.drawable.menu_unlock : R.drawable.msg_secret);
+        }
         if (deleteItem != null) {
             if (canDeleteCount != count || communitiesCount > 0) {
                 deleteItem.setVisibility(View.GONE);
@@ -9847,7 +9873,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
         if (pinItem != null && pin2Item != null) {
-            if ((canPinCount + canUnpinCount != count) || (communityId != 0)) {
+            if ((canPinCount + canUnpinCount != count) || (communityId != 0) || isHiddenFolder()) {
                 pinItem.setVisibility(View.GONE);
                 pin2Item.setVisibility(View.GONE);
             } else {
@@ -11608,6 +11634,49 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     public boolean isArchive() {
         return folderId == 1;
+    }
+
+    /** YK Chat: the page of the chats behind the PIN. */
+    private boolean isHiddenFolder() {
+        return folderId == YkLock.FOLDER;
+    }
+
+    private boolean canBeHidden(long dialogId) {
+        return dialogId != getUserConfig().getClientUserId() && !DialogObject.isFolderDialogId(dialogId)
+            && !ChatObject.isCommunity(currentAccount, dialogId) && !getMessagesController().isPromoDialog(dialogId, false);
+    }
+
+    private void lockSelectedDialogs() {
+        final ArrayList<Long> dialogIds = new ArrayList<>(selectedDialogs);
+        if (!isHiddenFolder() && !YkLock.hasPin()) {
+            YkPinSheet.create(getParentActivity(), getResourceProvider(), () -> setDialogsLocked(dialogIds, true));
+        } else {
+            setDialogsLocked(dialogIds, !isHiddenFolder());
+        }
+    }
+
+    private void setDialogsLocked(ArrayList<Long> dialogIds, boolean value) {
+        hideActionMode(true);
+        YkLock.setLocked(currentAccount, dialogIds, value);
+        if (value) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.passcode_lock_close, AndroidUtilities.replaceTags(getString(dialogIds.size() == 1 ? R.string.YkLockedOne : R.string.YkLockedMany)),
+                getString(R.string.YkLockShow), () -> openHiddenFolder(this)).show();
+        } else if (!YkLock.hasLocked(currentAccount)) {
+            finishFragment();
+        } else {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.YkUnlocked)).show();
+        }
+    }
+
+    /** Asks for the PIN; with nothing hidden yet tells how to hide a chat. */
+    public static void openHiddenFolder(BaseFragment page) {
+        if (!YkLock.hasLocked(page.getCurrentAccount())) {
+            BulletinFactory.of(page).createSimpleBulletin(R.raw.passcode_lock_close, getString(R.string.YkLockFolderEmpty), getString(R.string.YkLockFolderEmptyInfo)).show();
+            return;
+        }
+        final Bundle args = new Bundle();
+        args.putInt("folderId", YkLock.FOLDER);
+        page.presentFragment(new DialogsActivity(args));
     }
 
     public boolean isCommunity() {
@@ -13399,6 +13468,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             args.putBoolean("needFinishFragment", false);
             presentFragment(new ContactsActivity(args));
         });
+        io.add(R.drawable.msg_secret, getString(R.string.YkLockFolder), () -> openHiddenFolder(this));
         io.add(R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
             Bundle args = new Bundle();
             presentFragment(new GroupCreateActivity(args));

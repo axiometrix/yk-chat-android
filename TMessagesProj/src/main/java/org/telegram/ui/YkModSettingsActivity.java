@@ -11,6 +11,7 @@ import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.YkLock;
 import org.telegram.messenger.YkUpdater;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Cells.AppIconsSelectorCell;
@@ -21,6 +22,7 @@ import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.ui.Components.YkPinSheet;
 import org.telegram.ui.Components.YkUpdateSheet;
 import org.telegram.utils.font.IosFont;
 import org.telegram.utils.settings.BooleanSetting;
@@ -39,6 +41,8 @@ public class YkModSettingsActivity extends UniversalFragment {
     private static final int ID_GLASS = 1000;
     private static final int ID_STICKER_SIZE = 1001;
     private static final int ID_UPDATE = 1002;
+    private static final int ID_LOCK_FOLDER = 1003;
+    private static final int ID_LOCK_PIN = 1004;
 
     private static final BooleanSetting[] SETTINGS = {
         YkSettings.timeWithSeconds,
@@ -63,6 +67,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.iosFont,
         YkSettings.otherScript,
         YkSettings.priceInSom,
+        YkSettings.lockFingerprint,
     };
 
     private AppIconsSelectorCell iconsView;
@@ -119,6 +124,16 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(UItem.asHeader(getString(R.string.YkModDeleted)));
         items.add(check(YkSettings.keepDeleted, R.string.YkModKeepDeleted));
         items.add(UItem.asShadow(getString(R.string.YkModKeepDeletedInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkLockFolder)));
+        items.add(UItem.asButton(ID_LOCK_FOLDER, R.drawable.msg_secret, getString(R.string.YkLockOpen)));
+        if (YkLock.hasPin()) {
+            items.add(UItem.asButton(ID_LOCK_PIN, R.drawable.msg_pin_code, getString(R.string.YkLockChangePin)));
+            if (YkPinSheet.canUseFingerprint(getContext())) {
+                items.add(check(YkSettings.lockFingerprint, R.string.YkLockFingerprint));
+            }
+        }
+        items.add(UItem.asShadow(getString(R.string.YkLockInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModMessages)));
         items.add(check(YkSettings.timeWithSeconds, R.string.YkModTimeWithSeconds));
@@ -211,6 +226,14 @@ public class YkModSettingsActivity extends UniversalFragment {
             openUpdate();
             return;
         }
+        if (item.id == ID_LOCK_FOLDER) {
+            DialogsActivity.openHiddenFolder(this);
+            return;
+        }
+        if (item.id == ID_LOCK_PIN) {
+            changePin();
+            return;
+        }
         if (item.id < 1 || item.id > SETTINGS.length) {
             return;
         }
@@ -223,6 +246,12 @@ public class YkModSettingsActivity extends UniversalFragment {
             offerRestart();
         }
         listView.adapter.update(true);
+    }
+
+    private void changePin() {
+        YkPinSheet.unlock(getParentActivity(), getResourceProvider(), () ->
+            YkPinSheet.create(getParentActivity(), getResourceProvider(), () ->
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.passcode_lock_close, getString(R.string.YkLockPinChanged)).show()), null);
     }
 
     private void openUpdate() {
