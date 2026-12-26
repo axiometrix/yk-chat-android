@@ -112,6 +112,7 @@ import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FilesMigrationService;
+import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
@@ -592,6 +593,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Nullable
     private ActionBarMenuSubItem removeFromFolderItem;
     private ActionBarMenuSubItem lockItem;
+    private FlagSecureReason hiddenFolderSecure;
     @Nullable
     private ActionBarMenuSubItem archiveItem;
     @Nullable
@@ -3003,6 +3005,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onFragmentDestroy() {
+        if (hiddenFolderSecure != null) {
+            hiddenFolderSecure.detach();
+        }
         super.onFragmentDestroy();
         if (observersGroup != null) {
             observersGroup.removeAllObservers();
@@ -7278,6 +7283,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onBecomeFullyHidden() {
+        if (hiddenFolderSecure != null) {
+            hiddenFolderSecure.detach();
+        }
         if (closeSearchFieldOnHide) {
             if (actionBar != null) {
                 actionBar.closeSearchField();
@@ -7316,6 +7324,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onBecomeFullyVisible() {
         super.onBecomeFullyVisible();
+        if (isHiddenFolder() && getParentActivity() != null) {
+            // not in screenshots and not among the recent apps
+            if (hiddenFolderSecure == null) {
+                hiddenFolderSecure = new FlagSecureReason(getParentActivity().getWindow(), () -> true);
+            }
+            hiddenFolderSecure.attach();
+        }
         if (isArchive()) {
             SharedPreferences preferences = MessagesController.getGlobalMainSettings();
             boolean showArchiveHint = preferences.getBoolean("archivehint", true);

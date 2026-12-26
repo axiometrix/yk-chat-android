@@ -23,6 +23,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.YkLock;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLObject;
@@ -222,6 +223,9 @@ public class SearchAdapterHelper {
                                     } else if (peer.channel_id != 0) {
                                         chat = chatsMap.get(peer.channel_id);
                                     }
+                                    if (YkLock.isHiddenFromSearch(currentAccount, chat != null ? chat : user)) {
+                                        continue;
+                                    }
                                     if (chat != null) {
                                         if (!allowChats || canAddGroupsOnly && !ChatObject.canAddBotsToChat(chat) || !allowGlobalResults && ChatObject.isNotInChat(chat) || !filter(chat)) {
                                             continue;
@@ -248,6 +252,9 @@ public class SearchAdapterHelper {
                                         chat = chatsMap.get(peer.chat_id);
                                     } else if (peer.channel_id != 0) {
                                         chat = chatsMap.get(peer.channel_id);
+                                    }
+                                    if (YkLock.isHiddenFromSearch(currentAccount, chat != null ? chat : user)) {
+                                        continue;
                                     }
                                     if (chat != null) {
                                         if (!allowChats || canAddGroupsOnly && !ChatObject.canAddBotsToChat(chat) || -chat.id == exceptDialogId || !filter(chat)) {

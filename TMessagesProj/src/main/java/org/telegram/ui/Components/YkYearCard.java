@@ -12,7 +12,6 @@ import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.text.TextUtils;
 
@@ -26,7 +25,6 @@ import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.YkYear;
 import org.telegram.ui.LauncherIconController;
 import org.telegram.ui.LauncherIconController.LauncherIcon;
-import org.telegram.utils.font.IosFont;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -312,8 +310,7 @@ public final class YkYearCard {
     // --- text
 
     private void text(boolean bold, float size, int color, float alpha) {
-        final Typeface regular = IosFont.regular();
-        text.setTypeface(bold ? AndroidUtilities.bold() : regular != null ? regular : Typeface.DEFAULT);
+        text.setTypeface(bold ? AndroidUtilities.bold() : AndroidUtilities.regular());
         text.setTextSize(size);
         text.setColor(ColorUtils.setAlphaComponent(color, (int) (0xFF * alpha)));
     }

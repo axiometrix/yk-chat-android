@@ -20,6 +20,10 @@ Telegram tarmogʻida ishlaydi: Telegram akkaunti bilan kiriladi. Bu rasmiy Teleg
 - Stiker va GIF yuborishdan oldin soʻrash
 - Hikoyalar qatorini va oʻz raqamini ekranda yashirish, profil menyusida ID
 - Fayllarni tezroq yuklab olish
+- Mavzular: Samarqand, Neon, Tun va Oltin ranglar, chat foni va ikonkani birga almashtiradi (`YkThemes.java`)
+- Galereyadagi videoni dumaloq qilib yuborish: yuborish tugmasini bosib turing (`YkRoundVideo.java`)
+- Yil yakuni: shaxsiy chatlardagi yillik xabarlar soni va eng koʻp yozishilgan 5 kishi, ulashiladigan karta (`YkYear.java`, `YkYearCard.java`, `YkYearActivity.java`). Botlar, guruhlar, maxfiy va qulflangan chatlar sanalmaydi
+- Chatga qulf va maxfiy papka: chatni bosib turing → ⋮ → «Qulflash». PIN yoki barmoq izi bilan ochiladi (`YkLock.java`, `YkLockGuard.java`, `YkPinSheet.java`). Chat roʻyxat, qidiruv va ulashishdan yoʻqoladi, bildirishnomada ism va matn chiqmaydi, papkada skrinshot olinmaydi. Qoʻngʻiroqlar tarixi va kontaktlarda ism qoladi. Bu shu telefondagi qulf: Telegramning boshqa qurilmalarida chat oddiy koʻrinadi
 - Ilova ikonkasini tanlash: YK logosining 10 ta koʻrinishi, hammasi bepul (`LauncherIconController.java`, `yk_icon_*`)
 - O'chirilgan xabarlarni saqlash (standart holatda o'chiq), `YkDeletedMessages.java`
 - Xabarni faqat boshqalardan o'chirib, o'zida saqlab qolish (o'chirish oynasidagi belgi; shaxsiy chat va oddiy guruhlar)
@@ -32,6 +36,11 @@ Sozlamalar `YkSettings.java` da, sahifa `YkModSettingsActivity.java` da, matnlar
 ## GitHub’da APK yigʻish
 Actions → **APK yigʻish** → Run workflow. `release` turi tez ishlaydigan tayyor ilova, `debug` sinov uchun. Ikkalasining paket nomi
 (`uz.yk.chat.beta`) va kaliti bir xil: biri ikkinchisining ustiga oʻrnatiladi, qayta kirish shart emas. APK ish sahifasining pastida: `YKChat-apk`.
+
+## Ilova ichida yangilanish
+**APK yigʻish**ni `release` turi va belgilangan `publish` bilan ishga tushiring, `notes` ga yangiliklarni `|` bilan ajratib yozing. APK GitHub
+Releases’ga chiqadi, ilova uni 6 soatda bir tekshirib topadi va oʻzi taklif qiladi (`YkUpdater.java`, `YkUpdateSheet.java`).
+Kalit almashsa, eski ilovalar bunday yangilana olmaydi: uni ilovani tarqatishdan oldin almashtiring.
 
 ## Yigʻishdan oldin (majburiy)
 1. https://my.telegram.org ga telefon raqamingiz bilan kiring → **API development tools** → ilova yarating.
