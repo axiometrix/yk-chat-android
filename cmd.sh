@@ -1,0 +1,1 @@
+. ./pin.sh; sleep 2; s w1; A=$(adb shell pm path uz.yk.chat.beta | head -1 | sed 's/package://;s/\r//'); adb pull $A /tmp/o.apk >/dev/null 2>&1; T=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $T/aapt dump badging /tmp/o.apk | grep -E "^application" | cut -c1-120 | sort | uniq -c | tail -4
