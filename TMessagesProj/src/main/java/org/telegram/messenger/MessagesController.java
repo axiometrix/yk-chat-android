@@ -85,6 +85,7 @@ import org.telegram.ui.ActionBar.ActionBarLayout;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.YkThemes;
 import org.telegram.ui.Business.QuickRepliesController;
 import org.telegram.ui.Cells.CheckBoxCell;
 import org.telegram.ui.ChatActivity;
@@ -9111,7 +9112,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
         });
 
-        if (!TextUtils.isEmpty(slug)) {
+        if (!TextUtils.isEmpty(slug) && !YkThemes.isOwnPattern(slug)) {
             TL_account.installWallPaper req2 = new TL_account.installWallPaper();
             TLRPC.TL_inputWallPaperSlug inputWallPaperSlug = new TLRPC.TL_inputWallPaperSlug();
             inputWallPaperSlug.slug = slug;

@@ -231,7 +231,7 @@ public class Theme {
                 }
                 for (int a = 0, N = info.themeAccents.size(); a < N; a++) {
                     ThemeAccent accent = info.themeAccents.get(a);
-                    if (accent.id == DEFALT_THEME_ACCENT_ID || TextUtils.isEmpty(accent.patternSlug)) {
+                    if (accent.id == DEFALT_THEME_ACCENT_ID || TextUtils.isEmpty(accent.patternSlug) || YkThemes.isOwnPattern(accent.patternSlug)) {
                         continue;
                     }
                     if (accentsToLoad == null) {
@@ -1821,6 +1821,7 @@ public class Theme {
                 themeAccents.add(themeAccent);
             }
             accentBaseColor = themeAccentsMap.get(0).accentColor;
+            YkThemes.addAccents(this);
         }
 
         @UiThread
@@ -9662,7 +9663,7 @@ public class Theme {
                             File f = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(wallpaperDocument, true);
                             patternBitmap = SvgHelper.getBitmap(f, w, h, false, SvgHelper.ScaleMode.ByWidth);
                         } else {
-                            patternBitmap = SvgHelper.getBitmap(R.raw.default_pattern, w, h, Color.WHITE, 1f, SvgHelper.ScaleMode.ByWidth);
+                            patternBitmap = SvgHelper.getBitmap(YkThemes.getPattern(wallpaperFile), w, h, Color.WHITE, 1f, SvgHelper.ScaleMode.ByWidth);
                         }
                         if (patternBitmap != null) {
                             FileOutputStream stream = null;
@@ -10243,6 +10244,27 @@ public class Theme {
         }
         // toDark = true: the new theme grows out of the point
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needSetDayNightTheme, theme, nightTheme, pos, accentId, true, null);
+    }
+
+    /** YK Chat: shows a theme and sets the night mode with it. If that means night now, the theme waits for the day. */
+    static void showTheme(ThemeInfo theme, int accentId, int autoNightType, View from) {
+        if (selectedAutoNightType != autoNightType) {
+            selectedAutoNightType = autoNightType;
+            saveAutoNightThemeConfig();
+            cancelAutoNightThemeCallbacks();
+        }
+        isInNigthMode = autoNightType != AUTO_NIGHT_TYPE_NONE && currentNightTheme != null && needSwitchToTheme() == 2;
+        if (!isInNigthMode) {
+            switchThemeWithReveal(theme, false, accentId, from);
+            return;
+        }
+        theme.setCurrentAccentId(accentId);
+        saveThemeAccents(theme, true, false, true, false);
+        currentDayTheme = theme;
+        MessagesController.getGlobalMainSettings().edit().putString("theme", theme.getKey()).apply();
+        switchingNightTheme = true;
+        switchThemeWithReveal(currentNightTheme, true, -1, from);
+        switchingNightTheme = false;
     }
 
     public static void turnOffAutoNight(@NonNull BaseFragment fragment) {

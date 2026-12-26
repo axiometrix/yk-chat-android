@@ -41,6 +41,9 @@ public final class YkSettings {
     /** {@link org.telegram.utils.font.IosFont} reads it once per launch. */
     public static final BooleanSetting iosFont = BooleanSetting.of("yk_ios_font", true);
 
+    /** The user's own theme, night mode and icon while one of {@link org.telegram.ui.ActionBar.YkThemes} is in use. */
+    public static final StringSetting ownLook = StringSetting.of("yk_own_look", "");
+
     /** Writes to the disk what is still pending, before the process ends. */
     public static void flush() {
         SettingsPreferences.get().edit().commit();

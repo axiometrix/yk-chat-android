@@ -11,6 +11,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Cells.AppIconsSelectorCell;
+import org.telegram.ui.Cells.YkThemesCell;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
@@ -59,6 +60,7 @@ public class YkModSettingsActivity extends UniversalFragment {
     };
 
     private AppIconsSelectorCell iconsView;
+    private YkThemesCell themesView;
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -69,6 +71,7 @@ public class YkModSettingsActivity extends UniversalFragment {
     public View createView(Context context) {
         setHasOwnBackground(true);
         iconsView = new AppIconsSelectorCell(context, this, currentAccount);
+        themesView = new YkThemesCell(context, iconsView::updateSelectedIcon);
         fragmentView = super.createView(context);
         listView.setSections();
         listView.setSectionsDrawBackground(true);
@@ -92,6 +95,10 @@ public class YkModSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader(getString(R.string.YkModThemes)));
+        items.add(UItem.asCustom(themesView, LayoutHelper.WRAP_CONTENT));
+        items.add(UItem.asShadow(getString(R.string.YkModThemesInfo)));
+
         items.add(UItem.asHeader(getString(R.string.YkModGhost)));
         items.add(check(YkSettings.ghostRead, R.string.YkModGhostRead));
         items.add(check(YkSettings.ghostOnline, R.string.YkModGhostOnline));

@@ -92,6 +92,8 @@
     <string name="YkModFontRestart">Yangi shrift ilova qayta ochilganda koʻrinadi. Hozir qayta ochilsinmi?</string>
     <string name="YkModRestartNow">Qayta ochish</string>
     <string name="YkModRestartLater">Keyinroq</string>
+    <string name="YkModThemes">Mavzular</string>
+    <string name="YkModThemesInfo">Bir bosishda ranglar, chat foni va ilova ikonkasi birga oʻzgaradi. «Asosiy» oldingi koʻrinishni qaytaradi.</string>
     <string name="YkModIcon">Ilova ikonkasi</string>
     <string name="YkModIconInfo">Ikonka bosh ekranda bir necha soniyada almashadi. Baʼzi telefonlarda yorliq bosh ekrandan yoʻqolishi mumkin: uni ilovalar roʻyxatidan qayta qoʻying.</string>
     <string name="YkIconDefault">Asosiy</string>

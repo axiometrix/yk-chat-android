@@ -149,6 +149,11 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
         updateIconsVisibility();
     }
 
+    /** YK Chat: when the icon has been changed elsewhere. */
+    public void updateSelectedIcon() {
+        updateIconsVisibility();
+    }
+
     @SuppressLint("NotifyDataSetChanged")
     private void updateIconsVisibility() {
         availableIcons.clear();
