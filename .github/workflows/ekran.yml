@@ -1,0 +1,42 @@
+name: Ekranlarni tekshirish
+
+# Emulyatorda ilovani ochib, ekranlarini rasmga oladi. APK build-apk ishidan olinadi (run-id faylidagi raqam).
+on:
+  push:
+    branches: [ekran-tekshiruv]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ekran
+  cancel-in-progress: true
+
+jobs:
+  ekran:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "run=$(cat run-id)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: YKChat-apk
+          run-id: ${{ steps.v.outputs.run }}
+          github-token: ${{ github.token }}
+          path: apk
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Emulator
+        run: bash boot.sh
+      - name: Ekranlar
+        run: bash run.sh
+      - name: Xatolar
+        if: always()
+        run: |
+          adb logcat -d -b crash | tail -120 || true
+          tail -30 emu.log || true
