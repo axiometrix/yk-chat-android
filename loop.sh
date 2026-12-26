@@ -17,6 +17,7 @@ while [ $SECONDS -lt 6000 ] && [ $((SECONDS - idle)) -lt 1500 ]; do
   if [ -n "$new" ] && [ "$new" != "$run" ]; then
     rm -rf apk; gh run download "$new" -R "$GITHUB_REPOSITORY" -n YKChat-apk -D apk >> out/log.txt 2>&1 && run=$new
   fi
+  if [ "$(timeout 5 adb get-state 2>/dev/null)" != device ]; then echo "emulyator qayta yoqilyapti"; tail -5 emu.log; bash emu.sh; fi >> out/log.txt 2>&1
   (cd buyruq && env -u GH_TOKEN -u GITHUB_TOKEN OUT="$PWD/../out" APK="$PWD/../apk/YKChat.apk" timeout 240 bash cmd.sh) >> out/log.txt 2>&1
   echo "tugadi: $?" >> out/log.txt
   find natija -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +

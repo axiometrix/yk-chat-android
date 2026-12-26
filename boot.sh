@@ -20,11 +20,5 @@ hw.keyboard=no
 hw.mainKeys=no
 disk.dataPartition.size=6G
 C
-nohup "$ANDROID_HOME/emulator/emulator" -avd t -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none > emu.log 2>&1 &
-timeout 90 adb wait-for-device || { tail -40 emu.log; exit 1; }
-for i in $(seq 1 100); do [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
-echo "boot: $i x 2s"; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.build.version.sdk
-[ "$i" = 100 ] && { tail -40 emu.log; exit 1; }
-adb shell settings put system screen_off_timeout 1800000
-adb shell cmd uimode night yes > /dev/null
+bash emu.sh || exit 1
 pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow
