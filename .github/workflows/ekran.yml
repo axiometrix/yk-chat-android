@@ -1,12 +1,13 @@
 name: Ekranlarni tekshirish
 
-# Emulyatorda ilovani ochib, ekranlarini rasmga oladi. APK build-apk ishidan olinadi (run-id faylidagi raqam).
+# Emulyatorda ilovani ochib, ekranlarini rasmga oladi: buyruqlar ekran-buyruq shoxidan olinadi, natija ekran-natija shoxiga
+# yoziladi. APK build-apk ishidan olinadi (run-id faylidagi raqam). Faqat sinov hisoblari bilan ishlaydi.
 on:
   push:
     branches: [ekran-tekshiruv]
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   ekran:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 125
     steps:
       - uses: actions/checkout@v4
       - id: v
@@ -34,9 +35,10 @@ jobs:
       - name: Emulator
         timeout-minutes: 8
         run: bash boot.sh
-      - name: Ekranlar
-        timeout-minutes: 12
-        run: bash run.sh
+      - name: Buyruqlar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash loop.sh
       - name: Xatolar
         if: always()
         run: |
