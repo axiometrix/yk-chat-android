@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import org.telegram.messenger.FileLog;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -169,7 +170,7 @@ public class GroupCallFullscreenAdapter extends RecyclerListView.SelectionAdapte
         String name;
         int nameWidth;
 
-        TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         RLottieImageView muteButton;
 

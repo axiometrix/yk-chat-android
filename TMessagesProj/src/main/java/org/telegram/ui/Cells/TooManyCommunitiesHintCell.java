@@ -1,5 +1,6 @@
 package org.telegram.ui.Cells;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -47,7 +48,7 @@ public class TooManyCommunitiesHintCell extends FrameLayout {
         messageTextView.setGravity(Gravity.CENTER);
         addView(messageTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 36, 110, 36, 0));
 
-        TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setColor(Color.WHITE);
         textPaint.setTextSize(AndroidUtilities.dp(12));
         textPaint.setTypeface(AndroidUtilities.bold());

@@ -1,5 +1,6 @@
 package org.telegram.ui.Stories;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -405,7 +406,7 @@ public abstract class SelfStoriesPreviewView extends View {
         ImageReceiver receiver = new ImageReceiver(SelfStoriesPreviewView.this);
         int position;
         StaticLayout layout;
-        TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         SelfStoryViewsView.StoryItemInternal storyItem;
 
         public ImageHolder() {

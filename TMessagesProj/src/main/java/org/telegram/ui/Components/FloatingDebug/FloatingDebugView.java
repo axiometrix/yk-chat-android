@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.FloatingDebug;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -605,7 +606,7 @@ public class FloatingDebugView extends FrameLayout implements NotificationCenter
 
             setWillNotDraw(false);
 
-            textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setTextSize(AndroidUtilities.dp(16));
 
             seekBar = new SeekBarView(context);

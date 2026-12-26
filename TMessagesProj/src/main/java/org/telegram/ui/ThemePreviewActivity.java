@@ -50,6 +50,7 @@ import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.SparseIntArray;
 import android.util.StateSet;
@@ -1551,7 +1552,7 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
             sheetDrawable.getPadding(paddings);
             sheetDrawable.setColorFilter(new PorterDuffColorFilter(sheetDrawableColor = getThemedColor(Theme.key_windowBackgroundWhite), PorterDuff.Mode.MULTIPLY));
 
-            TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setTextSize(dp(14));
             textPaint.setTypeface(AndroidUtilities.bold());
             if (!(currentWallpaper instanceof WallpapersListActivity.EmojiWallpaper)) {
@@ -6004,9 +6005,9 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
         public final Paint chat_actionBackgroundSelectedPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         public final Paint chat_actionBackgroundGradientDarkenPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
-        public final TextPaint chat_actionTextPaint = new TextPaint();
-        public final TextPaint chat_actionTextPaint2 = new TextPaint();
-        public final TextPaint chat_botButtonPaint = new TextPaint();
+        public final TextPaint chat_actionTextPaint = new AppTextPaint();
+        public final TextPaint chat_actionTextPaint2 = new AppTextPaint();
+        public final TextPaint chat_botButtonPaint = new AppTextPaint();
 
         private Bitmap serviceBitmap;
         public BitmapShader serviceBitmapShader;

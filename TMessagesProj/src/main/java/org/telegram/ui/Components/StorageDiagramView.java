@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -132,7 +133,7 @@ public class StorageDiagramView extends View implements NotificationCenter.Notif
 
         if (dialogText != null) {
             if (dialogTextPaint == null) {
-                dialogTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                dialogTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             }
             dialogTextPaint.setTextSize(AndroidUtilities.dp(13));
             int width = MeasureSpec.getSize(widthMeasureSpec) - AndroidUtilities.dp(60);

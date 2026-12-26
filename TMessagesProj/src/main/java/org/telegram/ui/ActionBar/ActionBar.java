@@ -35,6 +35,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.VectorDrawable;
 import android.text.SpannableString;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.transition.ChangeBounds;
 import android.transition.Fade;
@@ -815,7 +816,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     public Paint.FontMetricsInt getTitleFontMetricsInt() {
         if (titleTextView[0] == null) {
-            TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            TextPaint paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             paint.setTextSize(dp(!AndroidUtilities.isTablet() && getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE ? 18 : 20));
             return paint.getFontMetricsInt();
         }

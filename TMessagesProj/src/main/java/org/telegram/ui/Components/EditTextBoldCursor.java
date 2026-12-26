@@ -45,6 +45,7 @@ import android.text.Layout;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.ActionMode;
@@ -333,7 +334,7 @@ public class EditTextBoldCursor extends EditTextEffects {
     private void init() {
         linePaint = new Paint();
         activeLinePaint = new Paint();
-        errorPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        errorPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         errorPaint.setTextSize(dp(11));
         if (Build.VERSION.SDK_INT >= 26) {
             setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);

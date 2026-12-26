@@ -8,6 +8,7 @@
 
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
@@ -32,7 +33,7 @@ public class NumberTextView extends View {
 
     private ArrayList<StaticLayout> letters = new ArrayList<>();
     private ArrayList<StaticLayout> oldLetters = new ArrayList<>();
-    private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private ObjectAnimator animator;
     private float progress = 0.0f;
     private int currentNumber = 1;

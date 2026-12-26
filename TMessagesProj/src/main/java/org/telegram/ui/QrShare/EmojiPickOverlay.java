@@ -10,6 +10,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,7 +49,7 @@ final class EmojiPickOverlay extends View {
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint num = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint num = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final int[] loc = new int[2], myLoc = new int[2];
 

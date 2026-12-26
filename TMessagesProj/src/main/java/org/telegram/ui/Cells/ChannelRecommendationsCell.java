@@ -21,6 +21,7 @@ import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
@@ -75,7 +76,7 @@ public class ChannelRecommendationsCell {
     private TLRPC.Chat currentChat;
     public long chatId;
 
-    private final TextPaint serviceTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint serviceTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout serviceText;
     private float serviceTextLeft, serviceTextRight;
     private int serviceTextHeight;
@@ -414,7 +415,7 @@ public class ChannelRecommendationsCell {
         public final AvatarDrawable[] avatarDrawable;
         public final ImageReceiver[] avatarImageReceiver;
 
-        private final TextPaint nameTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint nameTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private final CharSequence name;
         private StaticLayout nameText;
 

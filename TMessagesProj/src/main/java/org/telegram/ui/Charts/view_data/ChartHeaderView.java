@@ -1,5 +1,6 @@
 package org.telegram.ui.Charts.view_data;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
@@ -47,7 +48,7 @@ public class ChartHeaderView extends FrameLayout {
     public ChartHeaderView(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
         this.resourcesProvider = resourcesProvider;
-        TextPaint textPaint = new TextPaint();
+        TextPaint textPaint = new AppTextPaint();
         textPaint.setTextSize(14);
         textPaint.setTypeface(AndroidUtilities.bold());
         textMargin = (int) textPaint.measureText("00 MMM 0000 - 00 MMM 000");
@@ -59,7 +60,7 @@ public class ChartHeaderView extends FrameLayout {
 
         back = new TextView(context);
         back.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-        back.setTypeface(Typeface.DEFAULT_BOLD);
+        back.setTypeface(AndroidUtilities.bold());
         back.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         addView(back, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL, 8, 0, 8, 0));
 

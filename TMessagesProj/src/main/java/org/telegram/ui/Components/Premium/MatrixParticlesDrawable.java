@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.Premium;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -29,7 +30,7 @@ public class MatrixParticlesDrawable {
 
     void init() {
         size = AndroidUtilities.dp(16);
-        TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG);
+        TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG);
         textPaint.setTypeface(AndroidUtilities.getTypeface("fonts/rcondensedbold.ttf"));
         textPaint.setTextSize(size);
         textPaint.setColor(ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_premiumStartSmallStarsColor2), 30));

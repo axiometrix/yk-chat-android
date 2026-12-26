@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -99,7 +100,7 @@ public class MessageContainsEmojiButton extends FrameLayout implements Notificat
 
         ThemeBind.selectorBackground(this, Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), 0, 16), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
 
-        textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setTextSize(AndroidUtilities.dp(13));
         textPaint.setColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider));
 

@@ -8,6 +8,7 @@
 
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -311,7 +312,7 @@ public class VideoPlayerSeekBar {
         timestamps = new ArrayList<>();
         timestampsAppearing = 0;
         if (timestampLabelPaint == null) {
-            timestampLabelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            timestampLabelPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             timestampLabelPaint.setTextSize(AndroidUtilities.dp(12));
             timestampLabelPaint.setColor(0xffffffff);
         }
@@ -665,7 +666,7 @@ public class VideoPlayerSeekBar {
 
     private StaticLayout makeStaticLayout(CharSequence text, int width) {
         if (timestampLabelPaint == null) {
-            timestampLabelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            timestampLabelPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             timestampLabelPaint.setTextSize(AndroidUtilities.dp(12));
             timestampLabelPaint.setColor(0xffffffff);
         }

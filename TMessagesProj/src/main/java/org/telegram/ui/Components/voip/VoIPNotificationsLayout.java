@@ -13,6 +13,7 @@ import android.graphics.RectF;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.transition.ChangeBounds;
 import android.transition.Fade;
@@ -51,7 +52,7 @@ public class VoIPNotificationsLayout extends LinearLayout {
     boolean wasChanged;
     Runnable onViewsUpdated;
     VoIPBackgroundProvider backgroundProvider;
-    TextPaint textPaint = new TextPaint();
+    TextPaint textPaint = new AppTextPaint();
 
     public VoIPNotificationsLayout(Context context, VoIPBackgroundProvider backgroundProvider) {
         super(context);

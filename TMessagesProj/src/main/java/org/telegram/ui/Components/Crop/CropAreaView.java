@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.Crop;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -166,7 +167,7 @@ public class CropAreaView extends ViewGroup {
     private void updateSubtitle() {
         if (subtitle != null) {
             if (subtitlePaint == null) {
-                subtitlePaint = new TextPaint();
+                subtitlePaint = new AppTextPaint();
                 subtitlePaint.setColor(ColorUtils.setAlphaComponent(Color.WHITE, 120));
                 subtitlePaint.setTextSize(AndroidUtilities.dp(13));
                 subtitlePaint.setTextAlign(Paint.Align.CENTER);

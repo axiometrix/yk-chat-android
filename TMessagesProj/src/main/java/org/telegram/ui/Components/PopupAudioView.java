@@ -8,6 +8,7 @@
 
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
@@ -71,7 +72,7 @@ public class PopupAudioView extends BaseCell implements SeekBar.SeekBarDelegate,
 
     public PopupAudioView(Context context) {
         super(context);
-        timePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+        timePaint = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
         timePaint.setTextSize(AndroidUtilities.dp(16));
 
         TAG = DownloadController.getInstance(currentAccount).generateObserverTag();

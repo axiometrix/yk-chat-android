@@ -19,6 +19,7 @@ import android.os.Bundle;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -113,7 +114,7 @@ public class AcceptDeclineView extends View {
         declineDrawable.setBounds(0, 0, buttonWidth, buttonWidth);
         acceptDrawable.setBounds(0, 0, buttonWidth, buttonWidth);
 
-        TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setTextSize(dp(11));
         textPaint.setColor(Color.WHITE);
 

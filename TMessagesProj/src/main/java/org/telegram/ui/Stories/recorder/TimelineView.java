@@ -27,6 +27,7 @@ import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -260,7 +261,7 @@ public class TimelineView extends View {
     private final Paint regionHandlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint progressShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint progressWhitePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint countTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint countTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     private final RectF audioBounds = new RectF();
     private final Path audioClipPath = new Path();
@@ -269,10 +270,10 @@ public class TimelineView extends View {
 
     private final Paint audioDotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Drawable audioIcon;
-    private final TextPaint audioAuthorPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint audioAuthorPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout audioAuthor;
     private float audioAuthorWidth, audioAuthorLeft;
-    private final TextPaint audioTitlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint audioTitlePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout audioTitle;
     private float audioTitleWidth, audioTitleLeft;
 

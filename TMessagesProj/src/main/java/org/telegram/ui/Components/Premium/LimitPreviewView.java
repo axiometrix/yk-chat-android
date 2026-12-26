@@ -22,6 +22,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -1060,7 +1061,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
 
         Path path = new Path();
         PathEffect pathEffect = new CornerPathEffect(dp(6));
-        TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         StaticLayout textLayout;
         float textWidth;

@@ -8,6 +8,7 @@
 
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -33,7 +34,7 @@ import org.telegram.ui.ActionBar.Theme;
 
 public class TimerDrawable extends Drawable {
 
-    private TextPaint timePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private TextPaint timePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout timeLayout;

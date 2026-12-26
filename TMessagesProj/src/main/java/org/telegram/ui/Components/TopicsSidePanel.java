@@ -22,6 +22,7 @@ import android.text.Editable;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.TypedValue;
@@ -965,7 +966,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
         }
     }
 
-    private final TextPaint tagCountPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint tagCountPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     {
         tagCountPaint.setTextSize(dp(13));
         tagCountPaint.setTypeface(AndroidUtilities.bold());
@@ -1269,10 +1270,10 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
         return preview;
     }
 
-    private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint timePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint previewPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint counterPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint titlePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint timePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint previewPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint counterPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     {
         titlePaint.setTextSize(dp(16));
         titlePaint.setTypeface(AndroidUtilities.bold());

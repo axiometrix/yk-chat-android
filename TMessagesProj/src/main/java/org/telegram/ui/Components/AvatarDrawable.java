@@ -23,6 +23,7 @@ import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 
 import androidx.core.graphics.ColorUtils;
@@ -128,7 +129,7 @@ public class AvatarDrawable extends Drawable {
     public AvatarDrawable(Theme.ResourcesProvider resourcesProvider) {
         super();
         this.resourcesProvider = resourcesProvider;
-        namePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        namePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         namePaint.setTypeface(AndroidUtilities.bold());
         namePaint.setTextSize(dp(18));
     }

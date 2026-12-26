@@ -18,6 +18,7 @@ import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -222,7 +223,7 @@ public class StoryPrivacySelector extends View {
     public static class StoryPrivacyHint extends View {
 
         private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         private final StaticLayout layout;
         private final float layoutWidth, layoutLeft;

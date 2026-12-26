@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.Crop;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -110,7 +111,7 @@ public class CropRotationWheel extends FrameLayout {
         rotation90Button.setContentDescription(LocaleController.getString(R.string.AccDescrRotate));
         addView(rotation90Button, LayoutHelper.createFrame(70, 64, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
 
-        degreesTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        degreesTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         degreesTextPaint.setColor(Color.WHITE);
         degreesTextPaint.setTextSize(AndroidUtilities.dp(14));
 

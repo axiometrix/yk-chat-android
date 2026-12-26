@@ -8,6 +8,7 @@
 
 package org.telegram.ui;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -116,7 +117,7 @@ public class PhotoAlbumPickerActivity extends BaseFragment implements Notificati
     private SizeNotifierFrameLayout sizeNotifierFrameLayout;
     private View selectedCountView;
     private View shadow;
-    private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private RectF rect = new RectF();
     private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 

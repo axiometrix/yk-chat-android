@@ -1,6 +1,7 @@
 package org.telegram.ui.Components;
 
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -22,7 +23,7 @@ public class UnreadCounterTextView extends View {
     private int currentCounter;
     private String currentCounterString;
     private int textWidth;
-    private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private RectF rect = new RectF();
     private int circleWidth;
@@ -33,7 +34,7 @@ public class UnreadCounterTextView extends View {
     private Drawable iconOut;
     private StaticLayout textLayoutOut;
     private int layoutTextWidth;
-    private TextPaint layoutPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private TextPaint layoutPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     Drawable selectableBackground;
 
@@ -96,7 +97,7 @@ public class UnreadCounterTextView extends View {
     }
 
     public void setTextInfo(CharSequence text) {
-        layoutPaint.setTypeface(null);
+        layoutPaint.setTypeface(AndroidUtilities.regular());
         layoutTextWidth = (int) Math.ceil(layoutPaint.measureText(text, 0, text.length()));
         icon = null;
         textLayout = new StaticLayout(text, layoutPaint, layoutTextWidth + 1, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, true);
@@ -105,7 +106,7 @@ public class UnreadCounterTextView extends View {
     }
 
     public void setTextInfo(Drawable icon, CharSequence text) {
-        layoutPaint.setTypeface(null);
+        layoutPaint.setTypeface(AndroidUtilities.regular());
         layoutTextWidth = (int) Math.ceil(layoutPaint.measureText(text, 0, text.length()));
         this.icon = icon;
         textLayout = new StaticLayout(text, layoutPaint, layoutTextWidth + 1, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, true);

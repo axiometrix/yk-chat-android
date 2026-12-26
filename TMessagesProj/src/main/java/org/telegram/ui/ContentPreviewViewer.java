@@ -35,6 +35,7 @@ import android.os.Vibrator;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -1800,7 +1801,7 @@ public class ContentPreviewViewer {
                 return;
             }
             if (textPaint == null) {
-                textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
                 textPaint.setTextSize(AndroidUtilities.dp(24));
             }
 

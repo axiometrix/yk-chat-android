@@ -21,6 +21,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.TypedValue;
@@ -79,7 +80,7 @@ public class WebActionBar extends FrameLayout {
     public int textColor, iconColor;
     public int addressBackgroundColor, addressTextColor;
 
-    public final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    public final TextPaint titlePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     public boolean isMenuShown = false;
 

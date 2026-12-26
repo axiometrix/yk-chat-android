@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -15,7 +16,7 @@ import org.telegram.ui.ActionBar.Theme;
 public class LoginOrView extends View implements Theme.Colorable {
     private final static int LINE_SIZE_DP = 64;
 
-    private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private String string;
     private Rect textBounds = new Rect();

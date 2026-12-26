@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.voip;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -25,7 +26,7 @@ public class VoIPTimerView extends View {
     Paint activePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint inactivePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     String currentTimeStr;
-    TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private int signalBarCount = 4;
     private boolean isDrawCallIcon = false;
     private final Drawable callsDeclineDrawable;

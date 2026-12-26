@@ -39,6 +39,7 @@ import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -443,7 +444,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                 if (currentStyle == STYLE_AUDIO_PLAYER || currentStyle == STYLE_LIVE_LOCATION) {
                     textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-                    textView.setTypeface(Typeface.DEFAULT);
+                    textView.setTypeface(AndroidUtilities.regular());
                     textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
                 } else if (currentStyle == STYLE_INACTIVE_GROUP_CALL) {
                     textView.setGravity(Gravity.TOP | Gravity.LEFT);
@@ -1246,7 +1247,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 }
                 textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                 ThemeBind.textColor(textView, Theme.key_inappPlayerTitle, resourcesProvider);
-                textView.setTypeface(Typeface.DEFAULT);
+                textView.setTypeface(AndroidUtilities.regular());
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
             }
             titleTextView.setTag(Theme.key_inappPlayerTitle);
@@ -1284,7 +1285,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 }
                 textView.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
                 ThemeBind.textColor(textView, Theme.key_inappPlayerTitle, resourcesProvider);
-                textView.setTypeface(Typeface.DEFAULT);
+                textView.setTypeface(AndroidUtilities.regular());
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
             }
             titleTextView.setTag(Theme.key_inappPlayerTitle);
@@ -2443,7 +2444,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 TLRPC.Chat chat = chatActivity.getCurrentChat();
                 if (call.isScheduled()) {
                     if (gradientPaint == null) {
-                        gradientTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                        gradientTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
                         gradientTextPaint.setColor(0xffffffff);
                         gradientTextPaint.setTextSize(dp(14));
                         gradientTextPaint.setTypeface(AndroidUtilities.bold());

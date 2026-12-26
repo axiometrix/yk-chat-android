@@ -32,6 +32,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.LruCache;
 import android.util.Pair;
@@ -403,7 +404,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         searchEmptyView = new StickerEmptyView(context, flickerLoadingView, StickerEmptyView.STICKER_TYPE_ALBUM, resourcesProvider);
         searchEmptyView.title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         ThemeBind.textColor(searchEmptyView.title, Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
-        searchEmptyView.title.setTypeface(null);
+        searchEmptyView.title.setTypeface(AndroidUtilities.regular());
         searchEmptyView.title.setText(getString(R.string.SearchImagesType));
         keyboardNotifier = new KeyboardNotifier(this, h -> searchEmptyView.animate().translationY(-h / 2f + dp(80)).setDuration(AdjustPanLayoutHelper.keyboardDuration).setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator).start());
         searchContainer.addView(searchEmptyView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
@@ -904,8 +905,8 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
         private final Matrix gradientMatrix = new Matrix();
 
         private final Paint durationBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint durationTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint draftTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint durationTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint draftTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private final Drawable durationPlayDrawable;
 
         private boolean drawDurationPlay;

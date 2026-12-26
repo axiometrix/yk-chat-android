@@ -250,4 +250,8 @@
         <item name="android:textColor">@color/widget_badge</item>
     </style>
 
+    <!-- Laid over the theme of an activity: the font of the text views that do not set their own -->
+    <style name="YkIosFont">
+        <item name="android:fontFamily">@font/yk_ios_regular</item>
+    </style>
 </resources>

@@ -21,6 +21,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.style.ReplacementSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -626,7 +627,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         private static final float HEIGHT_DP = 17.333f;
         private final String count;
         private final boolean hasUnmutedUnreadDialogs;
-        private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float counterWidth;
 

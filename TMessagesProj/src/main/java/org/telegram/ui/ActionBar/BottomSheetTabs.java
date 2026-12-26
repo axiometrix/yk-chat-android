@@ -20,6 +20,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -348,7 +349,7 @@ public class BottomSheetTabs extends FrameLayout {
     private static TextPaint textPaint;
     private static TextPaint getTextPaint() {
         if (textPaint == null) {
-            textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setTypeface(AndroidUtilities.bold());
             textPaint.setTextSize(AndroidUtilities.dp(17));
         }

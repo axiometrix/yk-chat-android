@@ -66,6 +66,7 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
 
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setTheme(R.style.Theme_TMessages);
+        org.telegram.utils.font.IosFont.apply(this);
         getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
         if (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture) {
             try {

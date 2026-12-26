@@ -19,6 +19,7 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.res.Configuration;
+import org.telegram.messenger.AndroidUtilities;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -37,6 +38,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.CharacterStyle;
 import android.text.style.ClickableSpan;
@@ -5776,7 +5778,7 @@ public class MessageObject {
                             if (end < _messageText.length() && _messageText.charAt(end) == ')') {
                                 end++;
                             }
-                            sp.setSpan(new TypefaceSpan(Typeface.DEFAULT), start, end, 0);
+                            sp.setSpan(new TypefaceSpan(AndroidUtilities.regular()), start, end, 0);
                             messageText = sp;
                         }
                     }
@@ -5832,7 +5834,7 @@ public class MessageObject {
                             if (end < _messageText.length() && _messageText.charAt(end) == ')') {
                                 end++;
                             }
-                            sp.setSpan(new TypefaceSpan(Typeface.DEFAULT), start, end, 0);
+                            sp.setSpan(new TypefaceSpan(AndroidUtilities.regular()), start, end, 0);
                             messageText = sp;
                         }
                     }
@@ -6354,7 +6356,7 @@ public class MessageObject {
         Theme.createCommonChatResources();
         TextPaint paint = Theme.chat_actionTextPaint;
         if (paint == null) {
-            paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             paint.setTypeface(AndroidUtilities.bold());
             paint.setTextSize(dp(Math.max(16, SharedConfig.fontSize) - 2));
         }

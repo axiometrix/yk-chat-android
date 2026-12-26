@@ -5,6 +5,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.View;
 
 import org.telegram.messenger.LocaleController;
@@ -152,7 +153,7 @@ public class RichBlockChrome {
 
     // --- marker drawing (bullet / number; checkbox is a non-interactive glyph for now) ---
 
-    private final TextPaint markerPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint markerPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     public RichBlockChrome() {
         markerPaint.setTextSize(dp(16));

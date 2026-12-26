@@ -39,6 +39,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.CharacterStyle;
 import android.text.style.ClickableSpan;
@@ -183,8 +184,8 @@ public class RichMessageLayout {
 
     public boolean invalidateAnimatedEmojiInParent;
 
-    public final TextPaint textPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
-    public final TextPaint numTextPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+    public final TextPaint textPaint = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
+    public final TextPaint numTextPaint = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
     public final ReplyMessageLine quoteLine = new ReplyMessageLine(null);
     public final GradientClip clip = new GradientClip();
 
@@ -7609,7 +7610,7 @@ public class RichMessageLayout {
 
         private final RadialProgress2 radialProgress;
         private final SeekBar seekBar;
-        private final TextPaint audioTimePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint audioTimePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         private StaticLayout titleLayout;
         private StaticLayout durationLayout;
@@ -7995,8 +7996,8 @@ public class RichMessageLayout {
         private final RadialProgress2 radialProgress;
         private final ImageReceiver previewImage = new ImageReceiver();
         private final Paint previewBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint sizePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint titlePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint sizePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private StaticLayout titleLayout;
         private StaticLayout sizeLayout;
         private final int buttonX = dp(16);

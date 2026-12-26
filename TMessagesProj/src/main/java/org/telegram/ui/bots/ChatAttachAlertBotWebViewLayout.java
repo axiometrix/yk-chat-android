@@ -15,6 +15,7 @@ import android.graphics.RenderNode;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.util.Log;
 import android.view.GestureDetector;
 import android.view.Gravity;
@@ -422,7 +423,7 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
     public void onShow(ChatAttachAlert.AttachAlertLayout previousLayout) {
         CharSequence title = UserObject.getUserName(MessagesController.getInstance(currentAccount).getUser(botId));
         try {
-            TextPaint tp = new TextPaint();
+            TextPaint tp = new AppTextPaint();
             tp.setTextSize(dp(20));
             title = Emoji.replaceEmoji(title, tp.getFontMetricsInt(), false);
         } catch (Exception ignore) {}

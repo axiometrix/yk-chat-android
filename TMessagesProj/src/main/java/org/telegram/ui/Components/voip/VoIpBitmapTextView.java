@@ -9,6 +9,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -21,7 +22,7 @@ import org.telegram.messenger.Utilities;
 @SuppressLint("ViewConstructor")
 public class VoIpBitmapTextView extends View {
 
-    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float textWidth;
     private final String text;

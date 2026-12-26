@@ -11,6 +11,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.text.Editable;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -36,7 +37,7 @@ class WalletSearchTabs extends FrameLayout {
     private final Utilities.Callback<Boolean> onOpen;
     private final Utilities.Callback<Float> onProgress;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private ValueAnimator animator;
     private float progress;

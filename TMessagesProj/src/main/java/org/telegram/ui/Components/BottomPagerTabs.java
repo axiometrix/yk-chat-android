@@ -15,6 +15,7 @@ import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -35,7 +36,7 @@ public class BottomPagerTabs extends View {
         final RLottieDrawable drawable;
         final Drawable ripple;
 
-        final TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        final TextPaint paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         final StaticLayout layout;
         final float layoutWidth, layoutLeft;
 

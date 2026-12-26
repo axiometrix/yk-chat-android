@@ -10,6 +10,7 @@ import android.graphics.Paint;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -64,8 +65,8 @@ public class RichDocumentCell extends RichBlockCell implements Theme.Colorable,
     private final Theme.ResourcesProvider resourcesProvider;
     private final Paint selectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint previewBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint sizePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint sizePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RadialProgress2 radialProgress;
     private final ImageReceiver previewImage;
     private final RichCaptionController caption;

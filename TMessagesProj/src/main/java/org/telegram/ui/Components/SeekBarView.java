@@ -24,6 +24,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.Pair;
 import android.util.StateSet;
@@ -645,7 +646,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
         }
 
         if (timestampLabelPaint == null) {
-            timestampLabelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            timestampLabelPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             timestampLabelPaint.setTextSize(AndroidUtilities.dp(12));
             timestampLabelPaint.setColor(0xffffffff);
         }
@@ -878,7 +879,7 @@ public class SeekBarView extends FrameLayout implements Theme.Colorable {
 
     private StaticLayout makeStaticLayout(CharSequence text, int width) {
         if (timestampLabelPaint == null) {
-            timestampLabelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            timestampLabelPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             timestampLabelPaint.setTextSize(AndroidUtilities.dp(12));
         }
         timestampLabelPaint.setColor(getThemedColor(Theme.key_player_time));

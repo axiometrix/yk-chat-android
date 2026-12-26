@@ -8,6 +8,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.ReplacementSpan;
 import android.view.Gravity;
@@ -31,7 +32,7 @@ public class SelectorCountryCell extends BaseCell {
 
     private final CheckBox2 checkBox;
     private TLRPC.TL_help_country country;
-    private TextPaint paint = new TextPaint();
+    private TextPaint paint = new AppTextPaint();
 
     public SelectorCountryCell(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context, resourcesProvider);

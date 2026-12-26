@@ -43,3 +43,10 @@ Sozlamalar `YkSettings.java` da, sahifa `YkModSettingsActivity.java` da, matnlar
   (hozirgisi soxta, push-bildirishnomalar ishlamaydi).
 - GPL v2 talabi: oʻzgartirilgan kodingizni ochiq eʼlon qiling.
 - Telegram talablari: “Telegram” nomi va logosini ilova nomi/logosi sifatida ishlatmang, foydalanuvchilarga ilova norasmiy ekanini bildiring.
+
+## Font
+
+`utils/font/IosFont` gives the app Inter (SIL Open Font License) with Roboto's line metrics, close to the iOS system font;
+San Francisco itself may not be shipped in an Android app. Text drawn by hand must use `AppTextPaint` instead of
+`new TextPaint(flags)`, and `AndroidUtilities.regular()` instead of `Typeface.DEFAULT`; text views get it from the
+`YkIosFont` theme overlay.

@@ -5,6 +5,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import android.content.Context;
 import android.text.Spannable;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.FrameLayout;
@@ -170,7 +171,7 @@ public class HighlightMessageSheet {
 
         final int[] tiers = MessagesController.getInstance(currentAccount).starsGroupcallMessageLimits;
 
-        final CharSequence stringText = MessageObject.formatTextWithEntities(text, false, new TextPaint());
+        final CharSequence stringText = MessageObject.formatTextWithEntities(text, false, new AppTextPaint());
         int emojisCount = 0;
         if (stringText instanceof Spannable) {
             final Spannable spannable = (Spannable) stringText;

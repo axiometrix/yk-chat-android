@@ -35,6 +35,7 @@ import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.ReplacementSpan;
 import android.util.SparseIntArray;
@@ -536,7 +537,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                                         selectedTab = tabs.size();
                                     }
                                     index2gift.put(tabs.size(), starGift);
-                                    final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                                    final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
                                     textPaint.setTextSize(dp(14));
                                     final SpannableStringBuilder sb = new SpannableStringBuilder("x ");
                                     final AnimatedEmojiSpan span = new AnimatedEmojiSpan(starGift.getDocument(), textPaint.getFontMetricsInt());

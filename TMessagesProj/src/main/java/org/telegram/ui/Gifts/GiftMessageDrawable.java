@@ -18,6 +18,7 @@ import android.graphics.drawable.NinePatchDrawable;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.View;
 
@@ -45,7 +46,7 @@ public class GiftMessageDrawable extends Drawable {
     private NinePatchDrawable bubble;
     private NinePatchDrawable bubbleBorder;
 
-    private final TextPaint textPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+    private final TextPaint textPaint = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
     private final ImageReceiver avatarReceiver = new ImageReceiver();
     private final AvatarDrawable avatarDrawable = new AvatarDrawable();
 

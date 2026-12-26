@@ -8,6 +8,7 @@
 
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -18,7 +19,7 @@ import android.util.TypedValue;
 import org.telegram.ui.ActionBar.Theme;
 
 public class HintEditText extends EditTextBoldCursor {
-    protected TextPaint hintPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    protected TextPaint hintPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     private String hintText;
     private Rect rect = new Rect();

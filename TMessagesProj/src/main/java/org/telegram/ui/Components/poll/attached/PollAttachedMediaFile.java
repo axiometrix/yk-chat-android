@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.View;
 
@@ -67,7 +68,7 @@ public class PollAttachedMediaFile extends PollAttachedMedia {
         }
 
         if (!TextUtils.isEmpty(ext)) {
-            tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            tp = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             tp.setTextSize(dp(13));
             tp.setTypeface(AndroidUtilities.bold());
             tp.setColor(Theme.getColor(Theme.key_files_iconText));
@@ -103,7 +104,7 @@ public class PollAttachedMediaFile extends PollAttachedMedia {
         }
 
         if (!TextUtils.isEmpty(ext)) {
-            tp = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            tp = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             tp.setTextSize(dp(13));
             tp.setTypeface(AndroidUtilities.bold());
             tp.setColor(Theme.getColor(Theme.key_files_iconText));
@@ -202,11 +203,11 @@ public class PollAttachedMediaFile extends PollAttachedMedia {
             paddingEnd = dp(12);
             lineSpacing = dp(4);
 
-            titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            titlePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             titlePaint.setTextSize(dp(15));
             titlePaint.setTypeface(AndroidUtilities.bold());
 
-            subtitlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            subtitlePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             subtitlePaint.setTextSize(dp(13));
         }
 

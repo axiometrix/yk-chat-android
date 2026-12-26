@@ -34,6 +34,14 @@ public final class YkSettings {
     /** Percent of the usual sticker size. */
     public static final IntSetting stickerSize = IntSetting.of("yk_sticker_size", 100);
 
+    /** {@link org.telegram.utils.font.IosFont} reads it once per launch. */
+    public static final BooleanSetting iosFont = BooleanSetting.of("yk_ios_font", true);
+
+    /** Writes to the disk what is still pending, before the process ends. */
+    public static void flush() {
+        SettingsPreferences.get().edit().commit();
+    }
+
     private YkSettings() {
     }
 }

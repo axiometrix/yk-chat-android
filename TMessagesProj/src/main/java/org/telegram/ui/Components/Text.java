@@ -16,6 +16,7 @@ import android.os.Build;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
@@ -45,7 +46,7 @@ public class Text {
     }
 
     public Text(CharSequence text, float textSizeDp, Typeface typeface) {
-        paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         paint.setTextSize(dp(textSizeDp));
         paint.setTypeface(typeface);
         setText(text);

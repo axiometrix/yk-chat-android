@@ -26,6 +26,7 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
@@ -4640,7 +4641,7 @@ public class LocaleController {
             sb.append(code);
         }
 
-        final TextPaint paint = new TextPaint();
+        final TextPaint paint = new AppTextPaint();
         paint.setTextSize(dp(textSizeDp));
         return Emoji.replaceEmoji(sb, paint.getFontMetricsInt(), true);
     }

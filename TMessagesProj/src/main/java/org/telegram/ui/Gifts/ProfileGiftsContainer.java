@@ -27,6 +27,7 @@ import android.text.InputType;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Pair;
@@ -1185,7 +1186,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
                 }
                 final SpannableStringBuilder sb = new SpannableStringBuilder(collection.title);
                 if (collection.icon != null) {
-                    final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                    final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
                     textPaint.setTextSize(dp(16));
                     final SpannableStringBuilder emoji = new SpannableStringBuilder("e ");
                     final AnimatedEmojiSpan span = new AnimatedEmojiSpan(collection.icon, textPaint.getFontMetricsInt());

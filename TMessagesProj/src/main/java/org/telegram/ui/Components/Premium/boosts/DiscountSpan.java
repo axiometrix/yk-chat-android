@@ -9,6 +9,7 @@ import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.style.ReplacementSpan;
 
 import androidx.annotation.NonNull;
@@ -30,7 +31,7 @@ public class DiscountSpan extends ReplacementSpan {
         return spannableStringBuilder;
     }
 
-    TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     StaticLayout layout;
     float width, height;

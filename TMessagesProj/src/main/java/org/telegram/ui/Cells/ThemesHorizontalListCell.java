@@ -1,5 +1,6 @@
 package org.telegram.ui.Cells;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.ArgbEvaluator;
 import android.animation.ObjectAnimator;
 import android.app.Activity;
@@ -128,7 +129,7 @@ public class ThemesHorizontalListCell extends RecyclerListView implements Notifi
         private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private Drawable optionsDrawable;
 
-        private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private Drawable inDrawable;
         private Drawable outDrawable;
         private boolean isLast;

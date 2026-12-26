@@ -11,6 +11,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
@@ -306,8 +307,8 @@ public class CustomPhoneKeyboardView extends ViewGroup {
     }
 
     private final static class NumberButtonView extends View implements Theme.Colorable {
-        private final TextPaint numberTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint symbolsTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint numberTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint symbolsTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private final String mNumber;
         private final String mSymbols;
         private final Rect rect = new Rect();

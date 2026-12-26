@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -78,7 +79,7 @@ public class CounterView extends View {
         int animationType = -1;
 
         public Paint circlePaint;
-        public TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        public TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         public RectF rectF = new RectF();
         public boolean addServiceGradient;
 

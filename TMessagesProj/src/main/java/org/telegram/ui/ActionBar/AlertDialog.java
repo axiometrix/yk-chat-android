@@ -35,6 +35,7 @@ import android.graphics.drawable.shapes.RoundRectShape;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -1065,7 +1066,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         if (hasButtons) {
             if (!verticalButtons) {
                 int buttonsWidth = 0;
-                TextPaint paint = new TextPaint();
+                TextPaint paint = new AppTextPaint();
                 paint.setTextSize(dp(16));
                 paint.setTypeface(AndroidUtilities.bold());
                 if (positiveButtonText != null) {

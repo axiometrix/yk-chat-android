@@ -33,6 +33,7 @@ import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Property;
@@ -780,9 +781,9 @@ public class FilterTabsView extends FrameLayout {
         }
     }
 
-    public final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint textCounterPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint deletePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    public final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint textCounterPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint deletePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint counterPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private ColorFilter emojiColorFilter = new PorterDuffColorFilter(0, PorterDuff.Mode.SRC_IN);
 

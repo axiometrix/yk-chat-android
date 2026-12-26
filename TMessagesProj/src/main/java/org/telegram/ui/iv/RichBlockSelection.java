@@ -1,5 +1,6 @@
 package org.telegram.ui.iv;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.graphics.Rect;
 import android.text.Layout;
 import android.text.StaticLayout;
@@ -23,7 +24,7 @@ final class RichBlockSelection {
 
     private static Layout placeholder() {
         if (placeholder == null) {
-            placeholder = new StaticLayout(" ", new TextPaint(), 1, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
+            placeholder = new StaticLayout(" ", new AppTextPaint(), 1, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
         }
         return placeholder;
     }

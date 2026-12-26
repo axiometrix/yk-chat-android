@@ -71,6 +71,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
@@ -696,7 +697,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         AnimatedTextView.AnimatedTextDrawable left;
-        TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         StaticLayout center;
         float centerWidth, centerTop;
         AnimatedTextView.AnimatedTextDrawable right;
@@ -2359,7 +2360,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         public CounterView(Context context) {
             super(context);
-            textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setTextSize(dp(15));
             textPaint.setTypeface(AndroidUtilities.bold());
             textPaint.setColor(0xffffffff);
@@ -4751,6 +4752,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         inBubbleMode = activity instanceof BubbleActivity;
         parentActivity = activity;
         activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
+        org.telegram.utils.font.IosFont.apply(activityContext);
         touchSlop = ViewConfiguration.get(parentActivity).getScaledTouchSlop();
 
         if (progressDrawables == null) {
@@ -21109,7 +21111,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             super(context);
 
             paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setTextSize(dp(14));
             textPaint.setColor(0xffcdcdcd);
 

@@ -29,6 +29,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.CharacterStyle;
 import android.text.style.ClickableSpan;
@@ -865,8 +866,8 @@ public class StoryCaptionView extends NestedScrollView implements ItemOptions.Sc
         private final PorterDuffColorFilter emojiColorFilter;
 
         boolean shouldCollapse;
-        TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        TextPaint showMorePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint showMorePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private final Paint xRefPaint = new Paint();
         private final Paint xRefGradinetPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 

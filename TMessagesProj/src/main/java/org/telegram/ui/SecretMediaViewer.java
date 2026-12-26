@@ -45,6 +45,7 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
 import android.transition.Fade;
@@ -164,7 +165,7 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
 
         private RLottieDrawable drawable;
 
-        private TextPaint oncePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private TextPaint oncePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private StaticLayout onceLayout;
         private float onceLayoutWidth, onceLayoutHeight;
 

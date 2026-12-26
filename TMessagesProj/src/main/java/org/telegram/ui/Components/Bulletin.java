@@ -32,6 +32,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.util.Property;
@@ -2410,7 +2411,7 @@ public class Bulletin {
         public TimerView(Context context, Theme.ResourcesProvider resourcesProvider) {
             super(context);
 
-            textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setTextSize(dp(12));
             textPaint.setTypeface(AndroidUtilities.getTypeface("fonts/num.otf"));
 

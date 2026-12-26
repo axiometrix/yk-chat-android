@@ -72,6 +72,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.CharacterStyle;
 import android.text.style.ClickableSpan;
@@ -44610,7 +44611,7 @@ public class ChatActivity extends BaseFragment implements
                 Paint oldPaint = entry.getValue();
                 Paint newPaint;
                 if (oldPaint instanceof TextPaint) {
-                    newPaint = new TextPaint();
+                    newPaint = new AppTextPaint();
                     newPaint.setTextSize(oldPaint.getTextSize());
                     newPaint.setTypeface(oldPaint.getTypeface());
                 } else {

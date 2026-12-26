@@ -18,6 +18,7 @@ import android.graphics.Path;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.util.SparseArray;
 import android.util.TypedValue;
 import android.view.GestureDetector;
@@ -87,9 +88,9 @@ public class CalendarActivity extends BaseFragment implements NotificationCenter
 
     RecyclerListView listView;
     LinearLayoutManager layoutManager;
-    TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    TextPaint activeTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    TextPaint textPaint2 = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint activeTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint2 = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     TextView selectDaysButton;
     TextView removeDaysButton;

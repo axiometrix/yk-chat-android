@@ -16,6 +16,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.style.ForegroundColorSpan;
 import android.view.View;
 
@@ -91,7 +92,7 @@ public class StoryContainsEmojiButton extends View implements Theme.Colorable {
         ThemeBind.selectorBackground(this, Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), 0, 8), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
         setClickable(true);
 
-        textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setTextSize(dp(13));
         textPaint.setColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider));
         colorFilter = new PorterDuffColorFilter(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider), PorterDuff.Mode.SRC_IN);

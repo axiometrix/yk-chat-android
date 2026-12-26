@@ -8,6 +8,7 @@
 
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -1355,8 +1356,8 @@ public class PhotoFilterView extends FrameLayout implements FilterShaders.Filter
 
     public static class EnhanceView extends View {
 
-        private TextPaint topTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        private TextPaint bottomTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private TextPaint topTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        private TextPaint bottomTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         private StaticLayout topText;
         private float topTextWidth, topTextLeft;

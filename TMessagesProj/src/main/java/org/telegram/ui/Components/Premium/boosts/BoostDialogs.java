@@ -15,6 +15,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -208,7 +209,7 @@ public class BoostDialogs {
         LinearLayout container = new LinearLayout(context) {
 
             boolean ignoreLayout = false;
-            final TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            final TextPaint paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
             {
                 setWillNotDraw(false);

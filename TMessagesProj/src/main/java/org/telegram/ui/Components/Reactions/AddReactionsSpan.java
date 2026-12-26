@@ -12,6 +12,7 @@ import android.graphics.RectF;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.style.ReplacementSpan;
 import android.view.View;
 
@@ -25,7 +26,7 @@ import org.telegram.ui.ActionBar.Theme;
 
 public class AddReactionsSpan extends ReplacementSpan {
 
-    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rectF = new RectF();
     private StaticLayout layout;
     private float width, height;

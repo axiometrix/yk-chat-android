@@ -24,6 +24,7 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.Gravity;
@@ -212,11 +213,11 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
         this.viewType = viewType;
         setFocusable(true);
 
-        titleTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        titleTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         titleTextPaint.setTypeface(AndroidUtilities.bold());
         titleTextPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
 
-        descriptionTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        descriptionTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         titleTextPaint.setTextSize(dp(14));
         descriptionTextPaint.setTextSize(dp(14));
@@ -234,11 +235,11 @@ public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
         addView(checkBox, LayoutHelper.createFrame(24, 24, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 0 : 44, 44, LocaleController.isRTL ? 44 : 0, 0));
 
         if (viewType == VIEW_TYPE_GLOBAL_SEARCH) {
-            description2TextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            description2TextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             description2TextPaint.setTextSize(dp(13));
         }
 
-        captionTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        captionTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         captionTextPaint.setTextSize(dp(13));
     }
 

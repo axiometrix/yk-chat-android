@@ -62,6 +62,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
@@ -4701,7 +4702,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             }, 0, to.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             CharSequence comment = null;
             if (details.message != null) {
-                TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
                 textPaint.setTextSize(dp(14));
 
                 comment = new SpannableStringBuilder(details.message.text);
@@ -9362,7 +9363,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         public ActionView(Context context) {
             super(context);
 
-            paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             paint.setColor(Color.WHITE);
             paint.setTextSize(dp(13));
 

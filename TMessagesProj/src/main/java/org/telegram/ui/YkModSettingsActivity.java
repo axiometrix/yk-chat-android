@@ -3,15 +3,18 @@ package org.telegram.ui;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.View;
 
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.utils.font.IosFont;
 import org.telegram.utils.settings.BooleanSetting;
 import org.telegram.utils.settings.IntSetting;
 import org.telegram.utils.settings.YkSettings;
@@ -48,6 +51,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.keepDeleted,
         YkSettings.ownStar,
         YkSettings.editHistory,
+        YkSettings.iosFont,
     };
 
     @Override
@@ -114,6 +118,12 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(slider(ID_GLASS, YkSettings.glassClarity, 0, 100, GLASS_STEP));
         items.add(UItem.asShadow(getString(R.string.YkModGlassInfo)));
 
+        if (IosFont.isSupported()) {
+            items.add(UItem.asHeader(getString(R.string.YkModFont)));
+            items.add(check(YkSettings.iosFont, R.string.YkModIosFont));
+            items.add(UItem.asShadow(getString(R.string.YkModFontInfo)));
+        }
+
         items.add(UItem.asHeader(getString(R.string.YkModStickerSize)));
         items.add(slider(ID_STICKER_SIZE, YkSettings.stickerSize, YkSettings.STICKER_SIZE_MIN, YkSettings.STICKER_SIZE_MAX, STICKER_SIZE_STEP));
         items.add(UItem.asShadow(null));
@@ -168,7 +178,31 @@ public class YkModSettingsActivity extends UniversalFragment {
             getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
             getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, getUserConfig().getCurrentUser());
         }
+        if (SETTINGS[item.id - 1] == YkSettings.iosFont) {
+            offerRestart();
+        }
         listView.adapter.update(true);
+    }
+
+    private void offerRestart() {
+        final Context context = getParentActivity();
+        if (context == null) {
+            return;
+        }
+        showDialog(new AlertDialog.Builder(context, getResourceProvider())
+            .setTitle(getString(R.string.YkModFont))
+            .setMessage(getString(R.string.YkModFontRestart))
+            .setPositiveButton(getString(R.string.YkModRestartNow), (dialog, which) -> {
+                final Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+                if (launch == null) {
+                    return;
+                }
+                YkSettings.flush();
+                context.startActivity(Intent.makeRestartActivityTask(launch.getComponent()));
+                Runtime.getRuntime().exit(0);
+            })
+            .setNegativeButton(getString(R.string.YkModRestartLater), null)
+            .create());
     }
 
     @Override

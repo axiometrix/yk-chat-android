@@ -14,6 +14,7 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
 import android.util.TypedValue;
@@ -287,7 +288,7 @@ public final class BulletinFactory {
         layout.titleTextView.setSingleLine(true);
         layout.titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
         layout.titleTextView.setMaxLines(1);
-        layout.titleTextView.setTypeface(null);
+        layout.titleTextView.setTypeface(AndroidUtilities.regular());
         layout.subtitleTextView.setVisibility(View.GONE);
         return create(layout, text.length() < 20 ? Bulletin.DURATION_SHORT : Bulletin.DURATION_LONG);
     }
@@ -307,7 +308,7 @@ public final class BulletinFactory {
         layout.titleTextView.setText(text);
         layout.titleTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
         layout.titleTextView.setMaxLines(3);
-        layout.titleTextView.setTypeface(null);
+        layout.titleTextView.setTypeface(AndroidUtilities.regular());
         layout.subtitleTextView.setVisibility(View.GONE);
         return create(layout, text.length() < 20 ? Bulletin.DURATION_SHORT : Bulletin.DURATION_LONG);
     }
@@ -1633,7 +1634,7 @@ public final class BulletinFactory {
         layout.textView.setEllipsize(TextUtils.TruncateAt.END);
         layout.textView.setPadding(0, 0, 0, dp(8));
 
-        TextPaint textPaint = new TextPaint();
+        TextPaint textPaint = new AppTextPaint();
         textPaint.setTextSize(dp(20));
         SpannableString spannable = new SpannableString("d");
         spannable.setSpan(new AnimatedEmojiSpan(document, textPaint.getFontMetricsInt()), 0, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

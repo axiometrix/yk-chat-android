@@ -40,6 +40,7 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.CharacterStyle;
 import android.text.style.ClickableSpan;
@@ -3159,7 +3160,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     final long stars = Math.max(messageStars, getMessageMinPrice());
 
                     final TLRPC.TL_textWithEntities text = getTextWithEntities();
-                    final CharSequence stringText = MessageObject.formatTextWithEntities(text, false, new TextPaint());
+                    final CharSequence stringText = MessageObject.formatTextWithEntities(text, false, new AppTextPaint());
                     if (stringText.length() > getMaxLength(currentAccount)) {
                         if (captionLimitView != null) {
                             AndroidUtilities.shakeViewSpring(captionLimitView, 3.5f);

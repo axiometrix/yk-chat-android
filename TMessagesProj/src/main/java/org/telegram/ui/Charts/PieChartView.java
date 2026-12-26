@@ -1,5 +1,6 @@
 package org.telegram.ui.Charts;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -49,10 +50,10 @@ public class PieChartView extends StackLinearChartView<PieChartViewData> {
             lookupTable[i] = i + "%";
         }
 
-        textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setColor(Color.WHITE);
-        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        textPaint.setTypeface(AndroidUtilities.bold());
         canCaptureChartSelection = true;
     }
 

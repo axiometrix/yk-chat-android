@@ -1,5 +1,6 @@
 package org.telegram.ui.Stories;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -200,12 +201,12 @@ public class StoriesIntro extends FrameLayout {
             backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             backgroundPaint.setColor(0x16D8D8D8);
 
-            headerTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            headerTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             headerTextPaint.setColor(Color.WHITE);
             headerTextPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics()));
             headerTextPaint.setTypeface(AndroidUtilities.bold());
 
-            subHeaderTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            subHeaderTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             subHeaderTextPaint.setColor(0x96FFFFFF);
 
             subHeaderTextPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 14, getResources().getDisplayMetrics()));

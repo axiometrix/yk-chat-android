@@ -12,6 +12,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,8 +23,8 @@ import org.telegram.messenger.R;
 
 public class CounterDrawable extends Drawable {
 
-    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint bgPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint bgPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF bgRoundRect = new RectF();
     private final Drawable icon;
     private float textWith;

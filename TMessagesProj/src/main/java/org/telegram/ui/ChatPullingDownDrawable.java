@@ -1,5 +1,6 @@
 package org.telegram.ui;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -54,8 +55,8 @@ public class ChatPullingDownDrawable implements NotificationCenter.NotificationC
     float circleRadius;
 
     Paint arrowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    TextPaint textPaint2 = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint2 = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private Paint xRefPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Path path = new Path();
 

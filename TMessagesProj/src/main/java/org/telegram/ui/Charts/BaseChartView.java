@@ -1,5 +1,6 @@
 package org.telegram.ui.Charts;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -102,9 +103,9 @@ public abstract class BaseChartView<T extends ChartData, L extends LineViewData>
 
     Paint linePaint = new Paint();
     Paint selectedLinePaint = new Paint();
-    TextPaint signaturePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
-    TextPaint signaturePaint2 = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
-    Paint bottomSignaturePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+    TextPaint signaturePaint = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
+    TextPaint signaturePaint2 = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
+    Paint bottomSignaturePaint = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
     Paint pickerSelectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint unactiveBottomChartPaint = new Paint();
     Paint selectionBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);

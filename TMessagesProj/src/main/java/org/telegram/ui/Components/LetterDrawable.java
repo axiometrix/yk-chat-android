@@ -22,6 +22,7 @@ import android.graphics.drawable.Drawable;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
@@ -60,7 +61,7 @@ public class LetterDrawable extends Drawable {
         this.resourcesProvider = resourcesProvider;
         if (style == STYLE_DEFAULT) {
             if (namePaint == null) {
-                namePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                namePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             }
             namePaint.setTextSize(dp(28));
             paint.setColor(Theme.getColor(Theme.key_sharedMedia_linkPlaceholder, resourcesProvider));
@@ -68,7 +69,7 @@ public class LetterDrawable extends Drawable {
             textPaint = namePaint;
         } else if (style == STYLE_TOPIC_DRAWABLE) {
             if (namePaintTopic == null) {
-                namePaintTopic = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                namePaintTopic = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             }
             namePaintTopic.setColor(Color.WHITE);
             namePaintTopic.setTextSize(dp(13));
@@ -76,7 +77,7 @@ public class LetterDrawable extends Drawable {
             textPaint = namePaintTopic;
         } else {
             if (namePaintSmallTopic == null) {
-                namePaintSmallTopic = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+                namePaintSmallTopic = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             }
             namePaintSmallTopic.setColor(Color.WHITE);
             namePaintSmallTopic.setTextSize(Theme.chat_topicTextPaint.getTextSize() * .75f);

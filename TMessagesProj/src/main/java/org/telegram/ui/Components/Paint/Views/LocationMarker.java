@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.Paint.Views;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -52,7 +53,7 @@ public class LocationMarker extends View {
     private final float flagIconPadding = 2.25f;
     private final float iconSize = 21.33f;
 
-    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     public final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Drawable icon;
 

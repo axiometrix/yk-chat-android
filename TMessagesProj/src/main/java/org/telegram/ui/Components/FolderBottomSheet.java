@@ -24,6 +24,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.util.Pair;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -1279,8 +1280,8 @@ public class FolderBottomSheet extends BottomSheetWithRecyclerListView {
 
         private class FoldersPreview extends View implements Theme.Colorable {
 
-            TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            TextPaint selectedTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            TextPaint paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+            TextPaint selectedTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             Paint selectedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             Path path = new Path();
             float[] radii = new float[8];

@@ -1,5 +1,6 @@
 package org.telegram.ui.Components.Paint.Views;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -50,7 +51,7 @@ public class LinkPreview extends View {
     public final int padx, pady;
 
     private float textScale = 1;
-    private final TextPaint layoutPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint layoutPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout layout;
     private float layoutWidth, layoutLeft;
 
@@ -72,7 +73,7 @@ public class LinkPreview extends View {
     private Text siteNameText;
 
     private boolean hasDescription;
-    private final TextPaint descriptionPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint descriptionPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout descriptionLayout;
     private float descriptionLayoutWidth, descriptionLayoutLeft;
 

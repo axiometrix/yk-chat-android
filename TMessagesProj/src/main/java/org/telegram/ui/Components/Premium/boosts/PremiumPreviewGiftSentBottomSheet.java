@@ -14,6 +14,7 @@ import android.graphics.Outline;
 import android.graphics.Paint;
 import android.os.Build;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -228,7 +229,7 @@ public class PremiumPreviewGiftSentBottomSheet extends PremiumPreviewBottomSheet
             }
         }
 
-        TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        TextPaint paint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         int count;
 
         public AdditionalCounterView(Context context) {

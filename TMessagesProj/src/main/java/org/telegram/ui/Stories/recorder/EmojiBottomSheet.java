@@ -31,6 +31,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.SparseArray;
@@ -2735,7 +2736,7 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
 
     private static class TabsView extends View {
 
-        private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         private final Paint selectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         private StaticLayout emojiLayout;
@@ -2917,7 +2918,7 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
     private class StoryWidgetsCell extends View {
 
         private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         {
             bgPaint.setColor(0x19ffffff);
             textPaint.setTypeface(AndroidUtilities.getTypeface("fonts/rcondensedbold.ttf"));

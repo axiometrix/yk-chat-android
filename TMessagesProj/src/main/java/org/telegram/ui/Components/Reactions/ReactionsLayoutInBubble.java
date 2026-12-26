@@ -16,6 +16,7 @@ import android.graphics.drawable.Drawable;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -77,7 +78,7 @@ public class ReactionsLayoutInBubble {
     private static final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Paint tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Paint cutTagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private static final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private static final TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     public static void initPaints(Theme.ResourcesProvider resourcesProvider) {
         paint.setColor(Theme.getColor(Theme.key_chat_inLoader, resourcesProvider));
@@ -1832,7 +1833,7 @@ public class ReactionsLayoutInBubble {
         }
 
         public CharSequence toCharSequence(int textSizeDp) {
-            TextPaint textPaint = new TextPaint();
+            TextPaint textPaint = new AppTextPaint();
             textPaint.setTextSize(AndroidUtilities.dp(textSizeDp));
             if (!TextUtils.isEmpty(emojicon)) {
                 CharSequence string = emojicon;

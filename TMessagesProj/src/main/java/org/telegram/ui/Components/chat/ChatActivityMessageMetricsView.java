@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.SystemClock;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.util.Log;
 import android.util.LongSparseArray;
 import android.view.View;
@@ -403,7 +404,7 @@ public class ChatActivityMessageMetricsView extends View implements ViewTreeObse
         }
 
         if (tmpTextPaint == null) {
-            tmpTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            tmpTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             tmpTextPaint.setColor(0xFF0000FF);
             tmpTextPaint.setTextSize(dp(10));
         }

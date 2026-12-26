@@ -26,6 +26,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
@@ -269,7 +270,7 @@ public class QrShareView extends View {
     private long sweepStart;
     private boolean sweepDone;          // the free text has fully taken over the chip
     private float burnFrac = 1f;        // remaining time 0..1 (frozen when the fee comes back)
-    private final TextPaint chipPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint chipPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     // the remove-price button: one label "Remove ★50 fee", the star inline before the price (feeA ★ feeB)
     private String feeA = "", feeB = "";
     private static final int FEE_PAD = 11; // symmetric text insets of the label
@@ -413,8 +414,8 @@ public class QrShareView extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint bold = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint text = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint bold = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final Path star = new Path();
     private final RectF rect = new RectF();
@@ -1775,7 +1776,7 @@ public class QrShareView extends View {
 
     // the expiry toast: its number in Medium, the rest Regular (three runs on one baseline)
     private String expiryText, expA, expB, expC;
-    private final TextPaint toastMedium = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint toastMedium = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     {toastMedium.setTypeface(AndroidUtilities.bold());}
 
@@ -4039,7 +4040,7 @@ public class QrShareView extends View {
     }
 
     private final Path logoClip = new Path();
-    private final TextPaint nameTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG);
+    private final TextPaint nameTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG);
     private Drawable nameAt;
     private StaticLayout nameLayout;
     private int nameLayoutWidth;
@@ -5705,9 +5706,9 @@ public class QrShareView extends View {
     }
 
     private final RectF buyRect = new RectF();
-    private final TextPaint emptyTitle = new TextPaint(Paint.ANTI_ALIAS_FLAG), emptySub = new TextPaint(Paint.ANTI_ALIAS_FLAG), buyText = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint emptyTitle = new AppTextPaint(Paint.ANTI_ALIAS_FLAG), emptySub = new AppTextPaint(Paint.ANTI_ALIAS_FLAG), buyText = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private TextPaint buyDarken;
-    private final TextPaint buyKnock = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+    private final TextPaint buyKnock = new AppTextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
 
     {buyKnock.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));}
 
@@ -5864,7 +5865,7 @@ public class QrShareView extends View {
         // the cut-out letters a touch darker, hue kept: multiplied by a light, chroma-boosted tint of the backdrop
         // (the pattern still shows through; ≈12% darker, slightly richer)
         if (buyDarken == null) {
-            buyDarken = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            buyDarken = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             buyDarken.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.MULTIPLY));
         }
         buyDarken.setTypeface(AndroidUtilities.bold());

@@ -20,6 +20,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.text.style.RelativeSizeSpan;
 import android.util.StateSet;
@@ -135,13 +136,13 @@ public class GiveawayMessageCell {
         if (counterTextPaint != null) {
             return;
         }
-        counterTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        counterStarsTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        chatTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        textDividerPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        counterTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        counterStarsTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        chatTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        textDividerPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         lineDividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        countriesTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        countriesTextPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
         counterBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         chatBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 

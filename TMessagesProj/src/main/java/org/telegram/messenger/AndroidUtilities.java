@@ -152,6 +152,7 @@ import com.google.android.gms.tasks.Task;
 
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.browser.Browser;
+import org.telegram.utils.font.IosFont;
 import org.telegram.utils.proxy.ProxySettings;
 import org.telegram.messenger.utils.CustomHtml;
 import org.telegram.messenger.utils.DebugRecordingCanvas;
@@ -269,6 +270,12 @@ public class AndroidUtilities {
             }
         }
         return mediumTypeface;
+    }
+
+    /** The font of ordinary text. */
+    public static Typeface regular() {
+        final Typeface typeface = IosFont.regular();
+        return typeface != null ? typeface : Typeface.DEFAULT;
     }
 
     private static final Hashtable<String, Typeface> typefaceCache = new Hashtable<>();
@@ -2502,8 +2509,10 @@ public class AndroidUtilities {
         synchronized (typefaceCache) {
             if (!typefaceCache.containsKey(assetPath)) {
                 try {
-                    Typeface t;
-                    if (Build.VERSION.SDK_INT >= 26) {
+                    Typeface t = IosFont.replace(assetPath);
+                    if (t != null) {
+                        // YK Chat: the iOS look
+                    } else if (Build.VERSION.SDK_INT >= 26) {
                         Typeface.Builder builder = new Typeface.Builder(ApplicationLoader.applicationContext.getAssets(), assetPath);
                         if (assetPath.contains("rextrabold")) {
                             builder.setWeight(800);

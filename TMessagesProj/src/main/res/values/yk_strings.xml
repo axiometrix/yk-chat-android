@@ -71,4 +71,10 @@
     <string name="YkDetailMime">Fayl turi</string>
     <string name="YkDetailResolution">Oʻlchami</string>
     <string name="YkDetailDc">Maʼlumot markazi</string>
+    <string name="YkModFont">Shrift</string>
+    <string name="YkModIosFont">iOS uslubidagi shrift</string>
+    <string name="YkModFontInfo">Inter shrifti: iPhone shriftiga juda oʻxshaydi. Oʻzgarish ilova qayta ochilganda koʻrinadi.</string>
+    <string name="YkModFontRestart">Yangi shrift ilova qayta ochilganda koʻrinadi. Hozir qayta ochilsinmi?</string>
+    <string name="YkModRestartNow">Qayta ochish</string>
+    <string name="YkModRestartLater">Keyinroq</string>
 </resources>

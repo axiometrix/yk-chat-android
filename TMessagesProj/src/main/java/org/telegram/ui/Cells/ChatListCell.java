@@ -1,5 +1,6 @@
 package org.telegram.ui.Cells;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -27,7 +28,7 @@ public class ChatListCell extends LinearLayout {
         private RadioButton button;
         private boolean isThreeLines;
         private RectF rect = new RectF();
-        private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        private TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         public ListView(Context context, boolean threeLines) {
             super(context);

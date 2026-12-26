@@ -27,6 +27,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.util.Pair;
 import android.view.Gravity;
@@ -1446,7 +1447,7 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
         final TLRPC.User userbot = fakeWebView ? null : MessagesController.getInstance(currentAccount).getUser(botId);
         CharSequence title = fakeWebView ? props.buttonText : UserObject.getUserName(userbot);
         try {
-            TextPaint tp = new TextPaint();
+            TextPaint tp = new AppTextPaint();
             tp.setTextSize(dp(20));
             title = Emoji.replaceEmoji(title, tp.getFontMetricsInt(), false);
         } catch (Exception ignore) {}

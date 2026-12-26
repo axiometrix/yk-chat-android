@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -58,12 +59,12 @@ public class OtherDocumentPlaceholderDrawable extends RecyclableDrawable impleme
     static {
         paint = new Paint();
         progressPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        docPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        namePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        sizePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        buttonPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        percentPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        openPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        docPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        namePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        sizePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        buttonPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        percentPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        openPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
         decelerateInterpolator = new DecelerateInterpolator();
 

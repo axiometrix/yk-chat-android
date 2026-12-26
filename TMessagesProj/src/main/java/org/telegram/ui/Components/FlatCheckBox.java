@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -20,7 +21,7 @@ public class FlatCheckBox extends View {
     public boolean enabled = true;
 
     String text;
-    TextPaint textPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint = new AppTextPaint(TextPaint.ANTI_ALIAS_FLAG);
     Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint outLinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     Paint checkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -46,7 +47,7 @@ public class FlatCheckBox extends View {
         super(context);
         textPaint.setTextSize(AndroidUtilities.dp(14));
         textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        textPaint.setTypeface(AndroidUtilities.bold());
         outLinePaint.setStrokeWidth(AndroidUtilities.dpf2(1.5f));
         outLinePaint.setStyle(Paint.Style.STROKE);
 

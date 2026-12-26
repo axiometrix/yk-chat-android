@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import org.telegram.utils.font.AppTextPaint;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -26,7 +27,7 @@ public class SearchCounterView extends View {
 
     int animationType = -1;
 
-    TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     RectF rectF = new RectF();
 
     int currentCount;

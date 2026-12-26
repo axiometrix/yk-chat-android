@@ -21,6 +21,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
@@ -936,7 +937,7 @@ public class StoriesUtilities {
             Bitmap bitmap = Bitmap.createBitmap(360, 180, Bitmap.Config.ARGB_8888);
             bitmap.eraseColor(Color.GRAY);
             Canvas canvas = new Canvas(bitmap);
-            TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            TextPaint textPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
             textPaint.setTextSize(15);
             textPaint.setTextAlign(Paint.Align.CENTER);
             textPaint.setColor(ColorUtils.setAlphaComponent(Color.BLACK, 100));

@@ -9,6 +9,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -57,7 +58,7 @@ public class RichMapCell extends RichBlockCell
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint placeholderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint selectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint hintPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint hintPaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private final ImageReceiver imageReceiver;
     private final Drawable placeholderIcon;
     private final View clickView;

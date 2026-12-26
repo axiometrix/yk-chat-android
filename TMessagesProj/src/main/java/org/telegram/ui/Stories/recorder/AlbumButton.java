@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,11 +31,11 @@ public class AlbumButton extends View implements Theme.Colorable {
     private final ImageReceiver imageReceiver = new ImageReceiver(this);
     private final CharSequence title, subtitle;
 
-    private final TextPaint namePaintLayout = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint namePaintLayout = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout nameLayout;
     private float nameLayoutWidth, nameLayoutLeft;
 
-    private final TextPaint countPaintLayout = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint countPaintLayout = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout countLayout;
     private float countLayoutWidth, countLayoutLeft;
 

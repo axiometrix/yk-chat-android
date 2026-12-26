@@ -10,6 +10,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.StaticLayout;
 import android.text.TextPaint;
+import org.telegram.utils.font.AppTextPaint;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -66,7 +67,7 @@ public class RichAudioCell extends RichBlockCell
     private final Theme.ResourcesProvider resourcesProvider;
 
     private final Paint selectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final TextPaint audioTimePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint audioTimePaint = new AppTextPaint(Paint.ANTI_ALIAS_FLAG);
 
     private final RadialProgress2 radialProgress;
     private final SeekBar seekBar;
