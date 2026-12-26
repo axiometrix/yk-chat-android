@@ -54,6 +54,8 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.ownStar,
         YkSettings.editHistory,
         YkSettings.iosFont,
+        YkSettings.otherScript,
+        YkSettings.priceInSom,
     };
 
     private AppIconsSelectorCell iconsView;
@@ -102,6 +104,7 @@ public class YkModSettingsActivity extends UniversalFragment {
 
         items.add(UItem.asHeader(getString(R.string.YkModMessages)));
         items.add(check(YkSettings.timeWithSeconds, R.string.YkModTimeWithSeconds));
+        items.add(check(YkSettings.priceInSom, R.string.YkModPriceInSom));
         items.add(check(YkSettings.exactNumbers, R.string.YkModExactNumbers));
         items.add(check(YkSettings.editedIcon, R.string.YkModEditedIcon));
         items.add(check(YkSettings.hideShareButton, R.string.YkModHideShareButton));
@@ -109,6 +112,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YkModMessagesInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModMessageMenu)));
+        items.add(check(YkSettings.otherScript, R.string.YkModOtherScript));
         items.add(check(YkSettings.messageDetails, R.string.YkModMessageDetails));
         items.add(check(YkSettings.editHistory, R.string.YkEditHistory));
         items.add(check(YkSettings.repeatMessage, R.string.YkModRepeatMessage));

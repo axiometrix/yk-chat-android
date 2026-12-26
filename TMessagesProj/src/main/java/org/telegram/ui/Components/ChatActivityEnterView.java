@@ -151,6 +151,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
+import org.telegram.messenger.YkScripts;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.camera.CameraController;
 import org.telegram.messenger.utils.DrawableUtils;
@@ -218,6 +219,7 @@ import org.telegram.ui.iv.RichHtml;
 import org.telegram.ui.iv.RichMessageConvert;
 import org.telegram.utils.settings.BooleanSetting;
 import org.telegram.utils.settings.YkSettings;
+import org.telegram.utils.text.UzbekScript;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -5211,6 +5213,21 @@ public class ChatActivityEnterView extends FrameLayout implements
                     AndroidUtilities.cancelRunOnUIThread(dismissSendPreview);
                     AndroidUtilities.runOnUIThread(dismissSendPreview, 500);
                 }
+            });
+        }
+        final int otherScript = YkSettings.otherScript.get() && containsSendMessage && audioToSend == null && richDraftMessage == null && messageEditText != null ? YkScripts.targetOf(messageEditText.getText()) : UzbekScript.NONE;
+        if (otherScript != UzbekScript.NONE) {
+            options.add(R.drawable.msg_language, getString(otherScript == UzbekScript.LATIN ? R.string.YkScriptWriteLatin : R.string.YkScriptWriteCyrillic), () -> {
+                if (messageSendPreview != null) {
+                    messageSendPreview.dismiss(false);
+                    messageSendPreview = null;
+                }
+                // once the text is back in the field
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (messageEditText != null) {
+                        messageEditText.turnScript(0, messageEditText.length());
+                    }
+                }, 300);
             });
         }
         options.setupSelectors();
@@ -10242,6 +10259,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             } else {
                 currentLimit = accountInstance.getMessagesController().getMaxMessageLength();
                 editingText = editingMessageObject.messageText;
+            }
+            if (editingMessageObject.ykScript != null) {
+                editingText = editingMessageObject.messageOwner.message; // what is edited is the text as it was written
             }
             if (editingText != null) {
                 final Paint.FontMetricsInt fontMetricsInt;

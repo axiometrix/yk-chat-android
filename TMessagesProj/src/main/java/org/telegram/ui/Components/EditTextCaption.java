@@ -51,6 +51,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.YkScripts;
 import org.telegram.messenger.utils.CopyUtilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -818,8 +819,27 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
         } else if (itemId == R.id.menu_translate) {
             translateSelected();
             return true;
+        } else if (itemId == R.id.menu_yk_script) {
+            final boolean remembered = selectionStart >= 0 && selectionEnd >= 0;
+            final int start = remembered ? selectionStart : getSelectionStart();
+            final int end = remembered ? selectionEnd : getSelectionEnd();
+            selectionStart = selectionEnd = -1;
+            turnScript(Math.min(start, end), Math.max(start, end));
+            return true;
         }
         return false;
+    }
+
+    /** YK Chat: writes this part of the text in the other Uzbek alphabet. */
+    public void turnScript(int start, int end) {
+        final Editable text = getText();
+        if (text == null || start < 0 || end <= start || end > text.length() || !YkScripts.turn(text, start, end)) {
+            return;
+        }
+        invalidateQuotes(true);
+        if (delegate != null) {
+            delegate.onSpansChanged();
+        }
     }
 
     @Override

@@ -197,6 +197,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
+import org.telegram.messenger.YkScripts;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.camera.CameraView;
 import org.telegram.messenger.support.LongSparseIntArray;
@@ -349,6 +350,9 @@ import org.telegram.utils.glass.GlassEngine;
 import org.telegram.utils.glass.positions.GlassPositionsArray;
 import org.telegram.utils.glass.positions.GlassPositionsMerger;
 import org.telegram.utils.settings.YkSettings;
+import org.telegram.ui.Components.YkPriceMenu;
+import org.telegram.ui.Components.YkPriceSpan;
+import org.telegram.utils.text.UzbekScript;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -1302,6 +1306,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_YK_REPEAT = 1000;
     public final static int OPTION_YK_DETAILS = 1001;
     public final static int OPTION_YK_EDITS = 1002;
+    public final static int OPTION_YK_SCRIPT = 1003;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -3484,6 +3489,9 @@ public class ChatActivity extends BaseFragment implements
                 chatActivity != null && chatActivity.isPeerNoForwards() ||
                 selectedView != null && selectedView.getMessageObject() != null && selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards
             );
+            if (selectedView != null && selectedView.getMessageObject() != null && selectedView.getMessageObject().ykScript != null) {
+                return false; // the text to quote must be as it was written
+            }
             return !isFactCheck && (
                 chatActivity != null && chatActivity.getCurrentEncryptedChat() == null &&
                 (selectedView == null ||
@@ -28573,6 +28581,9 @@ public class ChatActivity extends BaseFragment implements
 //            menu.add(R.id.menu_groupbolditalic, R.id.menu_translate, order++, "Translate");
 //        }
         menu.add(R.id.menu_groupbolditalic, R.id.menu_regular, order++, LocaleController.getString(R.string.Regular));
+        if (YkSettings.otherScript.get()) {
+            menu.add(R.id.menu_groupbolditalic, R.id.menu_yk_script, order++, LocaleController.getString(R.string.YkScriptTurn));
+        }
     }
 
     private void updateScheduledInterface(boolean animated) {
@@ -35014,6 +35025,10 @@ public class ChatActivity extends BaseFragment implements
                 getMediaDataController().addRecentSticker(MediaDataController.TYPE_FAVE, selectedObject, selectedObject.getDocument(), (int) (System.currentTimeMillis() / 1000), true);
                 break;
             }
+            case OPTION_YK_SCRIPT: {
+                turnYkScript(getYkScriptMessage(selectedObject, selectedObjectGroup));
+                break;
+            }
             case OPTION_YK_EDITS: {
                 final ArrayList<Integer> editedIds = new ArrayList<>();
                 if (selectedObjectGroup != null) {
@@ -37671,6 +37686,11 @@ public class ChatActivity extends BaseFragment implements
             if (cell != null) {
                 cell.resetPressedLink(-1);
             }
+        } else if (url instanceof YkPriceSpan) {
+            if (cell != null) {
+                YkPriceMenu.show(ChatActivity.this, cell, (YkPriceSpan) url, makeProgressForLink(cell, url));
+                cell.resetPressedLink(-1);
+            }
         } else if (url instanceof URLSpanNoUnderline) {
             String str = ((URLSpanNoUnderline) url).getURL();
             if (str != null && str.startsWith("tel:")) {
@@ -38824,9 +38844,11 @@ public class ChatActivity extends BaseFragment implements
                     }
 
                     message.updateTranslation(false);
+                    message.updateYkScript();
                     if (groupedMessages != null) {
                         for (int i = 0; i < groupedMessages.messages.size(); ++i) {
                             groupedMessages.messages.get(i).updateTranslation(false);
+                            groupedMessages.messages.get(i).updateYkScript();
                         }
                     }
                     if (reversed) {
@@ -47186,6 +47208,16 @@ public class ChatActivity extends BaseFragment implements
             icons.add(R.drawable.outline_revert_24);
         }
 
+        if (YkSettings.otherScript.get() && chatMode == MODE_DEFAULT && !isInsideContainer && !message.isSending()) {
+            final MessageObject scriptMessage = getYkScriptMessage(message, groupedMessages);
+            final int script = scriptMessage.ykScript == null ? scriptMessage.getYkScriptTarget() : UzbekScript.NONE;
+            if (scriptMessage.ykScript != null || script != UzbekScript.NONE) {
+                items.add(getString(script == UzbekScript.LATIN ? R.string.YkScriptShowLatin : script == UzbekScript.CYRILLIC ? R.string.YkScriptShowCyrillic : R.string.YkScriptShowOriginal));
+                options.add(OPTION_YK_SCRIPT);
+                icons.add(R.drawable.msg_language);
+            }
+        }
+
         if (chatMode == MODE_DEFAULT && !isInsideContainer && message.messageOwner != null && message.messageOwner.action == null && message.getId() > 0 && !message.isSponsored() && !isEphemeral && !message.isWelcomeMessage()) {
             if (YkSettings.repeatMessage.get() && allowChatActions && !noforwardsOrPaidMedia && !message.needDrawBluredPreview() && currentEncryptedChat == null && message.canForwardMessage() && (currentChat == null || ChatObject.canSendMessages(currentChat))) {
                 items.add(getString(R.string.YkRepeatMessage));
@@ -47203,6 +47235,31 @@ public class ChatActivity extends BaseFragment implements
                 icons.add(R.drawable.msg_info);
             }
         }
+    }
+
+    /** YK Chat: the message whose text the alphabet item turns, in an album the one with the caption. */
+    private static MessageObject getYkScriptMessage(MessageObject message, MessageObject.GroupedMessages group) {
+        return group != null && group.captionMessage != null ? group.captionMessage : message;
+    }
+
+    /** YK Chat: shows the message in the other Uzbek alphabet or as it was written, and offers the same for the whole chat. */
+    private void turnYkScript(MessageObject message) {
+        final int script = message.ykScript == null ? message.getYkScriptTarget() : UzbekScript.NONE;
+        if (message.ykScript == null && script == UzbekScript.NONE) {
+            return;
+        }
+        message.setYkScript(script);
+        updateMessageAnimatedInternal(message, false);
+        if (YkScripts.getForDialog(currentAccount, dialog_id) == script) {
+            return;
+        }
+        final int question = script == UzbekScript.LATIN ? R.string.YkScriptChatLatin : script == UzbekScript.CYRILLIC ? R.string.YkScriptChatCyrillic : R.string.YkScriptChatOriginal;
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.msg_translate, getString(question), getString(R.string.YkScriptChatYes), () -> {
+            YkScripts.setForDialog(currentAccount, dialog_id, script);
+            if (chatAdapter != null) {
+                chatAdapter.notifyDataSetChanged(false);
+            }
+        }).show();
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {

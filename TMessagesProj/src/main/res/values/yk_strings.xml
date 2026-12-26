@@ -22,12 +22,14 @@
     <string name="YkModEditedIcon">«Tahrirlangan» oʻrniga ✎ belgisi</string>
     <string name="YkModHideShareButton">Xabar yonidagi ulashish tugmasini yashirish</string>
     <string name="YkModHideKeyboardOnScroll">Chatni surganda klaviaturani yopish</string>
-    <string name="YkModMessagesInfo">Toʻliq son: 12.3K oʻrniga 12345 koʻrinadi.</string>
+    <string name="YkModPriceInSom">Narxni soʻmda koʻrsatish</string>
+    <string name="YkModMessagesInfo">Narx: xabardagi 100$ yoki 50 yevroga bossangiz, Markaziy bank kursi boʻyicha soʻmda chiqadi. Toʻliq son: 12.3K oʻrniga 12345 koʻrinadi.</string>
 
     <string name="YkModMessageMenu">Xabar menyusi</string>
+    <string name="YkModOtherScript">«Lotin ↔ kirill» bandi</string>
     <string name="YkModMessageDetails">«Tafsilotlar» bandi</string>
     <string name="YkModRepeatMessage">«Takrorlash» bandi</string>
-    <string name="YkModMessageMenuInfo">Tafsilotlar xabar ID raqami, aniq vaqti va fayl maʼlumotini koʻrsatadi. Tahrirlash tarixi tahrirlangan xabarning oldingi matnlarini koʻrsatadi. Takrorlash xabarni shu chatga sizning nomingizdan yana yuboradi.</string>
+    <string name="YkModMessageMenuInfo">Lotin ↔ kirill xabarni boshqa alifboda koʻrsatadi, xabarning oʻzi oʻzgarmaydi. Yozayotgan matningizni ham oʻgirsa boʻladi: yuborish tugmasini bosib turing. Tafsilotlar xabar ID raqami, aniq vaqti va fayl maʼlumotini koʻrsatadi. Tahrirlash tarixi tahrirlangan xabarning oldingi matnlarini koʻrsatadi. Takrorlash xabarni shu chatga sizning nomingizdan yana yuboradi.</string>
 
     <string name="YkModConfirm">Yuborishdan oldin soʻrash</string>
     <string name="YkModConfirmSticker">Stiker</string>
@@ -56,6 +58,19 @@
     <string name="YkEditHistoryEmpty">Oldingi matn saqlanmagan. Faqat shu telefonga yetib kelgan va keyin tahrirlangan xabarlarning eski matni saqlanadi.</string>
     <string name="YkMessageDetails">Tafsilotlar</string>
     <string name="YkRepeatMessage">Takrorlash</string>
+    <string name="YkScriptShowLatin">Lotinda koʻrsatish</string>
+    <string name="YkScriptShowCyrillic">Kirillda koʻrsatish</string>
+    <string name="YkScriptShowOriginal">Aslini koʻrsatish</string>
+    <string name="YkScriptWriteLatin">Lotinga oʻgirish</string>
+    <string name="YkScriptWriteCyrillic">Kirillga oʻgirish</string>
+    <string name="YkScriptTurn">Lotin ↔ kirill</string>
+    <string name="YkScriptChatLatin">Chatdagi hamma xabar lotinda koʻrinsinmi?</string>
+    <string name="YkScriptChatCyrillic">Chatdagi hamma xabar kirillda koʻrinsinmi?</string>
+    <string name="YkScriptChatOriginal">Chatdagi hamma xabar aslidek koʻrinsinmi?</string>
+    <string name="YkScriptChatYes">Ha</string>
+    <string name="YkPriceCopied">Nusxalandi</string>
+    <string name="YkPriceNoRates">Valyuta kursini yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
+    <string name="YkPriceRate">Markaziy bank kursi, %1$s</string>
     <string name="YkCopyAll">Nusxalash</string>
     <string name="YkCopyId">ID ni nusxalash</string>
     <string name="YkDetailMessageId">Xabar ID</string>

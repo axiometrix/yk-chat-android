@@ -17,6 +17,7 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.MessagePreviewView;
+import org.telegram.utils.text.UzbekScript;
 
 import java.util.ArrayList;
 
@@ -534,6 +535,9 @@ public class MessagePreviewParams {
         previewMessage.previewForward = msgtype == 0;
 //        previewMessage.forceAvatar = msgtype == 1 && !message.out;
         previewMessage.preview = true;
+        if (previewMessage.ykScript != null) {
+            previewMessage.setYkScript(UzbekScript.NONE); // a part to quote is picked here, it must be as it was written
+        }
         return previewMessage;
     }
 

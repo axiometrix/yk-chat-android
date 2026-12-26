@@ -97,6 +97,7 @@ import org.telegram.ui.Components.URLSpanNoUnderlineBold;
 import org.telegram.ui.Components.URLSpanReplacement;
 import org.telegram.ui.Components.URLSpanUserMention;
 import org.telegram.ui.Components.VideoPlayer;
+import org.telegram.ui.Components.YkPriceSpan;
 import org.telegram.ui.Components.WebPlayerView;
 import org.telegram.ui.Components.poll.PollAttachedMediaPack;
 import org.telegram.ui.Components.spoilers.SpoilerEffect;
@@ -110,6 +111,7 @@ import org.telegram.ui.Wallet.GramWallet;
 import org.telegram.ui.community.CommunityUtils;
 import org.telegram.ui.web.BotWebViewContainer;
 import org.telegram.utils.code.highlight.CodeHighlighting;
+import org.telegram.utils.text.UzbekScript;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -2094,6 +2096,7 @@ public class MessageObject {
         setType();
         if (generateLayout) {
             updateTranslation(false);
+            applyDialogScript();
         }
         measureInlineBotButtons();
 
@@ -3889,7 +3892,7 @@ public class MessageObject {
             if (type == TYPE_ARTICLE) {
                 generateLayout(null);
             } else {
-                applyNewText(messageOwner.message);
+                applyNewText(shownText());
                 generateCaption();
             }
             return replyUpdated || true;
@@ -3912,7 +3915,7 @@ public class MessageObject {
             final boolean wasTranslated = translated || summarized;
             translated = false;
             summarized = false;
-            applyNewText(messageOwner.message);
+            applyNewText(shownText());
             if (wasTranslated) {
                 updateTranslation(false);
             }
@@ -3948,7 +3951,7 @@ public class MessageObject {
     public void applyNewText() {
         translated = false;
         summarized = false;
-        applyNewText(messageOwner.message);
+        applyNewText(shownText());
     }
 
     public void applyNewText(CharSequence text) {
@@ -7859,11 +7862,13 @@ public class MessageObject {
         if (caption != null &&
             (translated && (messageOwner.translatedText != null || summarized && messageOwner.translatedSummaryText != null)) == captionTranslated &&
             summarized == captionSummarized &&
-            hideLinks == captionLinksHidden
+            hideLinks == captionLinksHidden &&
+            ykScript == captionScript
         ) {
             return;
         }
         captionLinksHidden = hideLinks;
+        captionScript = ykScript;
         String text = messageOwner.message;
         ArrayList<TLRPC.MessageEntity> entities = messageOwner.entities;
         boolean forceManualEntities = false;
@@ -7897,6 +7902,10 @@ public class MessageObject {
         } else {
             captionSummarized = false;
             captionTranslated = false;
+            if (ykScript != null) {
+                text = ykScript.text;
+                entities = ykScript.entities;
+            }
         }
         if (!isMediaEmpty() && !(getMedia(messageOwner) instanceof TLRPC.TL_messageMediaGame) && !TextUtils.isEmpty(text)) {
             caption = Emoji.replaceEmoji(text, Theme.chat_msgTextPaint.getFontMetricsInt(), false);
@@ -7943,6 +7952,7 @@ public class MessageObject {
             if (captionLinksHidden) {
                 removeLinks(caption);
             }
+            YkPriceSpan.addTo(caption);
         }
     }
 
@@ -8247,7 +8257,82 @@ public class MessageObject {
                 return messageOwner.translatedText != null ? messageOwner.translatedText.entities : null;
             }
         }
-        return messageOwner.entities;
+        return ykScript != null ? ykScript.entities : messageOwner.entities;
+    }
+
+    /** YK Chat: the text in the other alphabet while it is shown in it, null while it is shown as written. */
+    public TLRPC.TL_textWithEntities ykScript;
+    private TLRPC.TL_textWithEntities captionScript;
+    private int ykDialogScript;
+
+    /** The alphabet the text can be turned into, {@link UzbekScript#NONE} if there is nothing to turn. */
+    public int getYkScriptTarget() {
+        if (messageOwner == null || messageOwner.action != null || isRestrictedMessage || isSponsored() || translated || summarized || type == TYPE_ARTICLE || type == TYPE_STORY || type == TYPE_ANIMATED_STICKER || UserObject.isService(getDialogId())) {
+            return UzbekScript.NONE;
+        }
+        return YkScripts.targetOf(messageOwner.message, messageOwner.entities);
+    }
+
+    /** Shows the text in this alphabet, {@link UzbekScript#NONE} shows it as it was written. */
+    public void setYkScript(int script) {
+        showScript(script == UzbekScript.NONE ? null : YkScripts.convert(messageOwner.message, messageOwner.entities, script));
+    }
+
+    /** Follows the alphabet that the whole chat is shown in. True if the text has changed. */
+    public boolean updateYkScript() {
+        final int script = YkScripts.getForDialog(currentAccount, getDialogId());
+        if (script == ykDialogScript) {
+            return false;
+        }
+        ykDialogScript = script;
+        if (script == UzbekScript.NONE) {
+            if (ykScript == null) {
+                return false;
+            }
+            showScript(null);
+            return true;
+        }
+        final TLRPC.TL_textWithEntities converted = ykScript == null ? convertToDialogScript(script) : null;
+        if (converted == null) {
+            return false;
+        }
+        showScript(converted);
+        return true;
+    }
+
+    private void showScript(TLRPC.TL_textWithEntities converted) {
+        ykScript = converted;
+        if (translated || summarized) {
+            return;
+        }
+        if (isMediaEmpty()) {
+            applyNewText(shownText());
+        }
+        generateCaption();
+        forceUpdate = true;
+    }
+
+    private TLRPC.TL_textWithEntities convertToDialogScript(int script) {
+        if (messageOwner == null || messageOwner.action != null || isRestrictedMessage || type == TYPE_ARTICLE || type == TYPE_STORY || TextUtils.isEmpty(messageOwner.message)) {
+            return null;
+        }
+        return YkScripts.convertIfUzbek(messageOwner.message, messageOwner.entities, script);
+    }
+
+    /** The same for a new message, whose text has not been laid out yet. */
+    private void applyDialogScript() {
+        ykDialogScript = YkScripts.getForDialog(currentAccount, getDialogId());
+        if (ykDialogScript == UzbekScript.NONE) {
+            return;
+        }
+        ykScript = convertToDialogScript(ykDialogScript);
+        if (ykScript != null && !translated && !summarized && isMediaEmpty()) {
+            messageText = ykScript.text;
+        }
+    }
+
+    private String shownText() {
+        return ykScript != null ? ykScript.text : messageOwner.message;
     }
 
     public Spannable replaceAnimatedEmoji(CharSequence text, Paint.FontMetricsInt fontMetricsInt) {
@@ -8879,9 +8964,11 @@ public class MessageObject {
         textLinksHidden = shouldHideLinks();
         if (textLinksHidden) {
             removeLinks(messageText);
-            return false;
         }
-        return hasUrls;
+        if (messageOwner.action == null) {
+            YkPriceSpan.addTo(messageText);
+        }
+        return hasUrls && !textLinksHidden;
     }
 
     public static StaticLayout makeStaticLayout(CharSequence text_, TextPaint paint, int width, float lineSpacingMult, float lineSpacingAdd, boolean dontIncludePad) {

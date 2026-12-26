@@ -16,6 +16,10 @@ public final class YkSettings {
     public static final BooleanSetting keepDeleted = BooleanSetting.of("yk_keep_deleted", false);
     public static final BooleanSetting editHistory = BooleanSetting.of("yk_edit_history", true);
     public static final BooleanSetting repeatMessage = BooleanSetting.of("yk_repeat_message", true);
+    /** The item that shows an Uzbek message in the other alphabet; only this device shows it so. */
+    public static final BooleanSetting otherScript = BooleanSetting.of("yk_other_script", true);
+    /** A tap on a price shows it in so'm at the rate of the Central Bank. */
+    public static final BooleanSetting priceInSom = BooleanSetting.of("yk_price_in_som", true);
     /** Only a star next to the own name on this device: it opens no Premium feature and nobody else sees it. */
     public static final BooleanSetting ownStar = BooleanSetting.of("yk_own_star", false);
     public static final BooleanSetting showProfileId = BooleanSetting.of("yk_show_profile_id", true);

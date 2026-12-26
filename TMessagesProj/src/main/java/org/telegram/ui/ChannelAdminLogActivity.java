@@ -148,6 +148,8 @@ import org.telegram.ui.Components.URLSpanMono;
 import org.telegram.ui.Components.URLSpanNoUnderline;
 import org.telegram.ui.Components.URLSpanReplacement;
 import org.telegram.ui.Components.URLSpanUserMention;
+import org.telegram.ui.Components.YkPriceMenu;
+import org.telegram.ui.Components.YkPriceSpan;
 import org.telegram.ui.Components.UndoView;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
@@ -3072,6 +3074,8 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                                     MessagesController.getInstance(currentAccount).openChatOrProfileWith(null, chat, ChannelAdminLogActivity.this, 0, false);
                                 }
                             }
+                        } else if (url instanceof YkPriceSpan) {
+                            YkPriceMenu.show(ChannelAdminLogActivity.this, cell, (YkPriceSpan) url, null);
                         } else if (url instanceof URLSpanNoUnderline) {
                             String str = ((URLSpanNoUnderline) url).getURL();
                             if (str.startsWith("@")) {
