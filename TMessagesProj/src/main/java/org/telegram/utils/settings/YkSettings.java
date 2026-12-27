@@ -54,9 +54,6 @@ public final class YkSettings {
     public static final LongSetting updateChecked = LongSetting.of("yk_update_checked", 0);
     public static final LongSetting updateOffered = LongSetting.of("yk_update_offered", 0);
 
-    /** {@link org.telegram.messenger.YkChannel}: before this time it does not ask to join. */
-    public static final LongSetting channelNextAsk = LongSetting.of("yk_channel_next_ask", 0);
-
     /** The last year whose summary the chat list does not remind of any more. */
     public static final IntSetting yearSeen = IntSetting.of("yk_year_seen", 0);
 

@@ -81,4 +81,4 @@ Foydalanuvchi YK Moddagi «Anonim statistika yuborish»ni oʻchirib qoʻysa, u s
 
 ## Kanal
 `messenger/YkChannel.java` da kanal username’i turadi (`YKchat_uz`). Qoʻshilmagan odamga ilova ochilganda `YkChannelSheet` chiqadi, bir soatda
-koʻpi bilan bir marta. Faqat odam «Qoʻshilish»ni bossa qoʻshiladi: Telegram qoidalari buni soʻramasdan qilishni taqiqlaydi.
+koʻpi bilan bir marta, har bir hisob uchun alohida. Faqat odam «Qoʻshilish»ni bossa qoʻshiladi: Telegram qoidalari buni soʻramasdan qilishni taqiqlaydi.

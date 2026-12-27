@@ -6124,8 +6124,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         return foundContacts;
     }
 
-    /** YK Chat: only over the main page, whatever else the user is doing goes first. */
-    private void offerYkUpdate() {
+    /** YK Chat: a new version or its channel; only over the main page, whatever else the user is doing goes first. */
+    public void offerYkUpdate() {
         if (!YkUpdater.isTimeToOffer()) {
             askToJoinYkChannel();
             return;
@@ -6140,7 +6140,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     private void askToJoinYkChannel() {
         final int account = currentAccount;
-        if (!YkChannel.isTimeToAsk() || !UserConfig.getInstance(account).isClientActivated() || getFreeMainPage() == null) {
+        if (!YkChannel.isTimeToAsk(account) || !UserConfig.getInstance(account).isClientActivated() || getFreeMainPage() == null) {
             return;
         }
         YkChannel.loadIfNotJoined(account, channel -> {
@@ -6148,7 +6148,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             if (fragment == null || fragment.getCurrentAccount() != account) {
                 return;
             }
-            YkChannel.setAsked();
+            YkChannel.setAsked(account);
             fragment.showDialog(new YkChannelSheet(this, fragment, channel));
         });
     }

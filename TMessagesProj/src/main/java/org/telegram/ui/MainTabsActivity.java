@@ -329,11 +329,22 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         checkUnreadCount(true);
 
         showAccountChangeHint();
+        // after a login and a change of the account too, not only when the app comes back; past the opening animation
+        AndroidUtilities.cancelRunOnUIThread(offerYkSheets);
+        AndroidUtilities.runOnUIThread(offerYkSheets, 800);
     }
+
+    private final Runnable offerYkSheets = () -> {
+        final LaunchActivity activity = LaunchActivity.instance;
+        if (activity != null && getParentActivity() == activity) {
+            activity.offerYkUpdate();
+        }
+    };
 
     @Override
     public void onPause() {
         super.onPause();
+        AndroidUtilities.cancelRunOnUIThread(offerYkSheets);
         if (accountSwitchHint != null) {
             accountSwitchHint.hide();
         }

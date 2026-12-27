@@ -1,12 +1,13 @@
 package org.telegram.messenger;
 
+import android.os.SystemClock;
+
 import androidx.annotation.Nullable;
 
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
-import org.telegram.utils.settings.YkSettings;
 
-/** YK Chat's news channel: who is not in it is asked to join from time to time, and only the user's own tap joins. */
+/** YK Chat's news channel: an account that is not in it is asked to join from time to time, and only the user's own tap joins. */
 public final class YkChannel {
 
     public static final String USERNAME = "YKchat_uz";
@@ -15,44 +16,57 @@ public final class YkChannel {
     /** Who has joined may leave later. */
     private static final long JOINED_INTERVAL = 24 * 60 * 60 * 1000L;
 
-    private static boolean loading;
+    /** The answer may never come, e.g. after a logout. */
+    private static final long LOADING_TIMEOUT = 60 * 1000L;
+    /** Goes with the account when it logs out. */
+    private static final String KEY_NEXT_ASK = "yk_channel_next_ask";
+
+    private static final long[] loadingSince = new long[UserConfig.MAX_ACCOUNT_COUNT];
 
     private YkChannel() {
     }
 
-    public static boolean isTimeToAsk() {
+    public static boolean isTimeToAsk(int account) {
         final long now = System.currentTimeMillis();
-        final long next = YkSettings.channelNextAsk.get();
+        final long next = MessagesController.getMainSettings(account).getLong(KEY_NEXT_ASK, 0);
         // the clock of the phone may have been set back
-        return !loading && (now >= next || next - now > JOINED_INTERVAL);
+        return !isLoading(account) && (now >= next || next - now > JOINED_INTERVAL);
     }
 
-    public static void setAsked() {
-        YkSettings.channelNextAsk.set(System.currentTimeMillis() + ASK_INTERVAL);
+    public static void setAsked(int account) {
+        setNextAsk(account, ASK_INTERVAL);
     }
 
-    public static void setJoined() {
-        YkSettings.channelNextAsk.set(System.currentTimeMillis() + JOINED_INTERVAL);
+    public static void setJoined(int account) {
+        setNextAsk(account, JOINED_INTERVAL);
+    }
+
+    private static void setNextAsk(int account, long interval) {
+        MessagesController.getMainSettings(account).edit().putLong(KEY_NEXT_ASK, System.currentTimeMillis() + interval).apply();
+    }
+
+    private static boolean isLoading(int account) {
+        return loadingSince[account] != 0 && SystemClock.elapsedRealtime() - loadingSince[account] < LOADING_TIMEOUT;
     }
 
     /** The callback gets the channel only if the user is not in it. */
     public static void loadIfNotJoined(int account, Utilities.Callback<TLRPC.Chat> done) {
-        if (loading) {
+        if (isLoading(account)) {
             return;
         }
-        loading = true;
+        loadingSince[account] = SystemClock.elapsedRealtime();
         final TLRPC.TL_contacts_resolveUsername request = new TLRPC.TL_contacts_resolveUsername();
         request.username = USERNAME;
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            loading = false;
+            loadingSince[account] = 0;
             final TLRPC.Chat chat = getChat(account, response instanceof TLRPC.TL_contacts_resolvedPeer ? (TLRPC.TL_contacts_resolvedPeer) response : null);
             if (chat == null) {
                 // no such channel now or no connection: it is not looked for at every return to the app
                 if (error != null) {
-                    setAsked();
+                    setAsked(account);
                 }
             } else if (ChatObject.isInChat(chat)) {
-                setJoined();
+                setJoined(account);
             } else if (!ChatObject.isKickedFromChat(chat)) {
                 done.run(chat);
             }

@@ -96,7 +96,7 @@ public class YkChannelSheet extends BottomSheet {
         joinButton.setLoading(true);
         final int account = fragment.getCurrentAccount();
         MessagesController.getInstance(account).addUserToChat(channel.id, UserConfig.getInstance(account).getCurrentUser(), 0, null, fragment, true, () -> {
-            YkChannel.setJoined();
+            YkChannel.setJoined(account);
             dismiss();
             BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, getString(R.string.YkChannelJoined)).show();
         }, error -> {
