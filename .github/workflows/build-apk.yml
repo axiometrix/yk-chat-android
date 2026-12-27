@@ -45,7 +45,17 @@ jobs:
               exit 1
             fi
             echo "::warning::The YK_SIGNING_KEY secret is not set: the APK is signed with Telegram's public key, for tests only."
+            exit 0
           fi
+          key=$(printf %s "$YK_SIGNING_KEY" | tr -d '[:space:]')
+          echo "::add-mask::${key%%.*}"
+          store=$(mktemp); trap 'rm -f "$store"' EXIT
+          printf %s "${key#*.}" | base64 -d > "$store" 2> /dev/null || true
+          if ! YK_PASS="${key%%.*}" keytool -list -keystore "$store" -storepass:env YK_PASS 2> /dev/null | grep -q '7D:04:0E:29:15:1D:B2:8F:E0:E8:01:FF:0B:D8:68:D3:B7:4E:E2:05:76:D1:0C:33:85:51:9F:8A:FE:5D:2F:6B'; then
+            echo "::error::YK_SIGNING_KEY is not YK Chat's key: paste the whole text of the key file into the secret again."
+            exit 1
+          fi
+          echo "The signing key is right."
 
       - name: Free disk space
         run: |
