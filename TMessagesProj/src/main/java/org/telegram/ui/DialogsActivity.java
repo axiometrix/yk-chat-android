@@ -13994,7 +13994,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             scrollableViewNoiseSuppressor.setupRenderNodes(iBlur3Positions, hasBottomBlur ? 2 : 1);
         }
-        scrollableViewNoiseSuppressor.invalidateResultRenderNodes(iBlur3Capture, fragmentView.getMeasuredWidth(), fragmentView.getMeasuredHeight());
+        final boolean changed = scrollableViewNoiseSuppressor.invalidateResultRenderNodes(iBlur3Capture, fragmentView.getMeasuredWidth(), fragmentView.getMeasuredHeight());
+        if (changed && onParentGlassCaptured != null) {
+            onParentGlassCaptured.run();
+        }
+    }
+
+    private @Nullable Runnable onParentGlassCaptured;
+
+    /** The tabs draw the nodes of the capture there were when they were recorded: none before the first one, so they have to know. */
+    @Override
+    public void setParentGlass(@Nullable RectF position, @Nullable Runnable onCaptured) {
+        super.setParentGlass(position, onCaptured);
+        onParentGlassCaptured = onCaptured;
     }
 
     private int calculateListViewPaddingBottom() {

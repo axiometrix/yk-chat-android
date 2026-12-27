@@ -1754,7 +1754,9 @@ public class SharedConfig {
     }
 
     public static boolean canBlurChat() {
-        return getDevicePerformanceClass() >= (Build.VERSION.SDK_INT >= 31 ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION;
+        return getDevicePerformanceClass() >= (Build.VERSION.SDK_INT >= 31 ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION
+            // YK Chat: on a slower phone too once the user has turned the glass on
+            || Build.VERSION.SDK_INT >= 33 && LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS);
     }
 
     public static boolean chatBlurEnabled() {

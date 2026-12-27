@@ -116,7 +116,9 @@ public class LiteMode {
                 if (!lastPowerSaverApplied) {
                     onPowerSaverApplied(lastPowerSaverApplied = true);
                 }
-                return PRESET_POWER_SAVER;
+                // YK Chat: the glass is the look of the app, a low battery alone does not take it away
+                return powerSaverLevel < 100 && (value & FLAG_LIQUID_GLASS) != 0
+                    ? PRESET_POWER_SAVER | value & (FLAG_LIQUID_GLASS | FLAG_CHAT_BLUR) : PRESET_POWER_SAVER;
             }
             if (lastPowerSaverApplied) {
                 onPowerSaverApplied(lastPowerSaverApplied = false);

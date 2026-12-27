@@ -11,6 +11,7 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.R;
 import org.telegram.messenger.YkChannel;
 import org.telegram.messenger.YkLock;
@@ -229,6 +230,10 @@ public class YkModSettingsActivity extends UniversalFragment {
             value -> value * step + "%",
             value -> {
                 setting.set(value * step);
+                if (setting == YkSettings.glassClarity && value > 0 && !LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS)) {
+                    // off by default on slower phones, and in the power saving settings: the slider would do nothing
+                    LiteMode.setAllFlags(LiteMode.getValue(true) | LiteMode.FLAG_LIQUID_GLASS | LiteMode.FLAG_CHAT_BLUR);
+                }
                 // the row is bound from the item again when it is scrolled back into view
                 item[0].intValue = value;
             }
