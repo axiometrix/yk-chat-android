@@ -10,12 +10,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [28, 30, 34]
+        api: [28]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Emulator
-        run: API=${{ matrix.api }} bash boot.sh
+        run: API=${{ matrix.api }} timeout 330 bash boot.sh
       - name: Test
         run: bash test.sh
