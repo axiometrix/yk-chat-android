@@ -57,8 +57,8 @@ Kalit almashsa, eski ilovalar bunday yangilana olmaydi: uni ilovani tarqatishdan
 
 ## Chiqarishdan (Play Market) oldin
 - `TMessagesProj/config/release.keystore` ni oʻzingiznikiga almashtiring, parollarni `gradle.properties` ga yozing.
-- Firebase’da `uz.yk.chat` ilovasini yarating va oʻz `google-services.json` faylingizni qoʻying
-  (hozirgisi soxta, push-bildirishnomalar ishlamaydi).
+- `google-services.json` hozir faqat `uz.yk.chat.beta` uchun. Boshqa package bilan chiqarsangiz, Firebase loyihasiga uni ham qoʻshing
+  va yangi faylni `TMessagesProj` hamda `TMessagesProj_App` ga qoʻying.
 - GPL v2 talabi: oʻzgartirilgan kodingizni ochiq eʼlon qiling.
 - Telegram talablari: “Telegram” nomi va logosini ilova nomi/logosi sifatida ishlatmang, foydalanuvchilarga ilova norasmiy ekanini bildiring.
 
@@ -66,3 +66,8 @@ Kalit almashsa, eski ilovalar bunday yangilana olmaydi: uni ilovani tarqatishdan
 `utils/font/IosFont.java` ilovaga Inter shriftini beradi (SIL Open Font License): iOS shriftiga oʻxshaydi, qator balandligi Roboto’niki.
 San Francisco shriftini Android ilovaga qoʻshishga Apple litsenziyasi ruxsat bermaydi. Qoʻlda chiziladigan matnda
 `new TextPaint(flags)` oʻrniga `AppTextPaint`, `Typeface.DEFAULT` oʻrniga `AndroidUtilities.regular()` ishlating.
+
+## Nechta odam ishlatayotgani
+Firebase konsolida **Analytics → Dashboard** kunlik va oylik telefonlar sonini, **Realtime** hozir ochiqlarini koʻrsatadi.
+`messenger/YkStats.java` faqat ilova ochilganini sanaydi: ism, raqam, chat, sahifa nomi va reklama identifikatori yuborilmaydi.
+Foydalanuvchi YK Moddagi «Anonim statistika yuborish»ni oʻchirib qoʻysa, u sanalmaydi.

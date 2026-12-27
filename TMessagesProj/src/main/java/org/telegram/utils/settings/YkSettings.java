@@ -46,6 +46,9 @@ public final class YkSettings {
     /** The user's own theme, night mode and icon while one of {@link org.telegram.ui.ActionBar.YkThemes} is in use. */
     public static final StringSetting ownLook = StringSetting.of("yk_own_look", "");
 
+    /** {@link org.telegram.messenger.YkStats}: the developer sees how many phones use the app, not whose. */
+    public static final BooleanSetting statistics = BooleanSetting.of("yk_statistics", true);
+
     /** What {@link org.telegram.messenger.YkUpdater} has found: the newest build, when it was looked for and when it was offered. */
     public static final StringSetting updateRelease = StringSetting.of("yk_update_release", "");
     public static final LongSetting updateChecked = LongSetting.of("yk_update_checked", 0);

@@ -13,6 +13,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.YkLock;
+import org.telegram.messenger.YkStats;
 import org.telegram.messenger.YkUpdater;
 import org.telegram.messenger.YkYear;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -71,6 +72,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.otherScript,
         YkSettings.priceInSom,
         YkSettings.lockFingerprint,
+        YkSettings.statistics,
     };
 
     private AppIconsSelectorCell iconsView;
@@ -191,6 +193,10 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(check(YkSettings.fastDownload, R.string.YkModFastDownload));
         items.add(UItem.asShadow(getString(R.string.YkModNetworkInfo)));
 
+        items.add(UItem.asHeader(getString(R.string.YkModStatistics)));
+        items.add(check(YkSettings.statistics, R.string.YkModStatisticsSend));
+        items.add(UItem.asShadow(getString(R.string.YkModStatisticsInfo)));
+
         if (YkUpdater.isSupported() && YkUpdater.getRelease() == null) {
             items.add(UItem.asHeader(getString(R.string.YkModUpdate)));
             items.add(UItem.asButton(ID_UPDATE, getString(R.string.YkModUpdateCheck), BuildVars.BUILD_VERSION_STRING + " (" + BuildConfig.YK_BUILD + ")"));
@@ -254,6 +260,9 @@ public class YkModSettingsActivity extends UniversalFragment {
         }
         if (SETTINGS[item.id - 1] == YkSettings.iosFont) {
             offerRestart();
+        }
+        if (SETTINGS[item.id - 1] == YkSettings.statistics) {
+            YkStats.update();
         }
         listView.adapter.update(true);
     }

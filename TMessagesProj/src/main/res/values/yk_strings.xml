@@ -107,6 +107,9 @@
     <string name="YkUpdateNoConnection">Tekshirib boʻlmadi. Internetni tekshiring.</string>
     <string name="YkModUpdate">Yangilanish</string>
     <string name="YkModUpdateAvailable">Yangi versiya bor</string>
+    <string name="YkModStatistics">Statistika</string>
+    <string name="YkModStatisticsSend">Anonim statistika yuborish</string>
+    <string name="YkModStatisticsInfo">Ilova nechta telefonda ishlatilayotganini sanash uchun. Google Firebase’ga faqat ilova ochilgani, versiyasi, telefon modeli, tili va mamlakat boradi. Ism, raqam, chat va xabarlar yuborilmaydi.</string>
     <string name="YkModUpdateCheck">Yangilanishni tekshirish</string>
     <string name="YkModUpdateInfo">Ilova yangi versiyani oʻzi topadi va yuklab oladi. Telefon faqat oʻrnatishga ruxsat soʻraydi.</string>
     <string name="YkModThemes">Mavzular</string>
