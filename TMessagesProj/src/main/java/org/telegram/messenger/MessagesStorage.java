@@ -13001,6 +13001,9 @@ public class MessagesStorage extends BaseController {
                     }
                     data.reuse();
 
+                    if (mode == 0) {
+                        YkDeletedMessages.onMessageStored(currentAccount, message);
+                    }
                     if (downloadMask != 0 && (message.peer_id.channel_id == 0 || message.post) && message.date >= getConnectionsManager().getCurrentTime() - 15 * 60 && getDownloadController().canDownloadMedia(message) == 1) {
                         final long dialogId = MessageObject.getDialogId(message);
                         if (getDialogFolderIdInternal(dialogId) != 1 && (message.media instanceof TLRPC.TL_messageMediaPhoto || message.media instanceof TLRPC.TL_messageMediaDocument || message.media instanceof TLRPC.TL_messageMediaWebPage)) {

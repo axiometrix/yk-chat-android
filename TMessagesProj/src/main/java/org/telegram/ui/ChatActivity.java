@@ -197,6 +197,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.VideoEditedInfo;
+import org.telegram.messenger.YkDeletedMessages;
 import org.telegram.messenger.YkLock;
 import org.telegram.messenger.YkRoundVideo;
 import org.telegram.messenger.YkScripts;
@@ -2917,6 +2918,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.closeChatActivity)
             .add(NotificationCenter.messagesDeleted)
             .add(NotificationCenter.ykDeletedMessagesKept)
+            .add(NotificationCenter.fileLoadFailed)
             .add(NotificationCenter.historyCleared)
             .add(NotificationCenter.messageReceivedByServer)
             .add(NotificationCenter.messageReceivedByAck)
@@ -23215,6 +23217,15 @@ public class ChatActivity extends BaseFragment implements
             if (updated && chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged(false);
             }
+        } else if (id == NotificationCenter.fileLoadFailed) {
+            // 0: the server has not given it, others are cancelled or have no space
+            if (ykOpenedDeleted != null && (Integer) args[1] == 0 && YkDeletedMessages.isFileOf(ykOpenedDeleted, (String) args[0])) {
+                ykOpenedDeleted = null;
+                if (PhotoViewer.hasInstance() && PhotoViewer.getInstance().isVisible()) {
+                    PhotoViewer.getInstance().closePhoto(true, false);
+                }
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.YkDeletedMediaLost)).show();
+            }
         } else if (id == NotificationCenter.ykDeletedMessagesKept) {
             final long did = (Long) args[0];
             if (did != 0 ? did != dialog_id : ChatObject.isChannel(currentChat)) {
@@ -37878,6 +37889,9 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
+    /** A deleted message whose file is not on the device: its loading says so when it fails. */
+    private MessageObject ykOpenedDeleted;
+
     void openPhotoViewerForMessage(ChatMessageCell cell, MessageObject message) {
         if (cell == null) {
             int count = chatListView.getChildCount();
@@ -42611,8 +42625,17 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+        public void didStartLoading(ChatMessageCell cell) {
+            final MessageObject message = cell.getMessageObject();
+            ykOpenedDeleted = YkDeletedMessages.isKept(message) ? message : null;
+        }
+
+        @Override
         public void didPressImage(ChatMessageCell cell, float x, float y, boolean fullPreview) {
             MessageObject message = cell.getMessageObject();
+            if (!message.mediaExists) {
+                didStartLoading(cell);
+            }
             if (message.type == MessageObject.TYPE_STORY) {
                 if (message.messageOwner.media.storyItem != null && !(message.messageOwner.media.storyItem instanceof TL_stories.TL_storyItemDeleted)) {
                     TL_stories.StoryItem storyItem = message.messageOwner.media.storyItem;

@@ -14,6 +14,8 @@ public final class YkSettings {
     public static final BooleanSetting confirmGif = BooleanSetting.of("yk_confirm_gif", false);
     public static final BooleanSetting messageDetails = BooleanSetting.of("yk_message_details", true);
     public static final BooleanSetting keepDeleted = BooleanSetting.of("yk_keep_deleted", false);
+    /** The files of new messages are loaded at once, or nothing of them is left after a deletion. */
+    public static final BooleanSetting keepDeletedMedia = BooleanSetting.of("yk_keep_deleted_media", true);
     public static final BooleanSetting editHistory = BooleanSetting.of("yk_edit_history", true);
     public static final BooleanSetting repeatMessage = BooleanSetting.of("yk_repeat_message", true);
     /** The hidden chats open with a fingerprint too, not only with their PIN. */

@@ -69,6 +69,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.ghostOnline,
         YkSettings.ghostTyping,
         YkSettings.keepDeleted,
+        YkSettings.keepDeletedMedia,
         YkSettings.ownStar,
         YkSettings.editHistory,
         YkSettings.iosFont,
@@ -134,7 +135,10 @@ public class YkModSettingsActivity extends UniversalFragment {
 
         items.add(UItem.asHeader(getString(R.string.YkModDeleted)));
         items.add(check(YkSettings.keepDeleted, R.string.YkModKeepDeleted));
-        items.add(UItem.asShadow(getString(R.string.YkModKeepDeletedInfo)));
+        if (YkSettings.keepDeleted.get()) {
+            items.add(check(YkSettings.keepDeletedMedia, R.string.YkModKeepDeletedMedia));
+        }
+        items.add(UItem.asShadow(getString(YkSettings.keepDeleted.get() && YkSettings.keepDeletedMedia.get() ? R.string.YkModKeepDeletedMediaInfo : R.string.YkModKeepDeletedInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkLockFolder)));
         items.add(UItem.asButton(ID_LOCK_FOLDER, R.drawable.msg_secret, getString(R.string.YkLockOpen)));

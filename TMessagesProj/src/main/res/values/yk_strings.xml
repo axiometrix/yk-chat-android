@@ -13,6 +13,9 @@
     <string name="YkModDeleted">Oʻchirilgan xabarlar</string>
     <string name="YkModKeepDeleted">Oʻchirilgan xabarlarni saqlab qolish</string>
     <string name="YkModKeepDeletedInfo">Suhbatdosh oʻchirgan xabar chatda qoladi va vaqti yonida «oʻchirilgan» deb yoziladi. Faqat yoqilgandan keyin oʻchirilgan va telefoningizga yetib kelgan xabarlar qoladi. Bir marta koʻriladigan va oʻzi yoʻqoladigan xabarlar hamda maxfiy chatlar saqlanmaydi.</string>
+    <string name="YkModKeepDeletedMedia">Rasm va videolarni oldindan yuklash</string>
+    <string name="YkModKeepDeletedMediaInfo">Suhbatdosh oʻchirgan xabar chatda qoladi va vaqti yonida «oʻchirilgan» deb yoziladi. Rasm, video va fayllar kelishi bilan yuklab olinadi, shunda oʻchirilgandan keyin ham ochiladi. Shaxsiy chatlarda Wi-Fi orqali 50 MB, mobil internetda 15 MB gacha, guruhlarda 10 va 3 MB gacha. Bir marta koʻriladigan va oʻzi yoʻqoladigan xabarlar hamda maxfiy chatlar saqlanmaydi.</string>
+    <string name="YkDeletedMediaLost">Bu media telefonga yuklanmasdan oldin oʻchirilgan, endi uni ochib boʻlmaydi.</string>
     <string name="YkKeepOwnCopy">Oʻzimda saqlab qolish</string>
     <string name="YkDeletedMark">oʻchirilgan</string>
 
