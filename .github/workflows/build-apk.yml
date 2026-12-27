@@ -34,6 +34,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
+      # phones that have the own key refuse an update without it, so stop before the long build
+      - name: Is the signing key there?
+        env:
+          YK_SIGNING_KEY: ${{ secrets.YK_SIGNING_KEY }}
+        run: |
+          if [ -z "$YK_SIGNING_KEY" ]; then
+            if [ "${{ inputs.publish }}" = "true" ]; then
+              echo "::error::The YK_SIGNING_KEY secret is not set: an update cannot be published without YK Chat's own key."
+              exit 1
+            fi
+            echo "::warning::The YK_SIGNING_KEY secret is not set: the APK is signed with Telegram's public key, for tests only."
+          fi
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
@@ -113,16 +126,23 @@ jobs:
 
       # a normal installable build (no android.injected.* flags: those make a "test only" APK the phone refuses).
       # Both types have the same package name and key: one installs over the other and nobody has to log in again.
+      # Gradle signs with Telegram's public key, the next step puts YK Chat's own key on it.
       - name: Build APK (arm64)
         run: ./gradlew ":TMessagesProj_App:assembleAfat${YK_TYPE^}" -PYK_APP_SUFFIX=.beta -PYK_BUILD=${{ github.run_number }} --no-daemon --stacktrace
 
-      - name: Collect APK
+      - name: Sign and collect APK
+        env:
+          YK_SIGNING_KEY: ${{ secrets.YK_SIGNING_KEY }}
         run: |
           mkdir -p out
           APK=$(find . -path ./out -prune -o -name '*.apk' -path '*outputs*' -print | grep -v intermediates | grep -i afat | head -1)
           [ -n "$APK" ] || APK=$(find . -path ./out -prune -o -name '*.apk' -print | head -1)
           echo "APK: $APK"
-          cp "$APK" out/YKChat.apk
+          if [ -n "$YK_SIGNING_KEY" ]; then
+            .github/scripts/sign-apk.sh "$APK" out/YKChat.apk
+          else
+            cp "$APK" out/YKChat.apk
+          fi
           ls -la out
 
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YK Chat's logo on the system's start screen (Android 12 and later), in place of Telegram's plane.
+     Only the middle circle (radius 106 of 320) is visible. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="320dp"
+            android:height="320dp"
+            android:viewportWidth="320"
+            android:viewportHeight="320">
+            <group
+                android:name="logo"
+                android:pivotX="160"
+                android:pivotY="160"
+                android:scaleX="0.5"
+                android:scaleY="0.5">
+                <path
+                    android:name="circle"
+                    android:fillAlpha="0"
+                    android:pathData="M60 160A100 100 0 1 1 260 160A100 100 0 1 1 60 160Z">
+                    <aapt:attr name="android:fillColor">
+                        <gradient
+                            android:type="linear"
+                            android:startX="80"
+                            android:startY="90"
+                            android:endX="240"
+                            android:endY="230">
+                            <item android:offset="0" android:color="#FF7A63F1" />
+                            <item android:offset="0.5" android:color="#FFAE50D6" />
+                            <item android:offset="1" android:color="#FFF0569F" />
+                        </gradient>
+                    </aapt:attr>
+                </path>
+                <!-- the lit upper part of the glass -->
+                <path
+                    android:name="shine"
+                    android:fillAlpha="0"
+                    android:fillColor="#FFFFFF"
+                    android:pathData="M62.6 137.3A100 100 0 0 1 253.6 124.6C232 154 176 158 128 153C102 150 80 145 62.6 137.3Z" />
+                <group
+                    android:name="letters"
+                    android:pivotX="160"
+                    android:pivotY="160"
+                    android:scaleX="0.6"
+                    android:scaleY="0.6">
+                    <path
+                        android:name="yk"
+                        android:fillAlpha="0"
+                        android:fillColor="#FFFFFF"
+                        android:pathData="M99 128.3H115.8L129.4 153.3L143 128.3H159.8L136.8 168.9V191.7H122.2V168.9ZM164.2 128.3H179.2V156.1L202.2 128.3H219.8L197.6 155.9L221 191.7H203.8L187.2 166.1L179.2 175.7V191.7H164.2Z" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="circle">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="100"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="fillAlpha"
+                android:startOffset="200"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="shine">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="200"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="fillAlpha"
+                android:startOffset="250"
+                android:valueFrom="0"
+                android:valueTo="0.2"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="yk">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="100"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="fillAlpha"
+                android:startOffset="200"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="logo">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="300"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleX"
+                    android:startOffset="200"
+                    android:valueFrom="0.5"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="300"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleY"
+                    android:startOffset="200"
+                    android:valueFrom="0.5"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="letters">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator
+                    android:duration="300"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleX"
+                    android:startOffset="200"
+                    android:valueFrom="0.6"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="300"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleY"
+                    android:startOffset="200"
+                    android:valueFrom="0.6"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

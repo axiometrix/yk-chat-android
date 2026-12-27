@@ -40,7 +40,15 @@ Actions → **APK yigʻish** → Run workflow. `release` turi tez ishlaydigan ta
 ## Ilova ichida yangilanish
 **APK yigʻish**ni `release` turi va belgilangan `publish` bilan ishga tushiring, `notes` ga yangiliklarni `|` bilan ajratib yozing. APK GitHub
 Releases’ga chiqadi, ilova uni 6 soatda bir tekshirib topadi va oʻzi taklif qiladi (`YkUpdater.java`, `YkUpdateSheet.java`).
-Kalit almashsa, eski ilovalar bunday yangilana olmaydi: uni ilovani tarqatishdan oldin almashtiring.
+
+## Imzo kaliti
+YK Chat oʻz kaliti bilan imzolanadi. Kalit repoda yoʻq, u GitHub’dagi `YK_SIGNING_KEY` sirida turadi (`parol.base64` koʻrinishida).
+**Zaxira nusxasini saqlang:** kalit yoʻqolsa, ilovani boshqa yangilab boʻlmaydi. Uni hech kimga bermang.
+Sir qoʻyilmagan boʻlsa, sinov uchun APK ochiq kalit bilan yigʻiladi, `publish` esa toʻxtaydi.
+
+Birinchi versiyalar Telegramning ochiq `release.keystore` kaliti bilan chiqqan. `TMessagesProj/config/yk-lineage.bin` eski kalit
+oʻrnini yangisi olganini bildiradi, shu sabab Android 9 va undan yangi telefonlarda ilova oʻchirmasdan yangilanadi, keyin esa ochiq kalitli
+soxta APK uning ustiga oʻrnatilmaydi. Ikkala faylni ham oʻchirmang. Imzolash: `.github/scripts/sign-apk.sh`.
 
 ## Yigʻishdan oldin (majburiy)
 1. https://my.telegram.org ga telefon raqamingiz bilan kiring → **API development tools** → ilova yarating.
@@ -56,7 +64,6 @@ Kalit almashsa, eski ilovalar bunday yangilana olmaydi: uni ilovani tarqatishdan
 5. Build Variants’dan `TMessagesProj_App` → `afatDebug` ni tanlab, telefoningizga oʻrnating.
 
 ## Chiqarishdan (Play Market) oldin
-- `TMessagesProj/config/release.keystore` ni oʻzingiznikiga almashtiring, parollarni `gradle.properties` ga yozing.
 - `google-services.json` hozir faqat `uz.yk.chat.beta` uchun. Boshqa package bilan chiqarsangiz, Firebase loyihasiga uni ham qoʻshing
   va yangi faylni `TMessagesProj` hamda `TMessagesProj_App` ga qoʻying.
 - GPL v2 talabi: oʻzgartirilgan kodingizni ochiq eʼlon qiling.
