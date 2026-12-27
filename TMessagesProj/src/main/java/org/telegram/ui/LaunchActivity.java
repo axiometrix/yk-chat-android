@@ -140,6 +140,7 @@ import org.telegram.messenger.TopicsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.YkChannel;
 import org.telegram.messenger.YkLock;
 import org.telegram.messenger.YkStats;
 import org.telegram.messenger.YkUpdater;
@@ -224,6 +225,7 @@ import org.telegram.ui.Components.poll.PollAttachedMediaPack;
 import org.telegram.ui.Components.spoilers.SpoilerEffect2;
 import org.telegram.ui.Components.voip.VoIPHelper;
 import org.telegram.ui.Components.voip.VoIPPiPView;
+import org.telegram.ui.Components.YkChannelSheet;
 import org.telegram.ui.Components.YkUpdateSheet;
 import org.telegram.ui.Gifts.GiftSheet;
 import org.telegram.ui.Stars.ISuperRipple;
@@ -6124,12 +6126,39 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     /** YK Chat: only over the main page, whatever else the user is doing goes first. */
     private void offerYkUpdate() {
-        final BaseFragment fragment = getSafeLastFragment();
-        if (!isResumed || !YkUpdater.isTimeToOffer() || SharedConfig.isWaitingForPasscodeEnter || !(fragment instanceof MainTabsActivity || fragment instanceof DialogsActivity) || fragment.getVisibleDialog() != null) {
+        if (!YkUpdater.isTimeToOffer()) {
+            askToJoinYkChannel();
+            return;
+        }
+        final BaseFragment fragment = getFreeMainPage();
+        if (fragment == null) {
             return;
         }
         YkUpdater.setOffered();
         fragment.showDialog(new YkUpdateSheet(this, fragment.getResourceProvider()));
+    }
+
+    private void askToJoinYkChannel() {
+        final int account = currentAccount;
+        if (!YkChannel.isTimeToAsk() || !UserConfig.getInstance(account).isClientActivated() || getFreeMainPage() == null) {
+            return;
+        }
+        YkChannel.loadIfNotJoined(account, channel -> {
+            final BaseFragment fragment = getFreeMainPage();
+            if (fragment == null || fragment.getCurrentAccount() != account) {
+                return;
+            }
+            YkChannel.setAsked();
+            fragment.showDialog(new YkChannelSheet(this, fragment, channel));
+        });
+    }
+
+    @Nullable
+    private BaseFragment getFreeMainPage() {
+        final BaseFragment fragment = getSafeLastFragment();
+        final boolean free = isResumed && !SharedConfig.isWaitingForPasscodeEnter
+            && (fragment instanceof MainTabsActivity || fragment instanceof DialogsActivity) && fragment.getVisibleDialog() == null;
+        return free ? fragment : null;
     }
 
     private boolean firstAppUpdateCheck = true;

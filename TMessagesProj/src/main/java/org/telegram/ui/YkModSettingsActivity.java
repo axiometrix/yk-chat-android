@@ -12,6 +12,7 @@ import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.YkChannel;
 import org.telegram.messenger.YkLock;
 import org.telegram.messenger.YkStats;
 import org.telegram.messenger.YkUpdater;
@@ -47,6 +48,7 @@ public class YkModSettingsActivity extends UniversalFragment {
     private static final int ID_LOCK_FOLDER = 1003;
     private static final int ID_LOCK_PIN = 1004;
     private static final int ID_YEAR = 1005;
+    private static final int ID_CHANNEL = 1006;
 
     private static final BooleanSetting[] SETTINGS = {
         YkSettings.timeWithSeconds,
@@ -193,6 +195,9 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(check(YkSettings.fastDownload, R.string.YkModFastDownload));
         items.add(UItem.asShadow(getString(R.string.YkModNetworkInfo)));
 
+        items.add(UItem.asButton(ID_CHANNEL, R.drawable.msg_channel, getString(R.string.YkChannelRow), "@" + YkChannel.USERNAME));
+        items.add(UItem.asShadow(getString(R.string.YkChannelRowInfo)));
+
         items.add(UItem.asHeader(getString(R.string.YkModStatistics)));
         items.add(check(YkSettings.statistics, R.string.YkModStatisticsSend));
         items.add(UItem.asShadow(getString(R.string.YkModStatisticsInfo)));
@@ -240,6 +245,10 @@ public class YkModSettingsActivity extends UniversalFragment {
         }
         if (item.id == ID_YEAR) {
             presentFragment(new YkYearActivity());
+            return;
+        }
+        if (item.id == ID_CHANNEL) {
+            getMessagesController().openByUserName(YkChannel.USERNAME, this, 1);
             return;
         }
         if (item.id == ID_LOCK_FOLDER) {

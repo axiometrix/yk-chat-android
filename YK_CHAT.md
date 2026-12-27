@@ -71,3 +71,7 @@ San Francisco shriftini Android ilovaga qoʻshishga Apple litsenziyasi ruxsat be
 Firebase konsolida **Analytics → Dashboard** kunlik va oylik telefonlar sonini, **Realtime** hozir ochiqlarini koʻrsatadi.
 `messenger/YkStats.java` faqat ilova ochilganini sanaydi: ism, raqam, chat, sahifa nomi va reklama identifikatori yuborilmaydi.
 Foydalanuvchi YK Moddagi «Anonim statistika yuborish»ni oʻchirib qoʻysa, u sanalmaydi.
+
+## Kanal
+`messenger/YkChannel.java` da kanal username’i turadi (`YKchat_uz`). Qoʻshilmagan odamga ilova ochilganda `YkChannelSheet` chiqadi, bir soatda
+koʻpi bilan bir marta. Faqat odam «Qoʻshilish»ni bossa qoʻshiladi: Telegram qoidalari buni soʻramasdan qilishni taqiqlaydi.
