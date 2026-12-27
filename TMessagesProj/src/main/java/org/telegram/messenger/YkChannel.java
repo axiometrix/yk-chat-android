@@ -13,13 +13,14 @@ public final class YkChannel {
     public static final String USERNAME = "YKchat_uz";
 
     private static final long ASK_INTERVAL = 60 * 60 * 1000L;
+    private static final long ERROR_INTERVAL = 10 * 60 * 1000L;
     /** Who has joined may leave later. */
     private static final long JOINED_INTERVAL = 24 * 60 * 60 * 1000L;
 
     /** The answer may never come, e.g. after a logout. */
     private static final long LOADING_TIMEOUT = 60 * 1000L;
-    /** Goes with the account when it logs out. */
-    private static final String KEY_NEXT_ASK = "yk_channel_next_ask";
+    /** Not "yk_channel_next_ask": older versions kept one time for all accounts there. */
+    private static final String KEY_NEXT_ASK = "yk_channel_ask_time";
 
     private static final long[] loadingSince = new long[UserConfig.MAX_ACCOUNT_COUNT];
 
@@ -39,6 +40,12 @@ public final class YkChannel {
 
     public static void setJoined(int account) {
         setNextAsk(account, JOINED_INTERVAL);
+    }
+
+    /** The next account to log in here is asked anew. */
+    public static void clear(int account) {
+        MessagesController.getMainSettings(account).edit().remove(KEY_NEXT_ASK).apply();
+        loadingSince[account] = 0;
     }
 
     private static void setNextAsk(int account, long interval) {
@@ -63,7 +70,7 @@ public final class YkChannel {
             if (chat == null) {
                 // no such channel now or no connection: it is not looked for at every return to the app
                 if (error != null) {
-                    setAsked(account);
+                    setNextAsk(account, ERROR_INTERVAL);
                 }
             } else if (ChatObject.isInChat(chat)) {
                 setJoined(account);

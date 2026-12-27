@@ -16260,6 +16260,7 @@ public class MessagesController extends BaseController implements NotificationCe
         YkScripts.clear(currentAccount);
         YkLock.clear(currentAccount);
         YkYear.clear(currentAccount);
+        YkChannel.clear(currentAccount);
         if (type == 1) {
             GramWalletStorage.wipeForUser(ApplicationLoader.applicationContext, currentAccount, getUserConfig().getClientUserId());
             unregistedPush();
