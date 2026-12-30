@@ -157,7 +157,7 @@
     <target android:name="clip_leg">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="440" android:startOffset="500" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M656,437 L536,603 L536,603 L656,437Z" android:valueTo="M1010,760 L822,1019 L536,603 L656,437Z" android:valueType="pathType" />
+                <objectAnimator android:duration="440" android:startOffset="500" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M656,437 L536,603 L536,603 L656,437Z" android:valueTo="M1080,824 L892,1083 L536,603 L656,437Z" android:valueType="pathType" />
             </set>
         </aapt:attr>
     </target>
