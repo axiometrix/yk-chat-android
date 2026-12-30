@@ -28,8 +28,9 @@ public final class YkSplash {
 
     /** From the start of the process until the logo in yk_splash is complete, with the time the system needs. */
     private static final int OPEN_MS = 1150;
-    /** The system's start screen fades to ours first. */
-    private static final int HANDOVER_MS = 80;
+    /** Ours is on the screen before it moves. */
+    private static final int HANDOVER_MS = 50;
+    private static final int WAIT_MS = 1000;
     private static final int CLOSE_MS = 420;
     private static final int FADE_MS = 160;
     /** The system shows the middle two thirds of the picture, in 192dp. */
@@ -68,6 +69,23 @@ public final class YkSplash {
             cover.addView(view, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
             window.addView(cover, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
+            final boolean[] folding = new boolean[1];
+            final Runnable fold = () -> {
+                if (folding[0]) {
+                    return;
+                }
+                folding[0] = true;
+                ((Animatable) logo).start();
+                cover.animate().alpha(0f).setStartDelay(CLOSE_MS - FADE_MS / 2).setDuration(FADE_MS)
+                        .withEndAction(() -> window.removeView(cover));
+            };
+            // the system would fade its logo out first, so its screen is taken away at once: ours looks the same below it
+            activity.getSplashScreen().setOnExitAnimationListener(splash -> {
+                activity.getSplashScreen().clearOnExitAnimationListener();
+                splash.remove();
+                cover.postDelayed(fold, HANDOVER_MS);
+            });
+
             // the system's start screen stays until our first frame: not before its logo is complete
             cover.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
                 @Override
@@ -76,11 +94,8 @@ public final class YkSplash {
                         return false;
                     }
                     cover.getViewTreeObserver().removeOnPreDrawListener(this);
-                    cover.postDelayed(() -> {
-                        ((Animatable) logo).start();
-                        cover.animate().alpha(0f).setStartDelay(CLOSE_MS - FADE_MS / 2).setDuration(FADE_MS)
-                                .withEndAction(() -> window.removeView(cover));
-                    }, HANDOVER_MS);
+                    // a start without the system's screen
+                    cover.postDelayed(fold, WAIT_MS);
                     return true;
                 }
             });
