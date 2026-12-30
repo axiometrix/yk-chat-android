@@ -422,6 +422,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
 
         instance = this;
+        YkSplash.attach(this);
         ApplicationLoader.postInitApplication();
         YkStats.update();
         AndroidUtilities.checkDisplaySize(this, getResources().getConfiguration());
