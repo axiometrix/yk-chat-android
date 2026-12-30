@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- YK Chat: the logo unfolds from its diamond on the system's start screen (Android 12 and later).
-     Only the middle circle (radius 106 of 320) is visible there.
-     Made by a script out of the logo picture, do not edit by hand. -->
+<!-- YK Chat: the logo on the start screen of the system (Android 12 and later). It unfolds from its diamond and folds
+     back into it; the diamond beats until the app is ready. Only the middle circle (radius 106 of 320) is visible.
+     YkSplash and splash_screen_duration know how long it takes. Made by a script out of the logo picture, do not edit
+     by hand. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
         <vector android:width="320dp" android:height="320dp" android:viewportWidth="320" android:viewportHeight="320">
             <group android:scaleX="0.17726" android:scaleY="0.17726" android:translateX="68.535" android:translateY="69.244">
-            <group android:name="logo" android:pivotX="516" android:pivotY="512" android:scaleX="0.86" android:scaleY="0.86">
+            <group android:name="logo" android:pivotX="516" android:pivotY="512" android:scaleX=".86" android:scaleY=".86">
                 <group>
                     <clip-path android:name="clip_base" android:pathData="M415,690 L415,690 L415,900 L415,900Z" />
                     <path android:fillColor="#161A20" android:pathData="M558.6 859.6L557.4 857.4 540.6 856.4 537.4 854.4 535.1 854.9 528.4 853.1 521.4 848.4 519.4 848.1 515.4 843.4 511.6 840.6 502.9 826.6 498.6 811.9 499.6 808.9 497.9 807.6 497.6 806.4 497.9 793.9 496.6 790.4 496.6 761.6 497.9 758.1 497.9 733.9 496.9 731.6 497.6 727.6 496.6 726.9 485.4 740.6 484.1 743.6 478.4 750.6 477.1 753.6 474.6 755.1 474.9 756.9 466.9 766.6 466.9 767.9 462.4 773.6 462.4 842.4 461.6 844.1 376.6 844.1 376.1 843.1 382.6 834.4 382.9 832.4 385.6 830.4 391.9 820.4 393.6 819.4 394.9 816.4 399.6 810.4 399.9 808.4 402.6 806.4 410.6 794.4 338.6 794.1 337.4 796.6 336.4 807.4 334.1 815.6 332.4 818.6 329.1 828.6 326.4 831.6 326.1 833.6 314.6 846.4 312.6 846.9 304.6 852.1 301.6 852.4 299.6 854.1 294.6 854.4 289.4 856.4 275.6 857.4 273.9 859.1 273.9 880.9 275.9 881.9 278.4 880.9 281.9 881.9 557.4 881.6 557.9 880.1 557.6 864.6Z" />
@@ -128,85 +129,102 @@
     <target android:name="logo">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="900" android:startOffset="100" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleX" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" />
-                <objectAnimator android:duration="900" android:startOffset="100" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleY" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="720" android:startOffset="80" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleX" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="315" android:startOffset="1020" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="scaleX" android:valueFrom="1" android:valueTo="0.86" android:valueType="floatType" />
+                <objectAnimator android:duration="720" android:startOffset="80" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleY" android:valueFrom="0.86" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="315" android:startOffset="1020" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="scaleY" android:valueFrom="1" android:valueTo="0.86" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="clip_base">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="300" android:startOffset="160" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M415,690 L415,690 L415,900 L415,900Z" android:valueTo="M250,690 L640,690 L640,900 L250,900Z" android:valueType="pathType" />
+                <objectAnimator android:duration="240" android:startOffset="128" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M415,690 L415,690 L415,900 L415,900Z" android:valueTo="M250,690 L640,690 L640,900 L250,900Z" android:valueType="pathType" />
+                <objectAnimator android:duration="105" android:startOffset="1209" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="pathData" android:valueFrom="M250,690 L640,690 L640,900 L250,900Z" android:valueTo="M415,690 L415,690 L415,900 L415,900Z" android:valueType="pathType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="clip_yarm">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="460" android:startOffset="280" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M240,806 L800,806 L800,806 L240,806Z" android:valueTo="M240,120 L800,120 L800,806 L240,806Z" android:valueType="pathType" />
+                <objectAnimator android:duration="368" android:startOffset="224" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M240,806 L800,806 L800,806 L240,806Z" android:valueTo="M240,120 L800,120 L800,806 L240,806Z" android:valueType="pathType" />
+                <objectAnimator android:duration="161" android:startOffset="1111" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="pathData" android:valueFrom="M240,120 L800,120 L800,806 L240,806Z" android:valueTo="M240,806 L800,806 L800,806 L240,806Z" android:valueType="pathType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="clip_karm">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="460" android:startOffset="360" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M300,806 L1000,806 L1000,806 L300,806Z" android:valueTo="M300,120 L1000,120 L1000,806 L300,806Z" android:valueType="pathType" />
+                <objectAnimator android:duration="368" android:startOffset="288" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M300,806 L1000,806 L1000,806 L300,806Z" android:valueTo="M300,120 L1000,120 L1000,806 L300,806Z" android:valueType="pathType" />
+                <objectAnimator android:duration="161" android:startOffset="1083" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="pathData" android:valueFrom="M300,120 L1000,120 L1000,806 L300,806Z" android:valueTo="M300,806 L1000,806 L1000,806 L300,806Z" android:valueType="pathType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="clip_leg">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="440" android:startOffset="500" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M656,437 L536,603 L536,603 L656,437Z" android:valueTo="M1080,824 L892,1083 L536,603 L656,437Z" android:valueType="pathType" />
+                <objectAnimator android:duration="352" android:startOffset="400" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M656,437 L536,603 L536,603 L656,437Z" android:valueTo="M1080,824 L892,1083 L536,603 L656,437Z" android:valueType="pathType" />
+                <objectAnimator android:duration="154" android:startOffset="1041" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="pathData" android:valueFrom="M1080,824 L892,1083 L536,603 L656,437Z" android:valueTo="M656,437 L536,603 L536,603 L656,437Z" android:valueType="pathType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="clip_left">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="460" android:startOffset="340" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M304,615 L534,288 L534,288 L304,615Z" android:valueTo="M10,135 L240,-192 L534,288 L304,615Z" android:valueType="pathType" />
+                <objectAnimator android:duration="368" android:startOffset="272" android:interpolator="@anim/yk_splash_ease" android:propertyName="pathData" android:valueFrom="M304,615 L534,288 L534,288 L304,615Z" android:valueTo="M10,135 L240,-192 L534,288 L304,615Z" android:valueType="pathType" />
+                <objectAnimator android:duration="161" android:startOffset="1090" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="pathData" android:valueFrom="M10,135 L240,-192 L534,288 L304,615Z" android:valueTo="M304,615 L534,288 L534,288 L304,615Z" android:valueType="pathType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="left">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="460" android:startOffset="340" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateX" android:valueFrom="70" android:valueTo="0" android:valueType="floatType" />
-                <objectAnimator android:duration="460" android:startOffset="340" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateY" android:valueFrom="115" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="368" android:startOffset="272" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateX" android:valueFrom="70" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="161" android:startOffset="1090" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="translateX" android:valueFrom="0" android:valueTo="70" android:valueType="floatType" />
+                <objectAnimator android:duration="368" android:startOffset="272" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateY" android:valueFrom="115" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="161" android:startOffset="1090" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="translateY" android:valueFrom="0" android:valueTo="115" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="sliver">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="240" android:startOffset="620" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
-                <objectAnimator android:duration="240" android:startOffset="620" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="192" android:startOffset="496" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="84" android:startOffset="1069" android:interpolator="@anim/yk_splash_pop_back" android:propertyName="scaleX" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="192" android:startOffset="496" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="84" android:startOffset="1069" android:interpolator="@anim/yk_splash_pop_back" android:propertyName="scaleY" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="gem_place">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="340" android:startOffset="200" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateX" android:valueFrom="41" android:valueTo="0" android:valueType="floatType" />
-                <objectAnimator android:duration="340" android:startOffset="200" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateY" android:valueFrom="260" android:valueTo="0" android:valueType="floatType" />
-                <objectAnimator android:duration="340" android:startOffset="200" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleX" android:valueFrom="1.25" android:valueTo="1" android:valueType="floatType" />
-                <objectAnimator android:duration="340" android:startOffset="200" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleY" android:valueFrom="1.25" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="272" android:startOffset="160" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateX" android:valueFrom="41" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="119" android:startOffset="1181" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="translateX" android:valueFrom="0" android:valueTo="41" android:valueType="floatType" />
+                <objectAnimator android:duration="272" android:startOffset="160" android:interpolator="@anim/yk_splash_ease" android:propertyName="translateY" android:valueFrom="260" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="119" android:startOffset="1181" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="translateY" android:valueFrom="0" android:valueTo="260" android:valueType="floatType" />
+                <objectAnimator android:duration="272" android:startOffset="160" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleX" android:valueFrom="1.25" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="119" android:startOffset="1181" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="scaleX" android:valueFrom="1" android:valueTo="1.25" android:valueType="floatType" />
+                <objectAnimator android:duration="272" android:startOffset="160" android:interpolator="@anim/yk_splash_ease" android:propertyName="scaleY" android:valueFrom="1.25" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="119" android:startOffset="1181" android:interpolator="@anim/yk_splash_ease_back" android:propertyName="scaleY" android:valueFrom="1" android:valueTo="1.25" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="gem">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="240" android:startOffset="0" android:interpolator="@anim/yk_splash_pop" android:propertyName="rotation" android:valueFrom="-90" android:valueTo="0" android:valueType="floatType" />
-                <objectAnimator android:duration="240" android:startOffset="0" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
-                <objectAnimator android:duration="240" android:startOffset="0" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="192" android:startOffset="0" android:interpolator="@anim/yk_splash_pop" android:propertyName="rotation" android:valueFrom="-90" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="192" android:startOffset="0" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleX" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="450" android:startOffset="1400" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleX" android:valueFrom="1" android:valueTo="0.8" android:valueType="floatType" android:repeatCount="infinite" android:repeatMode="reverse" />
+                <objectAnimator android:duration="192" android:startOffset="0" android:interpolator="@anim/yk_splash_pop" android:propertyName="scaleY" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:duration="450" android:startOffset="1400" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="1" android:valueTo="0.8" android:valueType="floatType" android:repeatCount="infinite" android:repeatMode="reverse" />
             </set>
         </aapt:attr>
     </target>
     <target android:name="shine">
         <aapt:attr name="android:animation">
             <set>
-                <objectAnimator android:duration="450" android:startOffset="880" android:interpolator="@android:anim/linear_interpolator" android:propertyName="translateX" android:valueFrom="-1000" android:valueTo="800" android:valueType="floatType" />
+                <objectAnimator android:duration="400" android:startOffset="640" android:interpolator="@android:anim/linear_interpolator" android:propertyName="translateX" android:valueFrom="-1000" android:valueTo="800" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
