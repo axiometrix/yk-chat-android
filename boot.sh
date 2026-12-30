@@ -22,3 +22,4 @@ disk.dataPartition.size=6G
 C
 bash emu.sh || exit 1
 pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow
+ 
