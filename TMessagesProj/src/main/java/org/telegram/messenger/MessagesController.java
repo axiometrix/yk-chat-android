@@ -406,6 +406,7 @@ public class MessagesController extends BaseController implements NotificationCe
     private int statusRequest;
     private int statusSettingState;
     private boolean offlineSent;
+    private boolean maybeShownOnline;
     private String uploadingAvatar;
     private final LongSparseArray<ArrayList<MessageObject>> welcomeMessages = new LongSparseArray<>();
 
@@ -6637,6 +6638,7 @@ public class MessagesController extends BaseController implements NotificationCe
         resetingDialogs = false;
         lastStatusUpdateTime = 0;
         offlineSent = false;
+        maybeShownOnline = false;
         registeringForPush = false;
         getDifferenceFirstSync = true;
         uploadingAvatar = null;
@@ -10589,6 +10591,7 @@ public class MessagesController extends BaseController implements NotificationCe
             return;
         }
         Utilities.stageQueue.postRunnable(() -> {
+            maybeShownOnline = true;
             offlineSent = false;
             statusSettingState = 0;
         });
@@ -10599,6 +10602,10 @@ public class MessagesController extends BaseController implements NotificationCe
         return YkSettings.ghostRead.get() && !ChatObject.isChannelAndNotMegaGroup(-dialogId, currentAccount);
     }
 
+    /**
+     * Reporting offline may itself move the last seen time, so with the ghost setting on it is sent only when
+     * this app may have shown the account online ({@link #maybeShownOnline}), not on every launch.
+     */
     public void updateTimerProc() {
         long currentTime = System.currentTimeMillis();
 
@@ -10617,6 +10624,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
                         TL_account.updateStatus req = new TL_account.updateStatus();
                         req.offline = false;
+                        maybeShownOnline = true;
                         statusRequest = getConnectionsManager().sendRequest(req, (response, error) -> {
                             if (error == null) {
                                 lastStatusUpdateTime = System.currentTimeMillis();
@@ -10631,7 +10639,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         });
                     }
                 }
-            } else if (statusSettingState != 2 && !offlineSent && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
+            } else if (statusSettingState != 2 && !offlineSent && (maybeShownOnline || !YkSettings.ghostOnline.get()) && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
                 statusSettingState = 2;
                 if (statusRequest != 0) {
                     getConnectionsManager().cancelRequest(statusRequest, true);
@@ -10641,6 +10649,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 statusRequest = getConnectionsManager().sendRequest(req, (response, error) -> {
                     if (error == null) {
                         offlineSent = true;
+                        maybeShownOnline = false;
                     } else {
                         if (lastStatusUpdateTime != 0) {
                             lastStatusUpdateTime += 5000;

@@ -4037,6 +4037,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(req, (response, error) -> {
             if (response != null) {
                 getMessagesController().processUpdates((TLRPC.Updates) response, false);
+                getMessagesController().resendOfflineIfGhost();
                 if (callback != null) {
                     AndroidUtilities.runOnUIThread(callback);
                 }
