@@ -1,99 +1,91 @@
 package org.telegram.ui;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.view.View;
+import android.os.Bundle;
+import android.os.Process;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.window.SplashScreenView;
 
-import androidx.annotation.RequiresApi;
-
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 
-import java.time.Duration;
-import java.time.Instant;
-
 /**
  * YK Chat: the logo of the start screen unfolds from its diamond (yk_splash, played by the system). When the app is
- * ready the logo folds back into the diamond (yk_splash_close) and the start screen fades away.
+ * ready the same logo lies on top of it, folds back into the diamond (yk_splash_close) and fades away.
  */
 public final class YkSplash {
 
-    /** When the logo in yk_splash is complete, and how long yk_splash_close takes. */
-    private static final int OPEN_MS = 1000;
+    /** From the start of the process until the logo in yk_splash is complete, with the time the system needs. */
+    private static final int OPEN_MS = 1150;
+    /** The system's start screen fades to ours first. */
+    private static final int HANDOVER_MS = 80;
     private static final int CLOSE_MS = 420;
     private static final int FADE_MS = 160;
+    /** The system shows the middle two thirds of the picture, in 192dp. */
+    private static final int SIZE_DP = 288;
+
+    private static boolean shown;
 
     private YkSplash() {
     }
 
-    public static void attach(Activity activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+    /** After the activity has got its content. */
+    public static void attach(Activity activity, Bundle savedInstanceState) {
+        final boolean first = !shown;
+        shown = true;
+        // before Android 12 there is no start screen with a logo; it comes only when the app is opened from its icon
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !first || savedInstanceState != null) {
+            return;
+        }
+        final Intent intent = activity.getIntent();
+        final long opened = Process.getStartUptimeMillis();
+        if (intent == null || !Intent.ACTION_MAIN.equals(intent.getAction()) || !intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+                || SystemClock.uptimeMillis() - opened > 10_000 || !SharedConfig.animationsEnabled()) {
             return;
         }
         try {
-            activity.getSplashScreen().setOnExitAnimationListener(view -> close(activity, view));
-        } catch (Throwable e) {
-            FileLog.e(e);
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.S)
-    private static void close(Activity activity, SplashScreenView splash) {
-        try {
-            final View icon = splash.getIconView();
-            final Instant start = splash.getIconAnimationStart();
-            if (icon == null || icon.getWidth() == 0 || start == null || !SharedConfig.animationsEnabled()) {
-                splash.remove();
-                return;
-            }
-            // the logo is not cut off half open
-            final long wait = OPEN_MS - Duration.between(start, Instant.now()).toMillis();
-            splash.postDelayed(() -> fold(activity, splash, icon), Math.max(0, Math.min(OPEN_MS, wait)));
-        } catch (Throwable e) {
-            FileLog.e(e);
-            splash.remove();
-        }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.S)
-    private static void fold(Activity activity, SplashScreenView splash, View icon) {
-        try {
-            if (activity.isDestroyed() || !splash.isAttachedToWindow()) {
-                splash.remove();
-                return;
-            }
             final Drawable logo = activity.getDrawable(R.drawable.yk_splash_close);
+            if (!(logo instanceof Animatable)) {
+                return;
+            }
+            final ViewGroup window = (ViewGroup) activity.getWindow().getDecorView();
+            final FrameLayout cover = new FrameLayout(activity);
+            cover.setBackgroundColor(Color.BLACK);
             final ImageView view = new ImageView(activity);
             view.setImageDrawable(logo);
-            final FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(icon.getWidth(), icon.getHeight());
-            splash.addView(view, params);
-            final int[] iconPlace = new int[2], splashPlace = new int[2];
-            icon.getLocationInWindow(iconPlace);
-            splash.getLocationInWindow(splashPlace);
-            view.setTranslationX(iconPlace[0] - splashPlace[0]);
-            view.setTranslationY(iconPlace[1] - splashPlace[1]);
-            // the system's picture goes when ours, which looks the same, has been drawn
-            view.postOnAnimation(() -> view.postOnAnimation(() -> {
-                icon.setVisibility(View.INVISIBLE);
-                ((Animatable) logo).start();
-                splash.animate().alpha(0f).setStartDelay(CLOSE_MS - FADE_MS / 2).setDuration(FADE_MS).setListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator animation) {
-                        splash.remove();
+            final int size = AndroidUtilities.dp(SIZE_DP);
+            cover.addView(view, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+            window.addView(cover, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+            // the system's start screen stays until our first frame: not before its logo is complete
+            cover.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    if (SystemClock.uptimeMillis() - opened < OPEN_MS) {
+                        return false;
                     }
-                });
-            }));
+                    cover.getViewTreeObserver().removeOnPreDrawListener(this);
+                    cover.postDelayed(() -> {
+                        ((Animatable) logo).start();
+                        cover.animate().alpha(0f).setStartDelay(CLOSE_MS - FADE_MS / 2).setDuration(FADE_MS)
+                                .withEndAction(() -> window.removeView(cover));
+                    }, HANDOVER_MS);
+                    return true;
+                }
+            });
         } catch (Throwable e) {
             FileLog.e(e);
-            splash.remove();
         }
     }
 }

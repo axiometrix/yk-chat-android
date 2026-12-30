@@ -422,7 +422,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
 
         instance = this;
-        YkSplash.attach(this);
         ApplicationLoader.postInitApplication();
         YkStats.update();
         AndroidUtilities.checkDisplaySize(this, getResources().getConfiguration());
@@ -479,6 +478,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         frameLayout.setClipToPadding(false);
         frameLayout.setClipChildren(false);
         setContentView(frameLayout);
+        YkSplash.attach(this, savedInstanceState);
         rootAnimatedInsetsListener = new WindowAnimatedInsetsProvider(frameLayout);
         PipCoordinator.getInstance().onActivityCreate(this, createActivityVisibilityController(false));
 
