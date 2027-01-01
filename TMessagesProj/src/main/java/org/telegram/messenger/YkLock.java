@@ -1,5 +1,7 @@
 package org.telegram.messenger;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.os.SystemClock;
@@ -87,10 +89,10 @@ public final class YkLock {
         if (open) {
             return false;
         }
-        if (chat instanceof TLRPC.User) {
-            return isLocked(account, ((TLRPC.User) chat).id);
-        } else if (chat instanceof TLRPC.Chat) {
-            return isLocked(account, -((TLRPC.Chat) chat).id);
+        if (chat instanceof TLGen_User) {
+            return isLocked(account, ((TLGen_User) chat).id);
+        } else if (chat instanceof TLGen_Chat) {
+            return isLocked(account, -((TLGen_Chat) chat).id);
         } else if (chat instanceof TLRPC.EncryptedChat) {
             return isLocked(account, DialogObject.makeEncryptedDialogId(((TLRPC.EncryptedChat) chat).id));
         }
@@ -132,7 +134,7 @@ public final class YkLock {
         final boolean countsMuted = filter != null || NotificationsController.getInstance(account).showBadgeMuted;
         int result = 0;
         for (long dialogId : get(account)) {
-            final TLRPC.Dialog dialog = controller.dialogs_dict.get(dialogId);
+            final TLGen_Dialog dialog = controller.dialogs_dict.get(dialogId);
             if (dialog != null && (controller.getDialogUnreadCount(dialog) > 0 || dialog.unread_mark || dialog.unread_mentions_count > 0)
                 && (filter != null ? filter.includesDialog(AccountInstance.getInstance(account), dialogId, dialog) : dialog.folder_id == 0)
                 && (countsMuted || dialog.unread_mentions_count > 0 || !controller.isDialogMuted(dialogId, 0))) {

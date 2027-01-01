@@ -1,5 +1,7 @@
 package org.telegram.ui;
 
+import org.telegram.tlgen.*;
+
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.LocaleController.formatString;
@@ -317,12 +319,12 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
         placeholder.draw(new Canvas(bitmap));
         avatars[index] = bitmap;
 
-        final TLRPC.User user = getMessagesController().getUser(friend.userId);
+        final TLGen_User user = getMessagesController().getUser(friend.userId);
         if (user != null) {
             loadPhoto(index, user);
         } else {
             getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                final TLRPC.User stored = getMessagesStorage().getUser(friend.userId);
+                final TLGen_User stored = getMessagesStorage().getUser(friend.userId);
                 AndroidUtilities.runOnUIThread(() -> {
                     if (stored != null && !isFinished) {
                         getMessagesController().putUser(stored, true);
@@ -333,7 +335,7 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
         }
     }
 
-    private void loadPhoto(int index, TLRPC.User user) {
+    private void loadPhoto(int index, TLGen_User user) {
         if (user.photo == null || user.photo instanceof TLRPC.TL_userProfilePhotoEmpty) {
             return;
         }
@@ -370,7 +372,7 @@ public class YkYearActivity extends BaseFragment implements YkYear.Listener {
         final YkYearCard.Style shownStyle = style;
         final Bitmap[] shownAvatars = avatars.clone();
         final boolean shownHidden = hideNames;
-        final TLRPC.User self = getUserConfig().getCurrentUser();
+        final TLGen_User self = getUserConfig().getCurrentUser();
         final String owner = self == null ? "" : UserObject.getUserName(self);
         Utilities.globalQueue.postRunnable(() -> {
             if (id != rendering) {

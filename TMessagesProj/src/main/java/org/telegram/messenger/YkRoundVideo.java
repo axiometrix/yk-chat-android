@@ -1,5 +1,7 @@
 package org.telegram.messenger;
 
+import org.telegram.tlgen.*;
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -61,11 +63,11 @@ public final class YkRoundVideo {
         if (chatActivity == null || chatActivity.getChatMode() != ChatActivity.MODE_DEFAULT) {
             return false;
         }
-        final TLRPC.Chat chat = chatActivity.getCurrentChat();
+        final TLGen_Chat chat = chatActivity.getCurrentChat();
         if (chat != null) {
             return ChatObject.canSendRoundVideo(chat);
         }
-        final TLRPC.UserFull user = chatActivity.getCurrentUserInfo();
+        final TLGen_UserFull user = chatActivity.getCurrentUserInfo();
         return user == null || !user.voice_messages_forbidden;
     }
 

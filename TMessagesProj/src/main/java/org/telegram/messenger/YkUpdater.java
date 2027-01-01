@@ -19,6 +19,8 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * YK Chat: looks for a newer build among the app's releases on GitHub, downloads and installs it. Nothing about the
@@ -30,9 +32,15 @@ public final class YkUpdater {
     /** The workflow that builds the APK puts the files there. */
     private static String releases = "https://github.com/axiometrix/yk-chat-android/releases/";
 
-    private static final long CHECK_INTERVAL = 6 * 60 * 60 * 1000L;
-    /** An update that was put off is offered again after it. */
-    private static final long OFFER_INTERVAL = 2 * 24 * 60 * 60 * 1000L;
+    /** Telegram's own sources: their version is the one that YK Chat gets next. */
+    private static final String OFFICIAL_VERSION = "https://raw.githubusercontent.com/DrKLO/Telegram/master/gradle.properties";
+    private static final Pattern OFFICIAL_VERSION_NAME = Pattern.compile("^APP_VERSION_NAME=([0-9.]{1,20})\\s*$", Pattern.MULTILINE);
+
+    private static final long CHECK_INTERVAL = 2 * 60 * 60 * 1000L;
+    /** An update that was put off is offered again after it, as often as {@link YkChannel} asks. */
+    private static final long OFFER_INTERVAL = 60 * 60 * 1000L;
+    /** There is nothing to do about an official version yet but wait. */
+    private static final long OFFICIAL_INTERVAL = 24 * 60 * 60 * 1000L;
     private static final int TIMEOUT = 15_000;
     private static final int MAX_DESCRIPTION_SIZE = 64 * 1024;
 
@@ -133,9 +141,11 @@ public final class YkUpdater {
         }
         checking = true;
         Utilities.globalQueue.postRunnable(() -> {
-            final String description = loadDescription();
+            final String description = load(releases + "latest/download/update.json");
+            final String official = load(OFFICIAL_VERSION);
             AndroidUtilities.runOnUIThread(() -> {
                 checking = false;
+                setOfficialVersion(official);
                 final boolean loaded = description != null && setRelease(description);
                 if (loaded) {
                     YkSettings.updateChecked.set(System.currentTimeMillis());
@@ -145,6 +155,46 @@ public final class YkUpdater {
                 }
             });
         });
+    }
+
+    private static void setOfficialVersion(@Nullable String properties) {
+        final Matcher matcher = properties == null ? null : OFFICIAL_VERSION_NAME.matcher(properties);
+        if (matcher != null && matcher.find() && !matcher.group(1).equals(YkSettings.officialVersion.get())) {
+            YkSettings.officialVersion.set(matcher.group(1));
+            YkSettings.officialTold.set(0);
+        }
+    }
+
+    /** The version of Telegram that is out while there is no YK Chat with it; null if there is none. */
+    @Nullable
+    public static String getOfficialVersion() {
+        final String version = YkSettings.officialVersion.get();
+        final Release known = getRelease();
+        final boolean newer = !TextUtils.isEmpty(version) && compareVersions(version, BuildVars.BUILD_VERSION_STRING) > 0
+            && (known == null || compareVersions(version, known.version) > 0);
+        return newer ? version : null;
+    }
+
+    public static boolean isTimeToTellOfficial() {
+        return isSupported() && getOfficialVersion() != null
+            && Math.abs(System.currentTimeMillis() - YkSettings.officialTold.get()) > OFFICIAL_INTERVAL;
+    }
+
+    public static void setOfficialTold() {
+        YkSettings.officialTold.set(System.currentTimeMillis());
+    }
+
+    /** Above zero if the first one, such as 13.10.0, is newer than the second one. */
+    static int compareVersions(String first, String second) {
+        final String[] a = first.split("\\.");
+        final String[] b = second.split("\\.");
+        for (int i = 0; i < Math.max(a.length, b.length); i++) {
+            final int difference = (i < a.length ? Utilities.parseInt(a[i]) : 0) - (i < b.length ? Utilities.parseInt(b[i]) : 0);
+            if (difference != 0) {
+                return difference;
+            }
+        }
+        return 0;
     }
 
     private static boolean setRelease(String description) {
@@ -207,10 +257,10 @@ public final class YkUpdater {
     }
 
     @Nullable
-    private static String loadDescription() {
+    private static String load(String address) {
         HttpURLConnection connection = null;
         try {
-            connection = open(releases + "latest/download/update.json");
+            connection = open(address);
             if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 return null;
             }

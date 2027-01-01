@@ -44,6 +44,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Components.AvatarDrawable;
@@ -77,7 +78,7 @@ public class GiveawayMessageCell {
     private ImageReceiver giftReceiver;
 
     private CharSequence[] chatTitles;
-    private TLRPC.Chat[] chats;
+    private TLGen_Chat[] chats;
     private float[] chatTitleWidths;
     private boolean[] needNewRow;
     private Rect[] clickRect;
@@ -155,7 +156,7 @@ public class GiveawayMessageCell {
         pressedState = new int[]{android.R.attr.state_enabled, android.R.attr.state_pressed};
 
         chatTitles = new CharSequence[10];
-        chats = new TLRPC.Chat[10];
+        chats = new TLGen_Chat[10];
         chatTitleWidths = new float[10];
         needNewRow = new boolean[10];
         clickRect = new Rect[10];
@@ -290,7 +291,7 @@ public class GiveawayMessageCell {
         }
 
         MessagesController controller = MessagesController.getInstance(UserConfig.selectedAccount);
-        TLRPC.Chat fromChat = controller.getChat(-MessageObject.getPeerId(messageObject.isForwarded() ? messageObject.messageOwner.fwd_from.from_id : messageObject.messageOwner.peer_id));
+        TLGen_Chat fromChat = controller.getChat(-MessageObject.getPeerId(messageObject.isForwarded() ? messageObject.messageOwner.fwd_from.from_id : messageObject.messageOwner.peer_id));
         boolean isChannel = ChatObject.isChannelAndNotMegaGroup(fromChat);
         CharSequence giveawayPrizes = replaceTags(getString(R.string.BoostingGiveawayPrizes));
         SpannableStringBuilder titleStringBuilder = new SpannableStringBuilder(giveawayPrizes);
@@ -418,7 +419,7 @@ public class GiveawayMessageCell {
 
         List<Long> visibleChannels = new ArrayList<>(giveaway.channels.size());
         for (Long channel : giveaway.channels) {
-            TLRPC.Chat chat = MessagesController.getInstance(UserConfig.selectedAccount).getChat(channel);
+            TLGen_Chat chat = MessagesController.getInstance(UserConfig.selectedAccount).getChat(channel);
             if (chat != null) {
                 visibleChannels.add(channel);
             }
@@ -426,7 +427,7 @@ public class GiveawayMessageCell {
 
         for (int i = 0; i < visibleChannels.size(); i++) {
             long channelId = visibleChannels.get(i);
-            TLRPC.Chat chat = MessagesController.getInstance(UserConfig.selectedAccount).getChat(channelId);
+            TLGen_Chat chat = MessagesController.getInstance(UserConfig.selectedAccount).getChat(channelId);
 
             if (chat != null) {
                 avatarVisible[i] = true;
@@ -459,7 +460,7 @@ public class GiveawayMessageCell {
         }
     }
 
-    private int getChatColor(TLRPC.Chat chat, Theme.ResourcesProvider resourcesProvider) {
+    private int getChatColor(TLGen_Chat chat, Theme.ResourcesProvider resourcesProvider) {
         if (messageObject.isOutOwner()) {
             return Theme.getColor(Theme.key_chat_outPreviewInstantText, resourcesProvider);
         }
@@ -735,7 +736,7 @@ public class GiveawayMessageCell {
         if (set != null) {
             int months = giveaway.months;
             String monthsEmoticon = monthsToEmoticon.get(months);
-            for (TLRPC.TL_stickerPack pack : set.packs) {
+            for (TLGen_StickerPack pack : set.packs) {
                 if (Objects.equals(pack.emoticon, monthsEmoticon)) {
                     for (long id : pack.documents) {
                         for (TLRPC.Document doc : set.documents) {

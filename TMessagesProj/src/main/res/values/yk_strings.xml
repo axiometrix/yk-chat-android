@@ -106,6 +106,9 @@
     <string name="YkUpdateHintDownloading">Bu oynani yopsangiz ham yuklash davom etadi.</string>
     <string name="YkUpdateFailed">Yuklab boʻlmadi. Internetni va telefondagi boʻsh joyni tekshiring.</string>
     <string name="YkUpdateReady">Yangi versiya yuklandi</string>
+    <string name="YkOfficialTitle">Telegram %1$s chiqdi</string>
+    <string name="YkOfficialText">YK Chatni ham shu versiyaga tayyorlayapmiz. Tayyor boʻlganda shu yerda xabar beramiz, bitta bosishda yangilaysiz.</string>
+    <string name="YkOfficialOk">Tushunarli</string>
     <string name="YkUpdateNone">Sizda eng yangi versiya turibdi</string>
     <string name="YkUpdateNoConnection">Tekshirib boʻlmadi. Internetni tekshiring.</string>
     <string name="YkModUpdate">Yangilanish</string>

@@ -1,11 +1,14 @@
 package org.telegram.messenger;
 
+import org.telegram.tlgen.*;
+
 import androidx.annotation.Nullable;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.TLMethod;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 
@@ -233,7 +236,7 @@ public final class YkYear {
 
     /** What one chat adds. */
     private static final class Counts {
-        TLRPC.User user;
+        TLGen_User user;
         int messages, sent, voices, rounds, photos;
         /** All the messages there have ever been in the chat. */
         int length;
@@ -274,7 +277,7 @@ public final class YkYear {
 
     @Nullable
     private Summary countAll() throws InterruptedException {
-        final ArrayList<TLRPC.User> users = getUsers();
+        final ArrayList<TLGen_User> users = getUsers();
         if (failed) {
             return null;
         }
@@ -282,7 +285,7 @@ public final class YkYear {
         final CountDownLatch latch = new CountDownLatch(users.size());
         final ExecutorService threads = Executors.newFixedThreadPool(THREADS);
         showProgress(users.size());
-        for (TLRPC.User user : users) {
+        for (TLGen_User user : users) {
             threads.execute(() -> {
                 try {
                     final Counts counts = failed ? null : countChat(user);
@@ -319,7 +322,7 @@ public final class YkYear {
         final Summary result = new Summary(year, ConnectionsManager.getInstance(account).getCurrentTime(), messages, sent, voices, rounds, photos, all.size(),
             all.isEmpty() ? null : getMonths(all.get(0)));
         for (int i = 0; i < Math.min(TOP, all.size()); i++) {
-            final TLRPC.User user = all.get(i).user;
+            final TLGen_User user = all.get(i).user;
             result.friends.add(new Friend(user.id, UserObject.getUserName(user), all.get(i).messages));
         }
         return result;
@@ -330,23 +333,23 @@ public final class YkYear {
     }
 
     /** The people that the user has had a message with since the year began. */
-    private ArrayList<TLRPC.User> getUsers() throws InterruptedException {
-        final LinkedHashMap<Long, TLRPC.User> result = new LinkedHashMap<>();
+    private ArrayList<TLGen_User> getUsers() throws InterruptedException {
+        final LinkedHashMap<Long, TLGen_User> result = new LinkedHashMap<>();
         for (int folder = 0; folder <= 1; folder++) {
-            final TLRPC.TL_messages_getDialogs request = new TLRPC.TL_messages_getDialogs();
+            final TLMethod_messages_getDialogs request = new TLMethod_messages_getDialogs();
             request.flags |= 2;
             request.folder_id = folder;
             request.limit = DIALOGS_PAGE;
-            request.offset_peer = new TLRPC.TL_inputPeerEmpty();
+            request.offset_peer = new TLGen_InputPeer_inputPeerEmpty();
             while (result.size() < MAX_CHATS && !failed) {
                 final TLObject response = send(request);
-                if (!(response instanceof TLRPC.messages_Dialogs)) {
+                if (!(response instanceof TLGen_messages_Dialogs)) {
                     failed = true;
                     break;
                 }
-                final TLRPC.messages_Dialogs page = (TLRPC.messages_Dialogs) response;
-                final Map<Long, TLRPC.User> users = new LinkedHashMap<>();
-                for (TLRPC.User user : page.users) {
+                final TLGen_messages_Dialogs page = (TLGen_messages_Dialogs) response;
+                final Map<Long, TLGen_User> users = new LinkedHashMap<>();
+                for (TLGen_User user : page.users) {
                     users.put(user.id, user);
                 }
                 AndroidUtilities.runOnUIThread(() -> {
@@ -354,7 +357,7 @@ public final class YkYear {
                     MessagesController.getInstance(account).putChats(page.chats, false);
                 });
                 TLRPC.Message last = null;
-                for (TLRPC.Dialog dialog : page.dialogs) {
+                for (TLGen_Dialog dialog : page.dialogs) {
                     DialogObject.initDialog(dialog);
                     TLRPC.Message top = null;
                     for (TLRPC.Message message : page.messages) {
@@ -370,7 +373,7 @@ public final class YkYear {
                     if (last == null || !dialog.pinned) {
                         last = top;
                     }
-                    final TLRPC.User user = users.get(dialog.id);
+                    final TLGen_User user = users.get(dialog.id);
                     if (user != null && top.date >= start && isPerson(user)) {
                         result.put(user.id, user);
                     }
@@ -378,7 +381,7 @@ public final class YkYear {
                 if (last == null || page.dialogs.size() < DIALOGS_PAGE || last.date < start) {
                     break;
                 }
-                final TLRPC.InputPeer peer = getPeer(MessageObject.getDialogId(last), page);
+                final TLGen_InputPeer peer = getPeer(MessageObject.getDialogId(last), page);
                 if (peer == null || last.id == request.offset_id) {
                     break;
                 }
@@ -392,26 +395,26 @@ public final class YkYear {
         return new ArrayList<>(result.values());
     }
 
-    private boolean isPerson(TLRPC.User user) {
+    private boolean isPerson(TLGen_User user) {
         return user.id != selfId && !user.bot && !user.self && !UserObject.isDeleted(user) && !UserObject.isService(user.id) && !UserObject.isReplyUser(user)
             && !MessagesController.isSupportUser(user) && !YkLock.isLocked(account, user.id);
     }
 
-    private static TLRPC.InputPeer getPeer(TLRPC.User user) {
-        final TLRPC.TL_inputPeerUser result = new TLRPC.TL_inputPeerUser();
+    private static TLGen_InputPeer getPeer(TLGen_User user) {
+        final TLGen_InputPeer_inputPeerUser result = new TLGen_InputPeer_inputPeerUser();
         result.user_id = user.id;
         result.access_hash = user.access_hash;
         return result;
     }
 
     @Nullable
-    private static TLRPC.InputPeer getPeer(long dialogId, TLRPC.messages_Dialogs page) {
-        for (TLRPC.User user : page.users) {
+    private static TLGen_InputPeer getPeer(long dialogId, TLGen_messages_Dialogs page) {
+        for (TLGen_User user : page.users) {
             if (user.id == dialogId) {
                 return getPeer(user);
             }
         }
-        for (TLRPC.Chat chat : page.chats) {
+        for (TLGen_Chat chat : page.chats) {
             if (chat.id == -dialogId) {
                 return MessagesController.getInputPeer(chat);
             }
@@ -419,12 +422,12 @@ public final class YkYear {
         return null;
     }
 
-    private Counts countChat(TLRPC.User user) throws InterruptedException {
+    private Counts countChat(TLGen_User user) throws InterruptedException {
         final Counts result = new Counts();
         result.user = user;
-        final TLRPC.messages_Messages page = getHistory(user, 0, 0, PAGE);
+        final TLGen_messages_Messages page = getHistory(user, 0, 0, PAGE);
         result.length = page.count;
-        final boolean whole = page instanceof TLRPC.TL_messages_messages || page.messages.size() >= page.count
+        final boolean whole = page instanceof TLGen_messages_Messages_messages || page.messages.size() >= page.count
             || !page.messages.isEmpty() && page.messages.get(page.messages.size() - 1).date < start;
         if (whole) {
             result.months = new int[12];
@@ -445,9 +448,9 @@ public final class YkYear {
         }
         final Edge from = getEdge(user, start, page.count), to = getEdge(user, end, page.count);
         result.messages = Math.max(0, from.newer - to.newer);
-        result.voices = countMedia(user, new TLRPC.TL_inputMessagesFilterVoice(), from, to);
-        result.rounds = countMedia(user, new TLRPC.TL_inputMessagesFilterRoundVideo(), from, to);
-        result.photos = countMedia(user, new TLRPC.TL_inputMessagesFilterPhotos(), from, to);
+        result.voices = countMedia(user, new TLGen_MessagesFilter_inputMessagesFilterVoice(), from, to);
+        result.rounds = countMedia(user, new TLGen_MessagesFilter_inputMessagesFilterRoundVideo(), from, to);
+        result.photos = countMedia(user, new TLGen_MessagesFilter_inputMessagesFilterPhotos(), from, to);
         result.sent = countSent(user, from, to, result.messages);
         return result;
     }
@@ -460,13 +463,13 @@ public final class YkYear {
         int newer;
     }
 
-    private Edge getEdge(TLRPC.User user, int date, int length) throws InterruptedException {
+    private Edge getEdge(TLGen_User user, int date, int length) throws InterruptedException {
         final Edge result = new Edge();
         if (date > ConnectionsManager.getInstance(account).getCurrentTime()) {
             result.before = Integer.MAX_VALUE;
             return result;
         }
-        final TLRPC.messages_Messages response = getHistory(user, date, 0, 1);
+        final TLGen_messages_Messages response = getHistory(user, date, 0, 1);
         result.before = response.messages.isEmpty() ? 0 : response.messages.get(0).id;
         result.newer = getPosition(response);
         if (result.newer < 0) {
@@ -476,11 +479,11 @@ public final class YkYear {
     }
 
     /** For a server that does not tell the position: looks for the newest message before the date by halves. */
-    private int findPosition(TLRPC.User user, int date, int length) throws InterruptedException {
+    private int findPosition(TLGen_User user, int date, int length) throws InterruptedException {
         int from = 0, to = length;
         while (from < to) {
             final int middle = (from + to) >>> 1;
-            final TLRPC.messages_Messages response = getHistory(user, 0, middle, 1);
+            final TLGen_messages_Messages response = getHistory(user, 0, middle, 1);
             if (response.messages.isEmpty() || response.messages.get(0).date < date) {
                 to = middle;
             } else {
@@ -491,8 +494,8 @@ public final class YkYear {
     }
 
     /** How many messages are newer than the first one of the response, or in the whole chat if it is empty. */
-    private static int getPosition(TLRPC.messages_Messages response) {
-        if (response instanceof TLRPC.TL_messages_messages) {
+    private static int getPosition(TLGen_messages_Messages response) {
+        if (response instanceof TLGen_messages_Messages_messages) {
             // the server sends this one when it holds everything there is
             return 0;
         }
@@ -502,17 +505,17 @@ public final class YkYear {
         return TLObject.hasFlag(response.flags, TLObject.FLAG_2) ? response.offset_id_offset : -1;
     }
 
-    private int countMedia(TLRPC.User user, TLRPC.MessagesFilter filter, Edge from, Edge to) throws InterruptedException {
+    private int countMedia(TLGen_User user, TLGen_MessagesFilter filter, Edge from, Edge to) throws InterruptedException {
         return countFound(user, filter, null, from, to);
     }
 
     /** Not every chat lets search by the sender: then the answer has messages of both sides in it. */
-    private int countSent(TLRPC.User user, Edge from, Edge to, int messages) throws InterruptedException {
-        final int result = countFound(user, new TLRPC.TL_inputMessagesFilterEmpty(), new TLRPC.TL_inputPeerSelf(), from, to);
+    private int countSent(TLGen_User user, Edge from, Edge to, int messages) throws InterruptedException {
+        final int result = countFound(user, new TLGen_MessagesFilter_inputMessagesFilterEmpty(), new TLGen_InputPeer_inputPeerSelf(), from, to);
         return result >= messages ? -1 : result;
     }
 
-    private int countFound(TLRPC.User user, TLRPC.MessagesFilter filter, @Nullable TLRPC.InputPeer sender, Edge from, Edge to) throws InterruptedException {
+    private int countFound(TLGen_User user, TLGen_MessagesFilter filter, @Nullable TLGen_InputPeer sender, Edge from, Edge to) throws InterruptedException {
         final int newer = findNewer(user, filter, sender, from.before);
         if (newer <= 0 || to.before == Integer.MAX_VALUE) {
             return newer;
@@ -521,8 +524,8 @@ public final class YkYear {
         return after < 0 ? -1 : Math.max(0, newer - after);
     }
 
-    private int findNewer(TLRPC.User user, TLRPC.MessagesFilter filter, @Nullable TLRPC.InputPeer sender, int before) throws InterruptedException {
-        final TLRPC.TL_messages_search request = new TLRPC.TL_messages_search();
+    private int findNewer(TLGen_User user, TLGen_MessagesFilter filter, @Nullable TLGen_InputPeer sender, int before) throws InterruptedException {
+        final TLMethod_messages_search request = new TLMethod_messages_search();
         request.peer = getPeer(user);
         request.q = "";
         request.filter = filter;
@@ -532,20 +535,20 @@ public final class YkYear {
         // the newest one that is not newer than the edge: its position is the number of the newer ones
         request.offset_id = before == 0 ? 1 : before + 1;
         TLObject response = send(request);
-        if (response instanceof TLRPC.TL_messages_messages && ((TLRPC.messages_Messages) response).messages.isEmpty()) {
+        if (response instanceof TLGen_messages_Messages_messages && ((TLGen_messages_Messages) response).messages.isEmpty()) {
             // there is one or none, and it is not said which
             request.offset_id = 0;
             response = send(request);
-            if (response instanceof TLRPC.TL_messages_messages) {
-                return ((TLRPC.messages_Messages) response).messages.size();
+            if (response instanceof TLGen_messages_Messages_messages) {
+                return ((TLGen_messages_Messages) response).messages.size();
             }
-            return response instanceof TLRPC.messages_Messages ? ((TLRPC.messages_Messages) response).count : -1;
+            return response instanceof TLGen_messages_Messages ? ((TLGen_messages_Messages) response).count : -1;
         }
-        if (!(response instanceof TLRPC.messages_Messages)) {
+        if (!(response instanceof TLGen_messages_Messages)) {
             return -1;
         }
-        final TLRPC.messages_Messages found = (TLRPC.messages_Messages) response;
-        if (found.inexact || sender != null && !found.messages.isEmpty() && !found.messages.get(0).out) {
+        final TLGen_messages_Messages found = (TLGen_messages_Messages) response;
+        if (found instanceof TLGen_messages_Messages_messagesSlice && ((TLGen_messages_Messages_messagesSlice) found).inexact || sender != null && !found.messages.isEmpty() && !found.messages.get(0).out) {
             return -1;
         }
         return getPosition(found);
@@ -571,22 +574,22 @@ public final class YkYear {
         return result;
     }
 
-    private TLRPC.messages_Messages getHistory(TLRPC.User user, int before, int skipped, int limit) throws InterruptedException {
-        final TLRPC.TL_messages_getHistory request = new TLRPC.TL_messages_getHistory();
+    private TLGen_messages_Messages getHistory(TLGen_User user, int before, int skipped, int limit) throws InterruptedException {
+        final TLMethod_messages_getHistory request = new TLMethod_messages_getHistory();
         request.peer = getPeer(user);
         request.offset_date = before;
         request.add_offset = skipped;
         request.limit = limit;
         final TLObject response = send(request);
-        if (!(response instanceof TLRPC.messages_Messages)) {
+        if (!(response instanceof TLGen_messages_Messages)) {
             throw new IllegalStateException("no history");
         }
-        return (TLRPC.messages_Messages) response;
+        return (TLGen_messages_Messages) response;
     }
 
     /** Waits for the answer; the connection itself waits as long as the server asks to. */
     @Nullable
-    private TLObject send(TLObject request) throws InterruptedException {
+    private TLObject send(TLMethod<?> request) throws InterruptedException {
         final TLObject[] result = new TLObject[1];
         final CountDownLatch latch = new CountDownLatch(1);
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> {

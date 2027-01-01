@@ -1,5 +1,7 @@
 package org.telegram.messenger;
 
+import org.telegram.tlgen.*;
+
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
@@ -118,7 +120,7 @@ public final class YkDeletedMessages {
             return;
         }
         if (dialogId > 0) {
-            final TLRPC.User user = MessagesController.getInstance(account).getUser(dialogId);
+            final TLGen_User user = MessagesController.getInstance(account).getUser(dialogId);
             if (user != null && user.bot) {
                 return;
             }

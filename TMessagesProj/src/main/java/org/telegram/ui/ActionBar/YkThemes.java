@@ -16,7 +16,6 @@ import org.telegram.ui.LauncherIconController;
 import org.telegram.ui.LauncherIconController.LauncherIcon;
 import org.telegram.utils.settings.YkSettings;
 
-import java.io.File;
 
 /**
  * YK Chat: the looks that go with the launcher icons. One of them changes the app's colors, the background of the chats
@@ -130,10 +129,10 @@ public final class YkThemes {
         return slug != null && slug.startsWith(SLUG_PREFIX);
     }
 
-    /** The raw resource that a missing background file is drawn from. */
-    static int getPattern(File wallpaper) {
+    /** The raw resource that an own pattern is drawn from. */
+    public static int getPattern(String slug) {
         for (Look look : Look.values()) {
-            if (wallpaper.getName().contains(look.slug)) {
+            if (look.slug.equals(slug)) {
                 return look.pattern;
             }
         }

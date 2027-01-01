@@ -1,5 +1,7 @@
 package org.telegram.messenger;
 
+import org.telegram.tlgen.*;
+
 import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
@@ -57,16 +59,16 @@ public final class YkChannel {
     }
 
     /** The callback gets the channel only if the user is not in it. */
-    public static void loadIfNotJoined(int account, Utilities.Callback<TLRPC.Chat> done) {
+    public static void loadIfNotJoined(int account, Utilities.Callback<TLGen_Chat> done) {
         if (isLoading(account)) {
             return;
         }
         loadingSince[account] = SystemClock.elapsedRealtime();
-        final TLRPC.TL_contacts_resolveUsername request = new TLRPC.TL_contacts_resolveUsername();
+        final TLMethod_contacts_resolveUsername request = new TLMethod_contacts_resolveUsername();
         request.username = USERNAME;
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             loadingSince[account] = 0;
-            final TLRPC.Chat chat = getChat(account, response instanceof TLRPC.TL_contacts_resolvedPeer ? (TLRPC.TL_contacts_resolvedPeer) response : null);
+            final TLGen_Chat chat = getChat(account, response instanceof TLGen_contacts_ResolvedPeer ? (TLGen_contacts_ResolvedPeer) response : null);
             if (chat == null) {
                 // no such channel now or no connection: it is not looked for at every return to the app
                 if (error != null) {
@@ -81,8 +83,8 @@ public final class YkChannel {
     }
 
     @Nullable
-    private static TLRPC.Chat getChat(int account, @Nullable TLRPC.TL_contacts_resolvedPeer resolved) {
-        if (resolved == null || !(resolved.peer instanceof TLRPC.TL_peerChannel)) {
+    private static TLGen_Chat getChat(int account, @Nullable TLGen_contacts_ResolvedPeer resolved) {
+        if (resolved == null || !(resolved.peer instanceof TLGen_Peer_peerChannel)) {
             return null;
         }
         final MessagesController controller = MessagesController.getInstance(account);

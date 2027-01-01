@@ -1,5 +1,7 @@
 package org.telegram.ui.Components;
 
+import org.telegram.tlgen.*;
+
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
@@ -26,10 +28,10 @@ import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
 public class YkChannelSheet extends BottomSheet {
 
     private final BaseFragment fragment;
-    private final TLRPC.Chat channel;
+    private final TLGen_Chat channel;
     private final ButtonWithCounterView joinButton;
 
-    public YkChannelSheet(Activity activity, BaseFragment fragment, TLRPC.Chat channel) {
+    public YkChannelSheet(Activity activity, BaseFragment fragment, TLGen_Chat channel) {
         super(activity, false, fragment.getResourceProvider());
         this.fragment = fragment;
         this.channel = channel;

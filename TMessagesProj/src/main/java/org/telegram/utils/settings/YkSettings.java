@@ -55,6 +55,9 @@ public final class YkSettings {
     public static final StringSetting updateRelease = StringSetting.of("yk_update_release", "");
     public static final LongSetting updateChecked = LongSetting.of("yk_update_checked", 0);
     public static final LongSetting updateOffered = LongSetting.of("yk_update_offered", 0);
+    /** The newest version of Telegram itself, and when the user was last told that YK Chat is on its way to it. */
+    public static final StringSetting officialVersion = StringSetting.of("yk_official_version", "");
+    public static final LongSetting officialTold = LongSetting.of("yk_official_told", 0);
 
     /** The last year whose summary the chat list does not remind of any more. */
     public static final IntSetting yearSeen = IntSetting.of("yk_year_seen", 0);
