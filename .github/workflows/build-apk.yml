@@ -146,13 +146,18 @@ jobs:
           find TMessagesProj/jni "$ANDROID_HOME/ndk/27.2.12479018" "$ANDROID_HOME/cmake/3.22.1" -type f -print0 \
             | xargs -0 touch -h -d '2020-01-01 00:00:00'
 
+      # git's own hashes cover the submodules by their commits; hashFiles fails on a dangling link in one of them
+      - name: Key of the C++ sources
+        id: src
+        run: echo "hash=$(git ls-tree -r HEAD TMessagesProj/jni TMessagesProj/build.gradle | sha256sum | cut -c1-40)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache/restore@v4
         id: cxx
         with:
           path: |
             TMessagesProj/.cxx
             TMessagesProj/build/intermediates/cxx
-          key: cxx-arm64-${{ env.YK_TYPE }}-${{ hashFiles('TMessagesProj/jni/**', 'TMessagesProj/build.gradle') }}
+          key: cxx-arm64-${{ env.YK_TYPE }}-${{ steps.src.outputs.hash }}
 
       # on its own, so that its objects are kept even when something after it fails
       - name: Build the C++ part
