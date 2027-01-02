@@ -3522,6 +3522,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 actionBar.setTitle(ssb, statusDrawable);
                 // YK Chat: iOS-style centred title, no wordmark logo
                 actionBar.setCenterTitleAndGlass(true);
+                actionBar.centerTitleMayShift = true;
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {

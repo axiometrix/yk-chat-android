@@ -170,6 +170,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     private FrameLayout titlesContainer;
     private boolean useContainerForTitles;
     private boolean centerTitleAndGlass;
+    /** YK Chat: a centred title too long for the middle moves towards the free side instead of being cut */
+    public boolean centerTitleMayShift;
     private boolean drawSectionsBackground;
 
     private View.OnTouchListener interceptTouchEventListener;
@@ -660,7 +662,16 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         if (titleTextView[i] != null) {
             return;
         }
-        titleTextView[i] = new SimpleTextView(getContext());
+        titleTextView[i] = new SimpleTextView(getContext()) {
+            @Override
+            public boolean setText(CharSequence value, boolean force) {
+                final boolean changed = super.setText(value, force);
+                if (changed && centerTitleMayShift) {
+                    requestLayout();
+                }
+                return changed;
+            }
+        };
         titleTextView[i].setGravity(isCenterTitle || centerTitleAndGlass ? Gravity.CENTER : Gravity.LEFT | Gravity.CENTER_VERTICAL);
         if (titleColorToSet != 0) {
             titleTextView[i].setTextColor(titleColorToSet);
@@ -1614,6 +1625,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 if (centerTitleAndGlass) {
                     int sideInset = Math.max(textLeft, menuWidth + dp(16) + titleRightMargin);
                     availableWidth = width - sideInset * 2;
+                    if (centerTitleMayShift && titleTextView[i] != null) {
+                        availableWidth = Math.max(availableWidth, width - textLeft - menuWidth - dp(8));
+                    }
                 } else {
                     availableWidth = width - menuWidth - dp(16) - textLeft - titleRightMargin;
                 }
@@ -1724,6 +1738,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                     }
                 }
                 int titleLeft = centerTitleAndGlass ? (getMeasuredWidth() - titleTextView[i].getMeasuredWidth()) / 2 : textLeft;
+                if (centerTitleAndGlass && centerTitleMayShift && menu != null) {
+                    // the view is as wide as the free room, the text sits in the middle of it
+                    final int textWidth = titleTextView[i].getTextWidth();
+                    final int start = Math.max(textLeft, Math.min((getMeasuredWidth() - textWidth) / 2, getMeasuredWidth() - menu.getMeasuredWidth() - dp(8) - textWidth));
+                    titleLeft = start - (titleTextView[i].getMeasuredWidth() - textWidth) / 2;
+                }
                 titleTextView[i].layout(titleLeft, additionalTop + textTop - titleTextView[i].getPaddingTop(), titleLeft + titleTextView[i].getMeasuredWidth(), additionalTop + textTop + titleTextView[i].getTextHeight() - titleTextView[i].getPaddingTop() + titleTextView[i].getPaddingBottom());
             }
         }
