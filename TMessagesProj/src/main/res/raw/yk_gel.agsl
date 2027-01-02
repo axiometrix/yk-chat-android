@@ -10,6 +10,9 @@ uniform float join;        // how far the drops reach for each other
 uniform float rim;         // the width of the bent rim
 uniform float bend;        // how much it bends, 0 for not at all
 uniform float light;       // the light on the rim
+uniform float4 magnet;     // center, half size: glass outside of the view that the drops hang on, none without a width
+uniform float4 area;       // what the drops may reach, for a large view with small pieces
+uniform float keep;        // 1 to leave the rest of the view as it is
 uniform float calm;        // 1 for the view as it is: what is around the shapes, such as their shadows
 
 float box(float2 p, float2 b, float r) {
@@ -45,6 +48,9 @@ half4 inside(float2 at, float all, float near, float4 n, float4 h, float2 c) {
 }
 
 half4 main(float2 at) {
+  if (at.x < area.x || at.y < area.y || at.x > area.z || at.y > area.w) {
+    return img.eval(at) * half(max(calm, keep));
+  }
   float all = 100000.0;
   float near = 100000.0;
   float next = 100000.0;
@@ -77,6 +83,12 @@ half4 main(float2 at) {
       }
       outside = min(outside, box(at - home[i].xy, home[i].zw, corner[i].y));
     }
+  }
+
+  if (magnet.z > 0.0) {
+    float d = box(at - magnet.xy, magnet.zw, min(magnet.z, magnet.w));
+    float h = clamp(0.5 + 0.5 * (all - d) / max(join, 0.001), 0.0, 1.0);
+    all = mix(all, d, h) - join * h * (1.0 - h);
   }
 
   half4 around = img.eval(at) * half(calm * smoothstep(-1.0, 0.0, outside));

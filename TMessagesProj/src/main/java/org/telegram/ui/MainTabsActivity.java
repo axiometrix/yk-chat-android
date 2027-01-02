@@ -122,6 +122,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return;
         }
         if (viewPager.getCurrentPosition() != POSITION_CHATS) {
+            tabsView.glideTo(tabs[INDEX_CHATS]);
             selectTab(POSITION_CHATS, true);
             viewPager.scrollToPosition(POSITION_CHATS);
             AndroidUtilities.runOnUIThread(() -> {
@@ -402,6 +403,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 try {
                     v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP, android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                 } catch (Exception ignore) {}
+                tabsView.glideTo(v);
                 selectTab(position, true);
                 viewPager.scrollToPosition(position);
             });

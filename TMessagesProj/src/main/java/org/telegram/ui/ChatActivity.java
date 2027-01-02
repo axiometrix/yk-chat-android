@@ -29300,6 +29300,9 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onTransitionAnimationStart(boolean isOpen, boolean backward) {
         super.onTransitionAnimationStart(isOpen, backward);
+        if (isOpen && !backward && chatInputViewsContainer != null) {
+            chatInputViewsContainer.partDrops();
+        }
         startMs = System.currentTimeMillis();
         int[] alowedNotifications = null;
         if (isOpen) {

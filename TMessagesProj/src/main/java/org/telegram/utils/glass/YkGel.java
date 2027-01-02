@@ -71,11 +71,23 @@ public final class YkGel {
         public float fromX, fromY;
         /** The smaller half of the drop it starts as, 0 for the usual one. */
         public float fromSize;
+        /** Or the whole shape it starts as, in place of the point. */
+        public final RectF from = new RectF();
     }
 
     public interface Pieces {
         /** Asked for before every frame, the view may change its size on the way. Returns how many there are. */
         int get(Piece[] pieces);
+    }
+
+    /** How a motion differs from that of a menu. */
+    public static final class Style {
+        /** Times slower. */
+        public float pace = 1;
+        /** The view is larger than its pieces, and the rest of it stays. */
+        public boolean keep;
+        /** A piece of glass over or beside the view that the drops come out of, in the view's coordinates. */
+        public final RectF magnet = new RectF();
     }
 
     public interface ShapeOf {
@@ -110,11 +122,15 @@ public final class YkGel {
 
     /** False where there are no drops: the caller plays its usual animation. */
     public static boolean grow(View view, Pieces pieces) {
-        return play(view, pieces, false, null);
+        return play(view, pieces, false, null, new Style());
+    }
+
+    public static boolean grow(View view, Pieces pieces, Style style) {
+        return play(view, pieces, false, null, style);
     }
 
     public static boolean shrink(View view, Pieces pieces, @Nullable Runnable end) {
-        return play(view, pieces, true, end);
+        return play(view, pieces, true, end, new Style());
     }
 
     public static boolean isMoving(View view) {
@@ -128,12 +144,12 @@ public final class YkGel {
         }
     }
 
-    private static boolean play(View view, Pieces pieces, boolean out, @Nullable Runnable end) {
+    private static boolean play(View view, Pieces pieces, boolean out, @Nullable Runnable end, Style style) {
         if (view == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !isEnabled()) {
             return false;
         }
         stop(view);
-        final Motion motion = new Motion(view, pieces, out, end);
+        final Motion motion = new Motion(view, pieces, out, end, style);
         motions.put(view, motion);
         motion.start();
         return true;
@@ -159,13 +175,15 @@ public final class YkGel {
         private final Pieces source;
         private final boolean out;
         private final Runnable end;
+        private final Style style;
         private final RuntimeShader shader = new RuntimeShader(AndroidUtilities.readRes(R.raw.yk_gel));
         private final ValueAnimator animator = ValueAnimator.ofFloat(0, 1);
         private final Piece[] pieces = new Piece[MAX];
         private final float[] now = new float[MAX * 4], home = new float[MAX * 4], corner = new float[MAX * 2];
         private boolean stopped;
 
-        Motion(@NonNull View view, Pieces source, boolean out, Runnable end) {
+        Motion(@NonNull View view, Pieces source, boolean out, Runnable end, Style style) {
+            this.style = style;
             this.view = view;
             this.source = source;
             this.out = out;
@@ -175,7 +193,7 @@ public final class YkGel {
             }
             final float time = out ? SHRINK_TIME : GROW_TIME;
             animator.setInterpolator(null);
-            animator.setDuration((long) (time * 1000));
+            animator.setDuration((long) (time * 1000 * style.pace));
             animator.addUpdateListener(a -> apply(a.getAnimatedFraction() * time));
             animator.addListener(new AnimatorListenerAdapter() {
                 @Override
@@ -234,10 +252,13 @@ public final class YkGel {
                 final float halfWidth = shape.width() / 2f, halfHeight = shape.height() / 2f;
                 final float small = Math.min(halfWidth, halfHeight);
                 final float start = piece.fromSize > 0 ? piece.fromSize : small * .45f;
-                final float cx = piece.fromX + (shape.centerX() - piece.fromX) * across;
-                final float cy = piece.fromY + (shape.centerY() - piece.fromY) * along;
-                final float hw = Math.max(2, start + (halfWidth - start) * across);
-                final float hh = Math.max(2, start + (halfHeight - start) * along);
+                final boolean shaped = !piece.from.isEmpty();
+                final float fromX = shaped ? piece.from.centerX() : piece.fromX, fromY = shaped ? piece.from.centerY() : piece.fromY;
+                final float fromWidth = shaped ? piece.from.width() / 2f : start, fromHeight = shaped ? piece.from.height() / 2f : start;
+                final float cx = fromX + (shape.centerX() - fromX) * across;
+                final float cy = fromY + (shape.centerY() - fromY) * along;
+                final float hw = Math.max(2, fromWidth + (halfWidth - fromWidth) * across);
+                final float hh = Math.max(2, fromHeight + (halfHeight - fromHeight) * along);
                 // the layer ends at the view's edges
                 final float left = Math.max(0, cx - hw), right = Math.min(width, cx + hw);
                 final float top = Math.max(0, cy - hh), bottom = Math.min(height, cy + hh);
@@ -253,6 +274,18 @@ public final class YkGel {
                 corner[i * 2] = most + (Math.min(piece.radius, most) - most) * q * q;
                 corner[i * 2 + 1] = Math.min(piece.radius, small);
             }
+            final float reach = 40 * px;
+            float areaLeft = width, areaTop = height, areaRight = 0, areaBottom = 0;
+            for (int i = 0; i < count; i++) {
+                areaLeft = Math.min(areaLeft, Math.min(now[i * 4] - now[i * 4 + 2], home[i * 4] - home[i * 4 + 2]));
+                areaTop = Math.min(areaTop, Math.min(now[i * 4 + 1] - now[i * 4 + 3], home[i * 4 + 1] - home[i * 4 + 3]));
+                areaRight = Math.max(areaRight, Math.max(now[i * 4] + now[i * 4 + 2], home[i * 4] + home[i * 4 + 2]));
+                areaBottom = Math.max(areaBottom, Math.max(now[i * 4 + 1] + now[i * 4 + 3], home[i * 4 + 1] + home[i * 4 + 3]));
+            }
+            final RectF magnet = style.magnet;
+            shader.setFloatUniform("area", areaLeft - reach, areaTop - reach, areaRight + reach, areaBottom + reach);
+            shader.setFloatUniform("keep", style.keep ? 1 : 0);
+            shader.setFloatUniform("magnet", magnet.centerX(), magnet.centerY(), magnet.width() / 2f, magnet.height() / 2f);
             shader.setFloatUniform("count", count);
             shader.setFloatUniform("now", now);
             shader.setFloatUniform("home", home);

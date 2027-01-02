@@ -3,11 +3,15 @@ package org.telegram.ui;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.lerp;
 
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RenderEffect;
+import android.graphics.RuntimeShader;
+import android.os.Build;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +26,7 @@ import androidx.dynamicanimation.animation.SpringForce;
 import android.util.Log;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedLinearLayout;
@@ -29,6 +34,7 @@ import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.glass.GlassTabView;
+import org.telegram.utils.glass.YkGel;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -293,6 +299,73 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     private final Runnable restoreDrawSelector = () -> setSkipDrawSelector(false);
 
+    /* YK Chat: the selected place is a lens of glass while it moves, as in iOS */
+
+    private float lensPower;
+    private ValueAnimator lensAnimator;
+    private RuntimeShader lensShader;
+
+    private void setLens(boolean visible) {
+        if (visible && !YkGel.isEnabled()) {
+            return;
+        }
+        if (lensAnimator != null) {
+            lensAnimator.cancel();
+        }
+        lensAnimator = ValueAnimator.ofFloat(lensPower, visible ? 1 : 0);
+        lensAnimator.setInterpolator(visible ? CubicBezierInterpolator.EASE_OUT_QUINT : CubicBezierInterpolator.EASE_BOTH);
+        lensAnimator.setDuration(visible ? 200 : 220);
+        lensAnimator.addUpdateListener(a -> {
+            lensPower = (float) a.getAnimatedValue();
+            invalidate();
+        });
+        lensAnimator.start();
+    }
+
+    private final Runnable lowerLens = () -> setLens(false);
+
+    /** A tap: the lens leaves the old tab and glides to the new one. Before the new tab is selected. */
+    public void glideTo(View tab) {
+        final View selected = findSelectedTab();
+        if (selected == null || selected == tab || tab == null || isInLongPress || !YkGel.isEnabled()) {
+            return;
+        }
+        if (!drawCustomSelector) {
+            animatedLongSelectedViewCenterX = getCenterX(selected);
+            animatedLongSelectedViewOffsetX = 0;
+        }
+        AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
+        AndroidUtilities.cancelRunOnUIThread(lowerLens);
+        setSkipDrawSelector(true);
+        setLens(true);
+        selectedTabPositionX.animateToFinalPosition(getCenterX(tab));
+        AndroidUtilities.runOnUIThread(lowerLens, 260);
+        AndroidUtilities.runOnUIThread(restoreDrawSelector, 560);
+    }
+
+    private void updateLens(float x, float width, float height) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        if (!drawCustomSelector || lensPower <= 0.01f) {
+            if (lensShown) {
+                lensShown = false;
+                setRenderEffect(null);
+            }
+            return;
+        }
+        if (lensShader == null) {
+            lensShader = new RuntimeShader(AndroidUtilities.readRes(R.raw.yk_lens));
+        }
+        lensShader.setFloatUniform("lens", x, getHeight() / 2f, width / 2f + dp(3) * lensPower, height / 2f + dp(6) * lensPower);
+        lensShader.setFloatUniform("power", lensPower);
+        lensShader.setFloatUniform("unit", AndroidUtilities.density);
+        lensShown = true;
+        setRenderEffect(RenderEffect.createRuntimeShaderEffect(lensShader, "img"));
+    }
+
+    private boolean lensShown;
+
     private boolean drawCustomSelector;
     private void setSkipDrawSelector(boolean skipDrawSelector) {
         drawCustomSelector = skipDrawSelector;
@@ -324,11 +397,14 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);
             final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
+            updateLens(x, sWidth, sHeight);
 
             canvas.drawRoundRect(
                     x - sWidth / 2f, (getHeight() - sHeight) / 2f,
                     x + sWidth / 2f, (getHeight() + sHeight) / 2f,
                     sHeight / 2f, sHeight / 2f, selectorPaint);
+        } else if (lensShown) {
+            updateLens(0, 0, 0);
         }
 
         super.dispatchDraw(canvas);
@@ -479,6 +555,8 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
             setSkipDrawSelector(true);
             checkLongMove(x, y, true, false);
+            AndroidUtilities.cancelRunOnUIThread(lowerLens);
+            setLens(true);
             invalidate();
             longTouchStart();
             return true;
@@ -535,6 +613,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         }
 
         private void longTouchEnd() {
+            AndroidUtilities.runOnUIThread(lowerLens, 180);
             animatorIsScaled.setValue(false, true);
 
             /*

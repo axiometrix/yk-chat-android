@@ -23,6 +23,7 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.inset.InAppKeyboardInsetView;
 import org.telegram.ui.Components.inset.WindowInsetsProvider;
+import org.telegram.utils.glass.YkGel;
 
 public class ChatInputViewsContainer extends FrameLayout implements Theme.Colorable {
     public static final int INPUT_BUBBLE_RADIUS = 22;
@@ -296,6 +297,55 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
 
     /* Render */
 
+    /** YK Chat: the message field and its circles come out of one drop when a chat opens. */
+    private boolean partWaiting;
+
+    public void partDrops() {
+        if (iosComposer != null && YkGel.isEnabled()) {
+            partWaiting = true;
+            invalidate();
+        }
+    }
+
+    private void checkPartDrops(float left, float right) {
+        if (!partWaiting || getWidth() == 0) {
+            return;
+        }
+        partWaiting = false;
+        if (!drawInputBackground || blurredBackgroundDrawable.getAlpha() < 255 || left < 1 && right < 1) {
+            return;
+        }
+        final boolean hasLeft = left == 1, hasRight = right == 1;
+        final YkGel.Style style = new YkGel.Style();
+        style.keep = true;
+        style.pace = 1.45f;
+        // not from inside of a draw
+        post(() -> YkGel.grow(this, pieces -> {
+            final int edge = dp(7), circle = dp(IOS_CIRCLE);
+            final Rect pill = blurredBackgroundDrawable.getPaddedBounds();
+            int count = 0;
+            YkGel.Piece piece = pieces[count++];
+            piece.shape.set(pill);
+            piece.from.set(edge, pill.top, getWidth() - edge, pill.bottom);
+            piece.radius = dp(INPUT_BUBBLE_RADIUS);
+            if (hasLeft) {
+                piece = pieces[count++];
+                piece.shape.set(edge, pill.bottom - circle, edge + circle, pill.bottom);
+                piece.from.set(piece.shape);
+                piece.from.offset(circle * .6f, 0);
+                piece.radius = circle / 2f;
+            }
+            if (hasRight) {
+                piece = pieces[count++];
+                piece.shape.set(getWidth() - edge - circle, pill.bottom - circle, getWidth() - edge, pill.bottom);
+                piece.from.set(piece.shape);
+                piece.from.offset(-circle * .6f, 0);
+                piece.radius = circle / 2f;
+            }
+            return count;
+        }, style));
+    }
+
     private final Rect tmpRect = new Rect();
     private final RectF tmpRectF = new RectF();
 
@@ -315,6 +365,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
             iosL = Math.max(0, Math.min(1, iosComposer.leftCircle()));
             iosR = Math.max(0, Math.min(1, iosComposer.rightCircle()));
         }
+        checkPartDrops(iosL, iosR);
         final int iosShift = dp(IOS_CIRCLE + IOS_GAP);
 
         tmpRect.set(

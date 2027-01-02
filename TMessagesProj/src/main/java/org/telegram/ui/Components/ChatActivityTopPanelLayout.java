@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+import org.telegram.utils.glass.YkGel;
 
 import me.vkryl.android.animator.ListAnimator;
 
@@ -57,6 +58,23 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
     public boolean dispatchTouchEvent(MotionEvent ev) {
         return super.dispatchTouchEvent(ev)
                 || ev.getAction() == MotionEvent.ACTION_DOWN && backgroundDrawable != null && backgroundDrawable.getBounds().contains((int) ev.getX(), (int) ev.getY());
+    }
+
+    private boolean dripped;
+
+    /** YK Chat: the first panel under the title comes out of it as a drop. */
+    private void drip() {
+        final YkGel.Style style = new YkGel.Style();
+        style.pace = 1.45f;
+        final float half = Math.min(dp(90), getWidth() / 4f), middle = getWidth() / 2f;
+        style.magnet.set(middle - half, -dp(40), middle + half, dp(1));
+        YkGel.grow(this, pieces -> {
+            final YkGel.Piece piece = pieces[0];
+            piece.shape.set(clipRectF);
+            piece.radius = dp(18);
+            piece.from.set(middle - half * .8f, -dp(20), middle + half * .8f, dp(4));
+            return clipRectF.height() < 2 ? 0 : 1;
+        }, style);
     }
 
     private final Path clipPath = new Path();
@@ -104,7 +122,14 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (getMetadata().getTotalVisibility() == 0) return;
+        if (getMetadata().getTotalVisibility() == 0) {
+            dripped = false;
+            return;
+        }
+        if (!dripped) {
+            dripped = true;
+            post(this::drip);
+        }
 
         if (backgroundDrawable != null) {
             backgroundDrawable.draw(canvas);

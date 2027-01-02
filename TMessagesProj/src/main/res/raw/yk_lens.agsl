@@ -1,0 +1,47 @@
+// YK Chat: a lens that glides over the tabs: larger under it, bent at its rim, with a little of the colors falling apart.
+uniform shader img;
+
+uniform float4 lens;   // center, half size
+uniform float power;   // 0 for no lens
+uniform float unit;    // pixels in a dp
+
+float box(float2 p, float2 b, float r) {
+  float2 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+half4 main(float2 at) {
+  float2 p = at - lens.xy;
+  float r = min(lens.z, lens.w);
+  float d = box(p, lens.zw, r);
+  half4 under = img.eval(at);
+  if (d > 6.0 * unit) {
+    return under;
+  }
+  float cover = clamp(0.5 - d, 0.0, 1.0);
+  // a soft shadow around it
+  float shadow = 0.10 * power * exp(-max(d, 0.0) / (2.0 * unit));
+  under.rgb *= half(1.0 - shadow);
+  if (cover <= 0.0) {
+    return under;
+  }
+
+  float2 middle = float2(clamp(p.x, -(lens.z - r), lens.z - r), 0.0);
+  float2 dir = normalize(p - middle + 0.0001);
+  float rim = 11.0 * unit;
+  float depth = clamp(1.0 + d / rim, 0.0, 1.0);
+  float bent = depth * depth * depth * power;
+  float2 from = lens.xy + p * (1.0 - 0.13 * power);
+  float2 push = dir * bent * rim * 0.9;
+
+  half4 color = img.eval(from - push);
+  color.r = img.eval(from - push * 1.18).r;
+  color.b = img.eval(from - push * 0.82).b;
+
+  float edge = smoothstep(-1.4 * unit, -0.2 * unit, d);
+  float facing = dot(dir, float2(-0.45, -0.893));
+  float light = power * (edge * (0.18 + 0.42 * abs(facing)) + 0.10 * depth * max(facing, 0.0));
+  color.rgb += (half3(color.a) - color.rgb) * half(light);
+  color = mix(color, half4(1.0), half(0.06 * power));
+  return mix(under, color, half(cover));
+}

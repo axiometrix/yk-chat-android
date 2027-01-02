@@ -195,6 +195,7 @@ import org.telegram.ui.Components.DialogsActivityTopBubblesFadeView;
 import org.telegram.ui.Components.DialogsActivityTopPanelLayout;
 import org.telegram.ui.Components.FragmentFloatingButton;
 import org.telegram.ui.Components.FragmentSearchField;
+import org.telegram.utils.glass.YkGel;
 import org.telegram.ui.Components.IconBackgroundColors;
 import org.telegram.ui.Components.ImageUpdater;
 import org.telegram.ui.Components.PermissionRequest;
@@ -1018,7 +1019,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     actionBarSearchPaint.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
                 } else if (searchAnimationProgress == 0) {
                     if (fragmentSearchField != null) {
-                        fragmentSearchField.setTranslationY(scrollYOffset + getSearchFieldAdditionOffset());
+                        moveSearchField(scrollYOffset + getSearchFieldAdditionOffset());
                     }
                 }
                 blurBounds.set(0, top, getMeasuredWidth(), top + actionBarHeight - dp(2 * searchAnimationProgress));
@@ -1033,7 +1034,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         drawBlurRect(canvas, 0, blurBounds, actionBarSearchPaint);
                     }
                     if (fragmentSearchField != null) {
-                        fragmentSearchField.setTranslationY(top + actionBarHeight - (actionBar.getHeight() + (filterTabsView != null ? filterTabsView.getMeasuredHeight() : 0)) + getSearchFieldAdditionOffset());
+                        moveSearchField(top + actionBarHeight - (actionBar.getHeight() + (filterTabsView != null ? filterTabsView.getMeasuredHeight() : 0)) + getSearchFieldAdditionOffset());
                     }
                 }
             } else if (!inPreviewMode) {
@@ -1065,7 +1066,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     tabsYOffset -= (1f - animatorFilterTabsVisible.getFloatValue()) * filterTabsView.getMeasuredHeight();
                 }
                 if (fragmentSearchField != null) {
-                    fragmentSearchField.setTranslationY(lerp(scrollYOffset + tabsYOffset, -dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0), rightSlidingProgress) + getSearchFieldAdditionOffset());
+                    moveSearchField(lerp(scrollYOffset + tabsYOffset, -dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0), rightSlidingProgress) + getSearchFieldAdditionOffset());
                 }
                 float rightFragmentOffset = 0;
                 if (rightFragmentTransitionInProgress) {
@@ -1082,7 +1083,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 viewPages[0].setTranslationY(rightFragmentOffset - addH);
             } else {
                 if (fragmentSearchField != null) {
-                    fragmentSearchField.setTranslationY(lerp(
+                    moveSearchField(lerp(
                         scrollYOffset + tabsYOffset + storiesOverscroll - dp(4),
                         -dp(SEARCH_FIELD_HEIGHT + (hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0)),
                         searchAnimationProgress
@@ -1611,6 +1612,49 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 statusDrawable.detach();
             }
         }
+    }
+
+    /** YK Chat: opened with the round button of the bottom bar, the search has its field there, over the keyboard, as in iOS. */
+    private boolean searchAtBottom;
+
+    private void moveSearchField(float translationY) {
+        if (searchAtBottom && fragmentView != null) {
+            translationY = fragmentView.getMeasuredHeight() - windowInsetsStateHolder.getAnimatedMaxBottomInset() - dp(6) - fragmentSearchField.getMeasuredHeight() - fragmentSearchField.getTop();
+        }
+        fragmentSearchField.setTranslationY(translationY);
+    }
+
+    /** The header of the search without the field. */
+    private int getSearchHeaderShift() {
+        return searchAtBottom ? dp(SEARCH_FIELD_HEIGHT) : 0;
+    }
+
+    private void setSearchAtBottom(boolean atBottom) {
+        if (searchAtBottom == atBottom) {
+            return;
+        }
+        searchAtBottom = atBottom;
+        if (searchViewPager != null) {
+            searchViewPager.setTranslationY(searchViewPager.getTranslationY());
+        } else if (searchTabsAndFiltersLayout != null) {
+            searchTabsAndFiltersLayout.setTranslationY(-getSearchHeaderShift());
+        }
+        checkUi_searchPagesPaddings(false);
+        checkUi_searchFieldVisibility();
+        if (fragmentView != null) {
+            fragmentView.invalidate();
+        }
+        glassEngine.invalidate();
+    }
+
+    private int searchFieldPieces(YkGel.Piece[] pieces) {
+        final YkGel.Piece piece = pieces[0];
+        final int edge = dp(4), circle = dp(MAIN_TABS_HEIGHT);
+        piece.shape.set(edge, edge, fragmentSearchField.getWidth() - edge, fragmentSearchField.getHeight() - edge);
+        piece.radius = dp(20);
+        piece.from.set(piece.shape);
+        piece.from.left = piece.from.right - circle;
+        return 1;
     }
 
     private float getSearchFieldAdditionOffset() {
@@ -5391,7 +5435,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             fragmentSearchField.editText.setSelection(initialSearchString.length());
             initialSearchString = null;
             if (fragmentSearchField != null) {
-                fragmentSearchField.setTranslationY(-dp(FILTER_TABS_HEIGHT) + getSearchFieldAdditionOffset());
+                moveSearchField(-dp(FILTER_TABS_HEIGHT) + getSearchFieldAdditionOffset());
             }
         } else {
             showSearch(false, false, false);
@@ -6602,7 +6646,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (topPanelLayout != null) {
             topPanelLayout.setTranslationY(lerp(
                 totalOffset - searchOffset,
-                -dp(3) - (searchTabsView == null ? dp(44) : 0),
+                -dp(3) - (searchTabsView == null ? dp(44) : 0) - getSearchHeaderShift(),
                 animatorSearchVisible.getFloatValue()));
             topPanelsVisibility = topPanelLayout.getMetadata().getTotalVisibility();
             topPanelsHeight = topPanelLayout.getAnimatedHeightWithPadding(0);
@@ -7543,6 +7587,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         animatorSearchVisible.setValue(show, animated);
 
         if (!show) {
+            if (searchAtBottom && animated) {
+                YkGel.shrink(fragmentSearchField, this::searchFieldPieces, () -> fragmentSearchField.setRenderEffect(null));
+            }
             updateSpeedItem(false);
         } else {
             createSearchViewPager();
@@ -7763,7 +7810,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 searchViewPager.setVisibility(show ? View.VISIBLE : View.GONE);
             }
             if (fragmentSearchField != null) {
-                fragmentSearchField.setTranslationY((show ? -dp(FILTER_TABS_HEIGHT) : 0) + getSearchFieldAdditionOffset());
+                moveSearchField((show ? -dp(FILTER_TABS_HEIGHT) : 0) + getSearchFieldAdditionOffset());
             }
             if (dialogStoriesCell != null) {
                 if (dialogStoriesCellVisible && !isInPreviewMode() && !show) {
@@ -13017,7 +13064,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             public void setTranslationY(float translationY) {
                 super.setTranslationY(translationY);
                 if (searchTabsAndFiltersLayout != null) {
-                    searchTabsAndFiltersLayout.setTranslationY(translationY);
+                    searchTabsAndFiltersLayout.setTranslationY(translationY - getSearchHeaderShift());
                 }
             }
 
@@ -13037,6 +13084,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     final int h = dp(36 + 7 + 7 + 4);
                     final int t = actionBar.getMeasuredHeight()
                         + dp(ADDITIONAL_LIST_HEIGHT_DP)
+                        - getSearchHeaderShift()
                         - dp(2)
                         - (communityId != 0 ? h : 0)
                         + (topPanelLayout != null ? (int) topPanelLayout.getAnimatedHeightWithPadding(dp(7)) : 0);
@@ -13903,6 +13951,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onFactorChanged(int id, float factor, float fraction, FactorAnimator callee) {
         if (id == ANIMATOR_ID_SEARCH_VISIBLE) {
+            if (searchAtBottom && factor == 0 && !animatorSearchVisible.getValue()) {
+                setSearchAtBottom(false);
+            }
             checkUi_menuItems();
             checkUi_searchFieldVisibility();
             checkUi_topPanelVisible();
@@ -14053,8 +14104,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private void checkUi_searchPagesPaddings(boolean doNotRequestLayout) {
         if (searchViewPager != null && actionBar != null) {
-            final int bottom = AndroidUtilities.navigationBarHeight;
-            final int top = dp(ADDITIONAL_LIST_HEIGHT_DP)
+            final int bottom = AndroidUtilities.navigationBarHeight + getSearchHeaderShift();
+            final int top = dp(ADDITIONAL_LIST_HEIGHT_DP) - getSearchHeaderShift()
                 + (searchPagesHeaderHeight >= 0 ? searchPagesHeaderHeight : actionBar.getMeasuredHeight())
                 + (searchTabsView != null ? dp(50) : 0)
                 + (topPanelLayout != null ? (int) topPanelLayout.getAnimatedHeightWithPadding(dp(7)) : 0);
@@ -14110,7 +14161,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final float factor1 = (1f - actionModeVisible) * (1f - animatorDoneButtonVisible.getFloatValue());
         final float factor2 = Math.max(searchFieldVisible, alphaByScrollOffset * (1f - getRightSlidingProgress()));
 
-        final float alpha = factor0 * factor1 * factor2;
+        float alpha = factor0 * factor1 * factor2;
+        if (searchAtBottom) {
+            alpha = factor0 * factor1 * (animatorSearchVisible.getValue() ? 1 : searchFieldVisible);
+        }
 
         fragmentSearchField.setAlpha(alpha);
         fragmentSearchField.setVisibility(alpha > 0 ? View.VISIBLE : View.GONE);
@@ -14191,6 +14245,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     /** YK Chat: the round search button next to the main tabs */
     public void ykOpenSearch() {
         if (searchItem != null && actionBar != null && !actionBar.isSearchFieldVisible() && !searching) {
+            if (hasMainTabs && YkGel.isEnabled()) {
+                setSearchAtBottom(true);
+                YkGel.grow(fragmentSearchField, this::searchFieldPieces);
+            }
             searchItem.callOnClick();
         }
     }
@@ -14263,6 +14321,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             boolean hasBottomBlur = false;
             if (hasMainTabs) {
                 iBlur3PositionMainTabs.set(0, mainTabTop, fragmentView.getMeasuredWidth(), mainTabBottom);
+                if (searchAtBottom) {
+                    iBlur3PositionMainTabs.set(0, fragmentSearchField.getY(), fragmentView.getMeasuredWidth(), fragmentSearchField.getY() + fragmentSearchField.getMeasuredHeight());
+                }
                 iBlur3PositionMainTabs.inset(0, LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0 : -dp(48));
 
                 hasBottomBlur = true;
@@ -14344,6 +14405,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         checkUi_chatListViewPaddingsBottom();
         checkUi_fadeView();
+        if (searchAtBottom && fragmentView != null) {
+            fragmentView.invalidate();
+            glassEngine.invalidate();
+        }
 
         if (writeButton != null) {
             writeButton.setTranslationY(-windowInsetsStateHolder.getAnimatedMaxBottomInset());
