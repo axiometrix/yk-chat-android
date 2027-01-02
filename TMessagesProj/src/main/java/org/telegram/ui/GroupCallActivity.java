@@ -2420,7 +2420,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.webRtcMicAmplitudeEvent);
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.didEndCall);
 
-        shadowDrawable = context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate();
+        shadowDrawable = context.getResources().getDrawable(org.telegram.ui.Components.YkRow.SHEET).mutate();
 
         bigMicDrawable = new RLottieDrawable(R.raw.voip_filled, dp(46), dp(46), true, null);
         handDrawables = new RLottieDrawable(R.raw.hand_2, dp(46), dp(46), true, null);

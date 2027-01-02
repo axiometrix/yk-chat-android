@@ -101,7 +101,7 @@ public class SelfStoryViewsView extends FrameLayout {
         };
         //selfStoriesPreviewView.setAlpha(0.2f);
 
-        shadowDrawable = context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate();
+        shadowDrawable = context.getResources().getDrawable(org.telegram.ui.Components.YkRow.SHEET).mutate();
         ThemeBind.drawableColorFilter(this, shadowDrawable, Theme.key_dialogBackground, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         viewPagerContainer = new ContainerView(context);
 

@@ -23,6 +23,9 @@ public final class YkRow {
     /** The corners of the menus of glass. */
     public static final int MENU_RADIUS = IOS ? 22 : 12;
 
+    /** The background of the sheets from the bottom. */
+    public static final int SHEET = IOS ? org.telegram.messenger.R.drawable.yk_sheet_round : org.telegram.messenger.R.drawable.sheet_shadow_round;
+
     public static final int RED = 0xFFFF453A;
     public static final int PINK = 0xFFFF2D55;
     public static final int GREEN = 0xFF34C759;

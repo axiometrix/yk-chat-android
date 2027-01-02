@@ -15066,7 +15066,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         if (block.hasCodeCopyButton) {
                             AndroidUtilities.rectTmp.bottom += dp(38);
                         }
-                        final float rightRad = block.first && namesOffset <= 0 && !caption ? ((!currentMessageObject.isOutOwner() || !pinnedTop) ? SharedConfig.bubbleRadius / 3f * 2f : Math.min(6, SharedConfig.bubbleRadius)) : Math.min(5, SharedConfig.bubbleRadius);;
+                        final float rightRad = block.first && namesOffset <= 0 && !caption ? ((!currentMessageObject.isOutOwner() || !pinnedTop) ? SharedConfig.bubbleRadius / 3f * 2f : Math.min(org.telegram.ui.ActionBar.MessageDrawable.nearRadius(), SharedConfig.bubbleRadius)) : Math.min(5, SharedConfig.bubbleRadius);;
                         quoteLine.drawBackground(canvas, AndroidUtilities.rectTmp, 5, rightRad, Math.min(5, SharedConfig.bubbleRadius), alpha);
                         if (block.languageHeight > 0) {
                             float wasBottom = AndroidUtilities.rectTmp.bottom;
@@ -18004,7 +18004,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         float far = 0, near = 0;
         if (pkPassAtTop) {
             far = dp(SharedConfig.bubbleRadius);
-            near = drawPinnedTop ? dp(Math.min(6, SharedConfig.bubbleRadius)) : far;
+            near = drawPinnedTop ? dp(Math.min(org.telegram.ui.ActionBar.MessageDrawable.nearRadius(), SharedConfig.bubbleRadius)) : far;
         }
         final float tl = out ? far : near;
         final float tr = out ? near : far;

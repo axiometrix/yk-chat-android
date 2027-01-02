@@ -34,7 +34,7 @@ public class ForwardBackground {
     public void set(StaticLayout[] layout, boolean topLeftRad) {
         final int h = dp(4) + (int) Theme.chat_forwardNamePaint.getTextSize() * 2;
 
-        float pinnedR = Math.max(0, Math.min(6, SharedConfig.bubbleRadius) - 1);
+        float pinnedR = Math.max(0, Math.min(org.telegram.ui.ActionBar.MessageDrawable.nearRadius(), SharedConfig.bubbleRadius) - 1);
         float R = Math.min(9, SharedConfig.bubbleRadius);
         float joinR = Math.min(3, SharedConfig.bubbleRadius);
 

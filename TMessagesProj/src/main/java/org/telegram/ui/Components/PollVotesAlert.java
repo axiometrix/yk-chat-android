@@ -691,7 +691,7 @@ public class PollVotesAlert extends BottomSheet {
 
         updatePlaceholder();
 
-        shadowDrawable = context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate();
+        shadowDrawable = context.getResources().getDrawable(org.telegram.ui.Components.YkRow.SHEET).mutate();
         shadowDrawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_dialogBackgroundGray), PorterDuff.Mode.MULTIPLY));
 
         containerView = new FrameLayout(context) {

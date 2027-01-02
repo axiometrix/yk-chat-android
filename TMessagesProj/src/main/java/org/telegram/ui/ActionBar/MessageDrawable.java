@@ -24,6 +24,7 @@ import androidx.core.graphics.ColorUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.blur3.utils.NinePatchBuilder;
 
 import java.nio.ByteBuffer;
@@ -608,13 +609,13 @@ public class MessageDrawable extends Drawable {
             nearRad = overrideRoundRadius;
         } else if (overrideRounding > 0) {
             rad = AndroidUtilities.lerp(dp(SharedConfig.bubbleRadius), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
-            nearRad = AndroidUtilities.lerp(dp(Math.min(6, SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            nearRad = AndroidUtilities.lerp(dp(Math.min(nearRadius(), SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
         } else if (currentType == TYPE_PREVIEW) {
             rad = dp(6);
             nearRad = dp(6);
         } else {
             rad = dp(SharedConfig.bubbleRadius);
-            nearRad = dp(Math.min(6, SharedConfig.bubbleRadius));
+            nearRad = dp(Math.min(nearRadius(), SharedConfig.bubbleRadius));
         }
         int smallRad = dp(6);
 
@@ -671,13 +672,13 @@ public class MessageDrawable extends Drawable {
             nearRad = overrideRoundRadius;
         } else if (overrideRounding > 0) {
             rad = AndroidUtilities.lerp(dp(SharedConfig.bubbleRadius), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
-            nearRad = AndroidUtilities.lerp(dp(Math.min(6, SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            nearRad = AndroidUtilities.lerp(dp(Math.min(nearRadius(), SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
         } else if (currentType == TYPE_PREVIEW) {
             rad = dp(6);
             nearRad = dp(6);
         } else {
             rad = dp(SharedConfig.bubbleRadius);
-            nearRad = dp(Math.min(6, SharedConfig.bubbleRadius));
+            nearRad = dp(Math.min(nearRadius(), SharedConfig.bubbleRadius));
         }
         int smallRad = dp(6);
         int top = Math.max(bounds.top, 0);
@@ -704,8 +705,57 @@ public class MessageDrawable extends Drawable {
         return path;
     }
 
+    /** iOS look: 8 between joined bubbles, as its auxiliary radius */
+    public static int nearRadius() {
+        return YkRow.IOS ? 8 : 6;
+    }
+
+    private boolean ykTail;
+
+    /**
+     * iOS look: the corner stays round and the tail grows out of it. Starts the path at the tip and
+     * brings it to the bottom edge, past the corner. x is the side of the body, side is 1 for the right.
+     */
+    private boolean ykTail(Path path, float x, float y, float rad, int side) {
+        final float d = AndroidUtilities.density;
+        final float r = rad / d;
+        if (!YkRow.IOS || r < 14) {
+            return false;
+        }
+        // where the lower curve of the tail, (-9, -8.5) (-9, 0) (4.5, 0), leaves the corner's circle
+        float from = 0, to = 1;
+        for (int i = 0; i < 12; i++) {
+            final float t = (from + to) / 2;
+            final float px = -9 + 13.5f * t * t, py = -8.5f * (1 - t) * (1 - t);
+            if (px < 0 && (px + r) * (px + r) + (py + r) * (py + r) < r * r) {
+                from = t;
+            } else {
+                to = t;
+            }
+        }
+        final float t = from;
+        final float px = -9 + 13.5f * t * t, py = -8.5f * (1 - t) * (1 - t);
+        path.moveTo(x + side * 4.6f * d, y);
+        path.lineTo(x + side * 4.5f * d, y);
+        path.quadTo(x + side * (-9 * (1 - t) + 4.5f * t) * d, y, x + side * px * d, y + py * d);
+        final float angle = (float) Math.toDegrees(Math.atan2(py + r, px + r));
+        rect.set(Math.min(x, x - side * rad * 2), y - rad * 2, Math.max(x, x - side * rad * 2), y);
+        path.arcTo(rect, side > 0 ? angle : 180 - angle, side > 0 ? 90 - angle : angle - 90, false);
+        ykTail = true;
+        return true;
+    }
+
+    /** the outer side: straight down, then along the ellipse that cuts the tail, to the tip */
+    private void ykTailEnd(Path path, float x, float y, int side) {
+        final float d = AndroidUtilities.density;
+        path.lineTo(x, y - 8.5f * d);
+        rect.set(Math.min(x, x + side * 23 * d), y - 19 * d, Math.max(x, x + side * 23 * d), y + 2 * d);
+        path.arcTo(rect, side > 0 ? 180 : 0, side > 0 ? -54 : 54, false);
+    }
+
     private void generatePath(Path path, Rect bounds, int padding, int rad, int smallRad, int nearRad, int top, boolean drawFullBottom, boolean drawFullTop, boolean customPaint) {
         path.rewind();
+        ykTail = false;
         int heightHalf = (bounds.height() - padding) >> 1;
         if (rad > heightHalf) {
             rad = heightHalf;
@@ -716,7 +766,7 @@ public class MessageDrawable extends Drawable {
                 int radToUse = botButtonsBottom ? nearRad : rad;
                 if (currentType == TYPE_MEDIA) {
                     path.moveTo(bounds.right - dp(8) - radToUse, bounds.bottom - padding);
-                } else {
+                } else if (!ykTail(path, bounds.right - dp(8), bounds.bottom - padding, rad, 1)) {
                     path.moveTo(bounds.right - dp(2.6f), bounds.bottom - padding);
                 }
                 path.lineTo(bounds.left + padding + radToUse, bounds.bottom - padding);
@@ -765,7 +815,9 @@ public class MessageDrawable extends Drawable {
                     path.lineTo(bounds.right - padding, top - topY + currentBackgroundHeight);
                 }
             } else {
-                if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
+                if (ykTail && (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom)) {
+                    ykTailEnd(path, bounds.right - dp(8), bounds.bottom - padding, 1);
+                } else if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
                     path.lineTo(bounds.right - dp(8), bounds.bottom - padding - smallRad - dp(3));
                     rect.set(bounds.right - dp(8), bounds.bottom - padding - smallRad * 2 - dp(9), bounds.right - dp(7) + smallRad * 2, bounds.bottom - padding - dp(1));
                     path.arcTo(rect, 180, -83, false);
@@ -779,7 +831,7 @@ public class MessageDrawable extends Drawable {
 
                 if (currentType == TYPE_MEDIA) {
                     path.moveTo(bounds.left + dp(8) + radToUse, bounds.bottom - padding);
-                } else {
+                } else if (!ykTail(path, bounds.left + dp(8), bounds.bottom - padding, rad, -1)) {
                     path.moveTo(bounds.left + dp(2.6f), bounds.bottom - padding);
                 }
                 path.lineTo(bounds.right - padding - radToUse, bounds.bottom - padding);
@@ -822,7 +874,9 @@ public class MessageDrawable extends Drawable {
                     path.lineTo(bounds.left + padding, top - topY + currentBackgroundHeight);
                 }
             } else {
-                if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
+                if (ykTail && (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom)) {
+                    ykTailEnd(path, bounds.left + dp(8), bounds.bottom - padding, -1);
+                } else if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
                     path.lineTo(bounds.left + dp(8), bounds.bottom - padding - smallRad - dp(3));
                     rect.set(bounds.left + dp(7) - smallRad * 2, bounds.bottom - padding - smallRad * 2 - dp(9), bounds.left + dp(8), bounds.bottom - padding - dp(1));
                     path.arcTo(rect, 0, 83, false);

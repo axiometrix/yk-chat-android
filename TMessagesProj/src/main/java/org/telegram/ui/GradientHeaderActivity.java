@@ -160,7 +160,7 @@ public abstract class GradientHeaderActivity extends BaseFragment {
         hasOwnBackground = true;
 
         Rect padding = new Rect();
-        shadowDrawable = ContextCompat.getDrawable(context, R.drawable.sheet_shadow_round).mutate();
+        shadowDrawable = ContextCompat.getDrawable(context, org.telegram.ui.Components.YkRow.SHEET).mutate();
         shadowDrawable.setColorFilter(new PorterDuffColorFilter(appliedShadowColor = getThemedColor(Theme.key_dialogBackground), PorterDuff.Mode.MULTIPLY));
         shadowDrawable.getPadding(padding);
         statusBarHeight = parentLayout != null && parentLayout.isLayersLayout() ? 0 : AndroidUtilities.statusBarHeight;

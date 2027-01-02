@@ -720,7 +720,7 @@ public class ThemeEditorView {
         public EditorAlert(final Context context, ArrayList<ThemeDescription> items) {
             super(context, true);
 
-            shadowDrawable = context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate();
+            shadowDrawable = context.getResources().getDrawable(org.telegram.ui.Components.YkRow.SHEET).mutate();
 
             containerView = new FrameLayout(context) {
 

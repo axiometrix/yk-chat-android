@@ -96,7 +96,7 @@ public class UsersAlertBase extends BottomSheet {
 
         currentAccount = account;
 
-        shadowDrawable = context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate();
+        shadowDrawable = context.getResources().getDrawable(org.telegram.ui.Components.YkRow.SHEET).mutate();
 
         containerView = createContainerView(context);
         containerView.setWillNotDraw(false);
