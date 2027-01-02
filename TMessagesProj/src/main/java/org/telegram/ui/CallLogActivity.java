@@ -91,6 +91,8 @@ import org.telegram.ui.Components.TextHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
+import org.telegram.ui.Components.YkRow;
+import org.telegram.ui.Components.YkSegments;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.utils.glass.source.GlassSourceRenderNode;
 import org.telegram.ui.Components.voip.VoIPHelper;
@@ -135,6 +137,11 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	private boolean endReached;
 
 	private ArrayList<Long> activeGroupCalls;
+
+	/** YK Chat: the switch of Telegram for iOS in the place of the title, all the calls or the missed ones. */
+	private YkSegments segments;
+	private boolean onlyMissed;
+	private int missedRounds;
 
 	private final ArrayList<Integer> selectedIds = new ArrayList<>();
 
@@ -219,6 +226,15 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 			emptyTextView2.setAlpha(0f);
 
 			setOnTouchListener((v, event) -> true);
+		}
+
+		/** One line instead of the picture and the hint, null for the usual look. */
+		public void setOnlyText(String text) {
+			imageView.setVisibility(text == null ? VISIBLE : GONE);
+			emptyTextView2.setVisibility(text == null ? VISIBLE : GONE);
+			emptyTextView1.setText(text == null ? getString(R.string.MakeYourFirstCall) : text);
+			emptyTextView1.setTextSize(TypedValue.COMPLEX_UNIT_DIP, text == null ? 20 : 16);
+			ThemeBind.textColor(emptyTextView1, text == null ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_emptyListPlaceholder);
 		}
 
 		public void showProgress() {
@@ -849,6 +865,20 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		// its glass 6dp from the sides of the screen (the layout's background is 4dp from its sides, inset by 7dp)
 		contentView.addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -5, -14, -5, 0));
 		contentView.addView(simpleActionBar);
+		if (YkRow.IOS) {
+			simpleActionBar.setTitlesAlpha(0);
+			segments = new YkSegments(context, resourceProvider, new String[]{getString(R.string.YkCallsAll), getString(R.string.YkCallsMissed)}, index -> {
+				onlyMissed = index == 1;
+				missedRounds = 0;
+				listView.adapter.update(false);
+				layoutManager.scrollToPositionWithOffset(0, 0);
+				updateEmptyText();
+				loadMoreMissed();
+			});
+			segments.setGlass(getBaseSimpleGlass().factory.create(segments).setColorProvider(simpleActionBar.getButtonsGlassColorProvider()));
+			contentView.addView(segments, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 64, 0, 64, 0));
+			updateEmptyText();
+		}
 
 		Bulletin.addDelegate(this, new Bulletin.Delegate() {
 			@Override
@@ -868,11 +898,59 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		return fragmentView;
 	}
 
+	private void updateEmptyText() {
+		if (emptyView != null) {
+			emptyView.setOnlyText(onlyMissed ? getString(R.string.YkCallsNoMissed) : null);
+		}
+	}
+
+	private int missedCount() {
+		int count = 0;
+		for (int i = 0; i < calls.size(); ++i) {
+			if (calls.get(i).type == TYPE_MISSED_IN) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/** The missed calls are picked out of all of them: a few pages more when the first ones hold hardly any. */
+	private void loadMoreMissed() {
+		if (!onlyMissed || loading || endReached || calls.isEmpty() || missedRounds >= 10 || missedCount() >= 15) {
+			return;
+		}
+		missedRounds++;
+		final CallLogRow row = calls.get(calls.size() - 1);
+		getCalls(row.calls.get(row.calls.size() - 1).id, 100);
+	}
+
+	private void updateSegments() {
+		if (segments == null) {
+			return;
+		}
+		final boolean visible = !simpleActionBar.isActionModeShowed();
+		segments.setEnabled(visible);
+		segments.animate().alpha(visible ? 1 : 0).setDuration(200).start();
+	}
+
 	private final int ID_CREATE_CALL = 1;
 
 	private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
 		final boolean hasActiveCalls = !activeGroupCalls.isEmpty();
-		final boolean hasCalls = !calls.isEmpty();
+		final boolean hasCalls = onlyMissed ? missedCount() > 0 || !endReached && !calls.isEmpty() && missedRounds < 10 : !calls.isEmpty();
+		if (onlyMissed) {
+			if (hasCalls) {
+				for (CallLogRow row : calls) {
+					if (row.type == TYPE_MISSED_IN) {
+						items.add(CallCell.Factory.of(row, onCallClick(row)).setChecked(isSelected(row.calls)));
+					}
+				}
+				if (!endReached) {
+					items.add(UItem.asFlicker(-1, FlickerLoadingView.CALL_LOG_TYPE));
+				}
+			}
+			return;
+		}
 
 		if (hasActiveCalls || hasCalls) {
 			items.add(UItem.asButton(ID_CREATE_CALL, R.drawable.menu_call_create, getString(R.string.GroupCallCreate2)).accent());
@@ -1089,6 +1167,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 	private void hideActionMode(boolean animated) {
 		simpleActionBar.hideActionMode();
+		updateSegments();
 		selectedIds.clear();
 		for (int a = 0, N = listView.getChildCount(); a < N; a++) {
 			View child = listView.getChildAt(a);
@@ -1153,6 +1232,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		} else {
 			createActionMode();
 			simpleActionBar.showActionMode();
+			updateSegments();
 		}
 		simpleActionBar.setActionModeCount(selectedIds.size(), updateAnimated);
 	}
@@ -1298,6 +1378,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 			if (listView != null) {
 				listView.adapter.update(true);
 			}
+			loadMoreMissed();
 		}), ConnectionsManager.RequestFlagFailOnServerErrors);
 		getConnectionsManager().bindRequestToGuid(reqId, classGuid);
 	}
@@ -1386,6 +1467,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 		// its glass 7dp under the header's buttons
 		((ViewGroup.MarginLayoutParams) topPanelLayout.getLayoutParams()).topMargin = BaseFragmentSimpleGlass.getPillGlassTop(mSystemInsets.top) - dp(14) - dp(7);
+		if (segments != null) {
+			((ViewGroup.MarginLayoutParams) segments.getLayoutParams()).topMargin = mSystemInsets.top + (ActionBar.getCurrentActionBarHeight() - dp(52)) / 2;
+		}
 		((ViewGroup.MarginLayoutParams) emptyView.getLayoutParams()).topMargin = mSystemInsets.top + ActionBar.getCurrentActionBarHeight();
 
 		emptyView.setPadding(0, 0, 0, navigationBarHeight + additionNavigationBarHeight);

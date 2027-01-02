@@ -263,7 +263,9 @@ import org.telegram.ui.Components.StickersAlert;
 import org.telegram.ui.Components.SwipeGestureSettingsView;
 import org.telegram.ui.Components.UndoView;
 import org.telegram.ui.Components.ViewPagerFixed;
+import org.telegram.ui.Components.YkChatSwipe;
 import org.telegram.ui.Components.YkPinSheet;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Stories.DialogStoriesCell;
 import org.telegram.ui.Stories.StoriesController;
 import org.telegram.ui.Stories.StoriesListPlaceProvider;
@@ -374,6 +376,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         private DialogsAdapter dialogsAdapter;
         private ItemTouchHelper itemTouchhelper;
         private SwipeController swipeController;
+        private YkChatSwipe ykSwipe;
         private int selectedType;
         private PullForegroundDrawable pullForegroundDrawable;
         private RecyclerAnimationScrollHelper scrollHelper;
@@ -817,7 +820,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         private boolean prepareForMoving(MotionEvent ev, boolean forward) {
             int id = filterTabsView.getNextPageId(forward);
-            if (id < 0) {
+            if (id < 0 || !startedTracking && ykSwipeTakes(startedTrackingX, startedTrackingY, forward)) {
                 return false;
             }
             getParent().requestDisallowInterceptTouchEvent(true);
@@ -2444,6 +2447,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         private RecyclerView.ViewHolder currentItemViewHolder;
         private boolean swipingFolder;
         private boolean swipeFolderBack;
+        private boolean ykArchive;
         private ViewPage parentPage;
 
         public SwipeController(ViewPage page) {
@@ -2466,6 +2470,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 DialogCell dialogCell = (DialogCell) viewHolder.itemView;
                 long dialogId = dialogCell.getDialogId();
                 if (isHiddenFolder()) {
+                    return 0;
+                }
+                if (ykSwipeAllowed(dialogCell) && !actionBar.isActionModeShowed(null)) {
                     return 0;
                 }
                 if (actionBar.isActionModeShowed(null)) {
@@ -2553,7 +2560,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     return;
                 }
 
-                if (!getMessagesController().isPromoDialog(dialogId, false) && folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
+                if (!ykArchive && !getMessagesController().isPromoDialog(dialogId, false) && folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
                     ArrayList<Long> selectedDialogs = new ArrayList<>();
                     selectedDialogs.add(dialogId);
                     canReadCount = dialog.unread_count > 0 || dialog.unread_mark ? 1 : 0;
@@ -2725,6 +2732,153 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         @Override
         public float getSwipeVelocityThreshold(float defaultValue) {
             return Float.MAX_VALUE;
+        }
+    }
+
+    private static final int YK_MUTE = 0, YK_DELETE = 1, YK_ARCHIVE = 2, YK_READ = 3, YK_PIN = 4;
+
+    /** YK Chat: whether pulling this chat aside brings out the coloured buttons of Telegram for iOS. */
+    private boolean ykSwipeAllowed(DialogCell cell) {
+        if (!YkRow.IOS || onlySelect || initialDialogsType != DIALOGS_TYPE_DEFAULT || communityId != 0 || isHiddenFolder() || cell.isFolderCell()) {
+            return false;
+        }
+        if (SharedConfig.getChosenChatSwipeAction() == SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS && ykHasFolderTabs()) {
+            return false;
+        }
+        final long dialogId = cell.getDialogId();
+        return dialogId != 0 && getMessagesController().dialogs_dict.get(dialogId) != null
+            && !ChatObject.isCommunity(currentAccount, dialogId) && !getMessagesController().isPromoDialog(dialogId, false);
+    }
+
+    private boolean ykHasFolderTabs() {
+        return folderId == 0 && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && filterTabsView.getTabsCount() > 1;
+    }
+
+    /**
+     * As in Telegram for iOS: with folders above the list, a pull that starts at the side of a chat is for its buttons and
+     * one from the middle goes to the next folder. To the right, the middle always belongs to the folders and the tabs.
+     */
+    private boolean ykSwipeFrom(float x, boolean toLeft) {
+        final int width = fragmentView == null ? 0 : fragmentView.getMeasuredWidth();
+        final float side = Math.min(width * 0.28f, dp(130));
+        if (!toLeft) {
+            return folderId == 0 && x < side;
+        }
+        return x > width - side || !ykHasFolderTabs() || SharedConfig.getChosenChatSwipeAction() >= 0;
+    }
+
+    private boolean ykSwipeTakes(float x, float y, boolean forward) {
+        final ViewPage page = viewPages == null ? null : viewPages[0];
+        if (page == null || page.ykSwipe == null || actionBar.isActionModeShowed()) {
+            return false;
+        }
+        if (page.ykSwipe.isOpen()) {
+            return true;
+        }
+        final View child = page.listView.findChildViewUnder(x, y - page.getY() - page.listView.getY());
+        return child instanceof DialogCell && ykSwipeAllowed((DialogCell) child) && ykSwipeFrom(x, forward);
+    }
+
+    private class YkSwipeHost implements YkChatSwipe.Host {
+        private final ViewPage page;
+
+        YkSwipeHost(ViewPage page) {
+            this.page = page;
+        }
+
+        @Override
+        public boolean canSwipe(DialogCell cell, float x, boolean toLeft) {
+            return page.isDefaultDialogType() && slidingView == null && !waitingForDialogsAnimationEnd(page)
+                && !actionBar.isActionModeShowed() && !(parentLayout != null && parentLayout.isInPreviewMode())
+                && !rightSlidingDialogContainer.hasFragment() && ykSwipeAllowed(cell) && ykSwipeFrom(x, toLeft);
+        }
+
+        private YkChatSwipe.Button button(int id, int color, int icon, int title) {
+            return new YkChatSwipe.Button(id, color, getContext().getResources().getDrawable(icon), LocaleController.getString(title));
+        }
+
+        @Override
+        public ArrayList<YkChatSwipe.Button> buttons(DialogCell cell, boolean right) {
+            final ArrayList<YkChatSwipe.Button> list = new ArrayList<>();
+            final long dialogId = cell.getDialogId();
+            final TLGen_Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
+            if (dialog == null) {
+                return list;
+            }
+            final boolean self = dialogId == getUserConfig().getClientUserId();
+            final boolean pinned = isDialogPinned(dialog);
+            final YkChatSwipe.Button pin = button(YK_PIN, YkRow.GREEN, pinned ? R.drawable.msg_unpin : R.drawable.msg_pin, pinned ? R.string.DialogUnpin : R.string.DialogPin);
+            if (!right) {
+                final boolean unread = getMessagesController().isDialogUnreadForList(dialog);
+                list.add(pin);
+                list.add(button(YK_READ, unread ? YkRow.GRAY : YkRow.BLUE, unread ? R.drawable.msg_markread : R.drawable.msg_markunread, unread ? R.string.YkSwipeRead : R.string.YkSwipeUnread));
+                return list;
+            }
+            if (folderId != 0) {
+                list.add(pin);
+            } else if (!self) {
+                final boolean muted = getMessagesController().isDialogMuted(dialogId, 0);
+                list.add(button(YK_MUTE, YkRow.ORANGE, muted ? R.drawable.msg_unmute : R.drawable.msg_mute, muted ? R.string.Unmute : R.string.Mute));
+            }
+            list.add(button(YK_DELETE, YkRow.RED, R.drawable.msg_delete, R.string.Delete));
+            if (!self && dialogId != 777000) {
+                list.add(button(YK_ARCHIVE, YkRow.GRAY, folderId != 0 ? R.drawable.msg_unarchive : R.drawable.msg_archive, folderId != 0 ? R.string.Unarchive : R.string.Archive));
+            }
+            // what was chosen in the settings for the swipe stays the one that a long pull runs
+            final int chosen = SharedConfig.getChosenChatSwipeAction();
+            final int last = chosen == SwipeGestureSettingsView.SWIPE_GESTURE_MUTE ? YK_MUTE : chosen == SwipeGestureSettingsView.SWIPE_GESTURE_DELETE ? YK_DELETE : -1;
+            for (int i = 0; i < list.size() - 1; ++i) {
+                if (folderId == 0 && list.get(i).id == last) {
+                    list.add(list.remove(i));
+                    break;
+                }
+            }
+            return list;
+        }
+
+        @Override
+        public boolean onButton(DialogCell cell, int id) {
+            final long dialogId = cell.getDialogId();
+            final TLGen_Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
+            if (dialog == null) {
+                return false;
+            }
+            final ArrayList<Long> selected = new ArrayList<>();
+            selected.add(dialogId);
+            if (id == YK_ARCHIVE) {
+                if (page.dialogsType == DIALOGS_TYPE_DEFAULT) {
+                    return true;
+                }
+                canUnarchiveCount = 0;
+                performSelectedDialogsAction(selected, archive, true, false);
+            } else if (id == YK_DELETE) {
+                performSelectedDialogsAction(selected, delete, true, false);
+            } else if (id == YK_PIN) {
+                canPinCount = isDialogPinned(dialog) ? 0 : 1;
+                performSelectedDialogsAction(selected, pin, true, false);
+            } else if (id == YK_READ) {
+                canReadCount = getMessagesController().isDialogUnreadForList(dialog) ? 1 : 0;
+                performSelectedDialogsAction(selected, read, true, false);
+            } else if (id == YK_MUTE) {
+                final boolean muted = getMessagesController().isDialogMuted(dialogId, 0);
+                getNotificationsController().setDialogNotificationsSettings(dialogId, 0, muted ? NotificationsController.SETTING_MUTE_UNMUTE : NotificationsController.SETTING_MUTE_FOREVER);
+                if (BulletinFactory.canShowBulletin(DialogsActivity.this)) {
+                    BulletinFactory.createMuteBulletin(DialogsActivity.this, !muted, null).show();
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void onGone(DialogCell cell, int id) {
+            final RecyclerView.ViewHolder holder = page.listView.findContainingViewHolder(cell);
+            if (holder == null) {
+                page.ykSwipe.close(false);
+                return;
+            }
+            page.swipeController.ykArchive = true;
+            page.swipeController.onSwiped(holder, ItemTouchHelper.LEFT);
+            page.swipeController.ykArchive = false;
         }
     }
 
@@ -4383,6 +4537,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             viewPage.listView.setOnItemClickListener((view, position, x, y) -> {
                 if (view instanceof GraySectionCell)
                     return;
+                if (viewPage.ykSwipe != null && viewPage.ykSwipe.tookTap()) {
+                    return;
+                }
                 if (view instanceof DialogCell && ((DialogCell) view).isBlocked()) {
                     showPremiumBlockedToast(view, ((DialogCell) view).getDialogId());
                     return;
@@ -4478,6 +4635,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             viewPage.itemTouchhelper = new ItemTouchHelper(viewPage.swipeController);
             viewPage.itemTouchhelper.attachToRecyclerView(viewPage.listView);
+            if (YkRow.IOS) {
+                viewPage.ykSwipe = new YkChatSwipe(viewPage.listView, resourceProvider, new YkSwipeHost(viewPage));
+            }
 
             viewPage.listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
 
@@ -8538,6 +8698,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (actionBar.isActionModeShowed() && isDialogPinned(dialog)) {
                 return false;
             }
+            if (YkRow.IOS && !actionBar.isActionModeShowed() && view instanceof DialogCell && !((DialogCell) view).isDialogCommunity() && !isHiddenFolder() && showChatPreview((DialogCell) view)) {
+                return true;
+            }
             showOrUpdateActionMode(dialog.id, view);
             return true;
         }
@@ -8921,6 +9084,22 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 finishPreviewFragment();
             });
             previewMenu[0].addView(muteItem);
+        }
+
+        if (YkRow.IOS && !isCommunityCell && !isHiddenFolder() && communityId == 0) {
+            // a long press opens this preview instead of selecting the chat, so the way to select is here
+            ActionBarMenuSubItem selectItem = new ActionBarMenuSubItem(getParentActivity(), false, false);
+            selectItem.setTextAndIcon(LocaleController.getString(R.string.Select), R.drawable.msg_select);
+            selectItem.setMinimumWidth(160);
+            selectItem.setOnClickListener(e -> {
+                finishPreviewFragment();
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (!actionBar.isActionModeShowed()) {
+                        showOrUpdateActionMode(dialogId, cell);
+                    }
+                }, 200);
+            });
+            previewMenu[0].addView(selectItem);
         }
 
         if (!isCommunityCell) {
@@ -13710,6 +13889,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final boolean isFirstTab = filterTabsView == null || filterTabsView.getTabsCount() < 2 || filterTabsView.getCurrentTabId() == filterTabsView.getFirstTabId();
         final boolean isLastTab = filterTabsView == null || filterTabsView.getTabsCount() < 2 || filterTabsView.getCurrentTabId() == filterTabsView.getLastTabId();
         final int chatSwipeAction = SharedConfig.getChatSwipeAction(currentAccount);
+        if (ykSwipeTakes(ev.getX(), ev.getY(), forward)) {
+            return false;
+        }
         if (forward) {
             return isLastTab && !isFirstTab;
         } else {

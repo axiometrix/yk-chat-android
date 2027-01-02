@@ -1584,6 +1584,11 @@ public class SharedConfig {
         });
     }
 
+    /** YK Chat: what was chosen in the settings, -1 when nothing was. */
+    public static int getChosenChatSwipeAction() {
+        return chatSwipeAction;
+    }
+
     public static int getChatSwipeAction(int currentAccount) {
         if (chatSwipeAction >= 0) {
             if (chatSwipeAction == SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS && MessagesController.getInstance(currentAccount).dialogFilters.isEmpty()) {

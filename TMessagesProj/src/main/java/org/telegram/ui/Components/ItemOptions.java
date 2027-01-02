@@ -306,6 +306,8 @@ public class ItemOptions {
         init();
         if (menuGlassColors != null) {
             setMenuGlassLook(menuGlassColors);
+        } else if (YkRow.IOS) {
+            blurForMenu = true;
         }
     }
 
@@ -1393,6 +1395,7 @@ public class ItemOptions {
     }
 
     public ItemOptions setBlurBackground(BlurredBackgroundDrawableViewFactory factory, BlurredBackgroundProvider colorProvider, boolean multiwindow) {
+        blurForMenu = false;
         if (layout instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) {
             layout.setBackground(factory.create(layout, multiwindow)
                 .setColorProvider(colorProvider)
@@ -1404,6 +1407,7 @@ public class ItemOptions {
     }
 
     public ItemOptions setBlurBackground(BlurringShader.BlurManager blurManager, float ox, float oy) {
+        blurForMenu = false;
         Drawable baseDrawable = context.getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
         if (layout instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) {
             layout.setBackground(

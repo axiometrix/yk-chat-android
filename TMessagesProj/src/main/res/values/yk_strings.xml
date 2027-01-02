@@ -210,4 +210,11 @@
     <string name="YkChangePhoto">Profil rasmini oʻzgartirish</string>
     <string name="YkSetUsername">Foydalanuvchi nomini tanlash</string>
     <string name="YkAutoDeleteInfo">Siz boshlagan barcha yangi chatlarda xabarlar belgilangan vaqtdan keyin hamma uchun avtomatik oʻchadi.</string>
+
+    <string name="YkSwipeRead">Oʻqildi</string>
+    <string name="YkSwipeUnread">Oʻqilmadi</string>
+
+    <string name="YkCallsAll">Hammasi</string>
+    <string name="YkCallsMissed">Oʻtkazib yuborilgan</string>
+    <string name="YkCallsNoMissed">Oʻtkazib yuborilgan qoʻngʻiroqlar yoʻq</string>
 </resources>

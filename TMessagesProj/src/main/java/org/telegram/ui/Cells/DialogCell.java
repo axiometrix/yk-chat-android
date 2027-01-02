@@ -163,6 +163,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private RLottieDrawable lastDrawTranslationDrawable;
     private int lastDrawSwipeMessageStringId;
     public boolean swipeCanceled;
+    /** YK Chat: the buttons this chat is pulled aside for, null when there are none. */
+    public org.telegram.ui.Components.YkChatSwipe ykSwipe;
     public static final int SENT_STATE_NOTHING = -1;
     public static final int SENT_STATE_PROGRESS = 0;
     public static final int SENT_STATE_SENT = 1;
@@ -3856,7 +3858,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             currentRevealProgress = 0f;
             drawRevealBackground = false;
         }
-        if (isSliding && !swipeCanceled) {
+        if (isSliding && !swipeCanceled && ykSwipe == null) {
             boolean prevValue = drawRevealBackground;
             drawRevealBackground = Math.abs(translationX) >= getMeasuredWidth() * 0.45f;
             if (prevValue != drawRevealBackground && archiveHidden == SharedConfig.archiveHidden) {
@@ -3918,7 +3920,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
 
         int backgroundColor = 0;
-        if (translationX != 0 || cornerProgress != 0.0f) {
+        if (ykSwipe != null) {
+            canvas.save();
+            canvas.translate(0, -translateY);
+            ykSwipe.draw(canvas, this);
+            canvas.restore();
+        } else if (translationX != 0 || cornerProgress != 0.0f) {
             canvas.save();
             canvas.translate(0, -translateY);
             String swipeMessage;
@@ -4145,7 +4152,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 gtx += -(getMeasuredWidth() - dp(74)) * 0.7f * rightFragmentOpenedProgress;
             }
 
-            if (translationX != 0 || cornerProgress != 0.0f) {
+            if (ykSwipe == null && (translationX != 0 || cornerProgress != 0.0f)) {
                 canvas.save();
 
                 Theme.dialogs_pinnedPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
@@ -4169,7 +4176,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 canvas.restore();
             }
 
-            if (translationX != 0) {
+            if (translationX != 0 && ykSwipe == null) {
                 if (cornerProgress < 1.0f) {
                     cornerProgress += 16f / 150.0f;
                     if (cornerProgress > 1.0f) {
