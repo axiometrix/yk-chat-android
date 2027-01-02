@@ -6,6 +6,7 @@ import android.view.View;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.utils.settings.YkSettings;
 
@@ -14,6 +15,22 @@ public final class YkRow {
 
     /** Read once: the rows made before and after a change would not fit together. */
     public static final boolean IOS = YkSettings.iosLook.get();
+
+    /** The background of a menu without glass, with the corners of the iOS look. */
+    public static int popup(int resId) {
+        if (IOS) {
+            if (resId == R.drawable.popup_fixed_alert) {
+                return R.drawable.yk_popup_round;
+            } else if (resId == R.drawable.popup_fixed_alert2) {
+                return R.drawable.yk_popup_round2;
+            } else if (resId == R.drawable.popup_fixed_alert3) {
+                return R.drawable.yk_popup_round3;
+            } else if (resId == R.drawable.popup_fixed_alert4) {
+                return R.drawable.yk_popup_round4;
+            }
+        }
+        return resId;
+    }
 
     /** The room the arrow takes at the end of a row, in dp. */
     public static final int ARROW = 15;

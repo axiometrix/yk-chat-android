@@ -1408,7 +1408,7 @@ public class ItemOptions {
 
     public ItemOptions setBlurBackground(BlurringShader.BlurManager blurManager, float ox, float oy) {
         blurForMenu = false;
-        Drawable baseDrawable = context.getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
+        Drawable baseDrawable = context.getResources().getDrawable(org.telegram.ui.Components.YkRow.popup(R.drawable.popup_fixed_alert4)).mutate();
         if (layout instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) {
             layout.setBackground(
                 new BlurringShader.StoryBlurDrawer(blurManager, layout, BlurringShader.StoryBlurDrawer.BLUR_TYPE_MENU_BACKGROUND)

@@ -993,7 +993,7 @@ public class ActionBarMenuItem extends FrameLayout {
                         .setPadding(dp(8))
                         .setHasPadding(true));
                 } else {
-                    Drawable drawable = ContextCompat.getDrawable(getContext(), R.drawable.popup_fixed_alert2).mutate();
+                    Drawable drawable = ContextCompat.getDrawable(getContext(), org.telegram.ui.Components.YkRow.popup(R.drawable.popup_fixed_alert2)).mutate();
                     drawable.setColorFilter(new PorterDuffColorFilter(popupLayout.getBackgroundColor(), PorterDuff.Mode.MULTIPLY));
                     frameLayout.setBackground(drawable);
                 }

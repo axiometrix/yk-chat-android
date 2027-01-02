@@ -445,7 +445,7 @@ public class EmojiPacksAlert extends BottomSheet implements NotificationCenter.N
                 });
 
                 LinearLayout layout = new LinearLayout(context);
-                Drawable shadowDrawable2 = ContextCompat.getDrawable(getContext(), R.drawable.popup_fixed_alert).mutate();
+                Drawable shadowDrawable2 = ContextCompat.getDrawable(getContext(), org.telegram.ui.Components.YkRow.popup(R.drawable.popup_fixed_alert)).mutate();
                 ThemeBind.drawableColorFilter(layout, shadowDrawable2, Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider, PorterDuff.Mode.MULTIPLY);
                 layout.setBackground(shadowDrawable2);
                 layout.addView(copyButton);

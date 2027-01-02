@@ -2469,8 +2469,13 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 playerShadow.setVisibility(View.VISIBLE);
                 listView.setPadding(0, listView.getPaddingTop(), 0, dp(179 + 52));
             } else {
-                ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
-                playerShadow.setVisibility(View.VISIBLE);
+                if (YkRow.IOS) {
+                    // the sheet under it has round corners
+                    playerLayout.setBackground(null);
+                } else {
+                    ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
+                }
+                playerShadow.setVisibility(YkRow.IOS ? View.GONE : View.VISIBLE);
                 listView.setPadding(0, listView.getPaddingTop(), 0, 0);
             }
             updateEmptyView();

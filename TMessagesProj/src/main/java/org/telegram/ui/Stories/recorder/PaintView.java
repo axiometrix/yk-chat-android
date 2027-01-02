@@ -4680,7 +4680,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
         popupWindow.showAtLocation(parent, gravity, x, y);
         popupWindow.startAnimation(popupLayout);
 
-        Drawable baseDrawable = getContext().getResources().getDrawable(R.drawable.popup_fixed_alert3).mutate();
+        Drawable baseDrawable = getContext().getResources().getDrawable(org.telegram.ui.Components.YkRow.popup(R.drawable.popup_fixed_alert3)).mutate();
         if (blurAndBounce) {
             popupLayout.setBackgroundDrawable(
                 new BlurringShader.StoryBlurDrawer(blurManager, popupLayout, BlurringShader.StoryBlurDrawer.BLUR_TYPE_MENU_BACKGROUND)

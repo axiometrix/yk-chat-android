@@ -76,7 +76,7 @@ public class BackButtonMenu {
 
         ActionBarPopupWindow.ActionBarPopupWindowLayout layout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(context, R.drawable.popup_fixed_alert4, resourcesProvider);
         android.graphics.Rect backgroundPaddings = new Rect();
-        Drawable shadowDrawable = thisFragment.getParentActivity().getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
+        Drawable shadowDrawable = thisFragment.getParentActivity().getResources().getDrawable(org.telegram.ui.Components.YkRow.popup(R.drawable.popup_fixed_alert4)).mutate();
         shadowDrawable.getPadding(backgroundPaddings);
         ThemeBind.backgroundColor(layout, Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider);
 

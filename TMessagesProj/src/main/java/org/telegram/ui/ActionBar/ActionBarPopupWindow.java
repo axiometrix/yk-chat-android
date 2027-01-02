@@ -163,7 +163,7 @@ public class ActionBarPopupWindow extends PopupWindow {
             this.resourcesProvider = resourcesProvider;
 
             if (resId != 0) {
-                backgroundDrawable = getResources().getDrawable(resId).mutate();
+                backgroundDrawable = getResources().getDrawable(org.telegram.ui.Components.YkRow.popup(resId)).mutate();
                 setPadding(dp(8), dp(8), dp(8), dp(8));
             }
             if (backgroundDrawable != null) {
@@ -741,7 +741,7 @@ public class ActionBarPopupWindow extends PopupWindow {
         }
 
         public int getGlassRadius() {
-            return dp(backgroundDrawable instanceof org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable ? org.telegram.ui.Components.YkRow.MENU_RADIUS : 12);
+            return dp(org.telegram.ui.Components.YkRow.MENU_RADIUS);
         }
 
         public void setReactionsTransitionProgress(float transitionEnterProgress) {
