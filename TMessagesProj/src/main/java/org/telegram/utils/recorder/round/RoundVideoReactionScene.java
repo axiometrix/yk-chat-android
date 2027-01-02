@@ -104,7 +104,7 @@ final class RoundVideoReactionScene {
         }
     }
 
-    /** Comes out from behind the shoulder in its bubble, nods and goes back. */
+    /** Grows out of the shoulder in its bubble, nods and goes back. In front: a face that fills the circle would hide it. */
     private static void thumb(float time, float duration, boolean up, Sink sink) {
         final float in = spring(time / 0.55f);
         final float out = smooth((time - duration + 0.35f) / 0.35f);
@@ -115,8 +115,8 @@ final class RoundVideoReactionScene {
         final float size = 0.3f * shown;
         final float nod = (float) Math.sin(Math.max(0, time - 0.45f) * 9f) * 0.2f * (float) Math.exp(-Math.max(0, time - 0.45f) * 1.6f);
         sink.sprite(CELL_GLOW, x, y, size * 1.9f, size * 1.9f, 0, up ? 0x4DA3FF : 0x8E8E93, 0.55f * shown, true, false);
-        sink.sprite(CELL_BUBBLE, x, y, size, size, 0, up ? 0x2F8CFF : 0x7B7F87, 1, false, false);
-        sink.sprite(CELL_THUMB, x, y, size * 0.66f, size * 0.66f, (up ? 0 : PI) + nod, WHITE, 1, false, false);
+        sink.sprite(CELL_BUBBLE, x, y, size, size, 0, up ? 0x2F8CFF : 0x7B7F87, 1, false, true);
+        sink.sprite(CELL_THUMB, x, y, size * 0.66f, size * 0.66f, (up ? 0 : PI) + nod, WHITE, 1, false, true);
     }
 
     private static void balloons(float time, Sink sink) {

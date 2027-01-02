@@ -369,6 +369,10 @@ public class Track {
                 outOfOrder = true;
             }
         }
+        if (minDelta == Long.MAX_VALUE) {
+            // YK Chat: a single frame has nothing to be measured by, and the file could not be written with such a length
+            minDelta = Math.max(1, timeScale / 30);
+        }
         if (sampleDurations.length > 0) {
             sampleDurations[0] = minDelta;
             duration += minDelta;

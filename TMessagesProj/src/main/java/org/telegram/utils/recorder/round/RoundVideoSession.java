@@ -1907,7 +1907,7 @@ public final class RoundVideoSession {
             if (currentWriter != null) {
                 try {
                     currentWriter.closeForReplacement();
-                } catch (IOException ignore) {
+                } catch (IOException | AssertionError ignore) {
                 }
                 RoundVideoRemuxer.erase(currentWriter.getFile());
             }
