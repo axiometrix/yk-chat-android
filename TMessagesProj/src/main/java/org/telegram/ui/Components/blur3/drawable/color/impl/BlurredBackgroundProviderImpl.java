@@ -116,6 +116,10 @@ public class BlurredBackgroundProviderImpl {
         return (isDark ? 0.85f : 0.825f) - 0.28f * org.telegram.utils.glass.ClearGlass.CLARITY;
     }
 
+    /** The rim that the menus of the iOS look have on the dark themes too. */
+    private static final int MENU_RIM_TOP = org.telegram.ui.Components.YkRow.IOS ? 0x38FFFFFF : 0;
+    private static final int MENU_RIM_BOTTOM = org.telegram.ui.Components.YkRow.IOS ? 0x1CFFFFFF : 0;
+
     public static BlurredBackgroundProvider messageMenuBackground(Theme.ResourcesProvider resourcesProvider) {
         return new BlurredBackgroundProviderBuilder(resourcesProvider)
                 .setBackgroundColor((r, isDark) -> {
@@ -124,8 +128,8 @@ public class BlurredBackgroundProviderImpl {
                     }
                     return Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground), menuAlpha(isDark));
                 })
-                .setStrokeColorTop(0x44FFFFFF, 0)
-                .setStrokeColorBottom(0x22FFFFFF, 0)
+                .setStrokeColorTop(0x44FFFFFF, MENU_RIM_TOP)
+                .setStrokeColorBottom(0x22FFFFFF, MENU_RIM_BOTTOM)
                 .setShadowColor(0x38000000, 0)
                 .setShadowLayer(dpf2(3.5f), 0, 0)
                 .setStrokeWidth(dpf2(2 / 3f), dpf2(2 / 3f))
@@ -136,8 +140,8 @@ public class BlurredBackgroundProviderImpl {
         return new BlurredBackgroundProviderBuilder(resourcesProvider)
             .setBackgroundColor((r, isDark) ->
                 Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, r), menuAlpha(isDark)))
-            .setStrokeColorTop(0x44FFFFFF, 0)
-            .setStrokeColorBottom(0x22FFFFFF, 0)
+            .setStrokeColorTop(0x44FFFFFF, MENU_RIM_TOP)
+            .setStrokeColorBottom(0x22FFFFFF, MENU_RIM_BOTTOM)
             .setShadowColor(0x26000000, 0)
             .setShadowLayer(dpf2(4f), 0, 0)
             .setStrokeWidth(dpf2(2 / 3f), dpf2(2 / 3f))

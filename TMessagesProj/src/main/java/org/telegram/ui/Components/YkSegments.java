@@ -32,7 +32,8 @@ public class YkSegments extends View {
     private final AnimatedFloat position = new AnimatedFloat(this, 0, 380, CubicBezierInterpolator.EASE_OUT_QUINT);
     private final AnimatedFloat grabbed = new AnimatedFloat(this, 0, 260, CubicBezierInterpolator.EASE_OUT_QUINT);
     private final int slop;
-    private BlurredBackgroundDrawable glass;
+    /** Where each segment starts, and the end of the last one. */
+    private final float[] edges;
     private int selected;
     private boolean down, dragging;
     private float downX, dragAt;
@@ -41,6 +42,7 @@ public class YkSegments extends View {
         super(context);
         this.resourcesProvider = resourcesProvider;
         this.titles = titles;
+        edges = new float[titles.length + 1];
         this.onSelect = onSelect;
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
         textPaint.setTextSize(AndroidUtilities.dp(14));
@@ -50,8 +52,7 @@ public class YkSegments extends View {
 
     /** The glass must be made for this view and have a padding of 6dp. */
     public void setGlass(BlurredBackgroundDrawable drawable) {
-        glass = drawable.setRadius(AndroidUtilities.dp(HEIGHT / 2f)).setPadding(AndroidUtilities.dp(6));
-        invalidate();
+        setBackground(drawable.setRadius(AndroidUtilities.dp(HEIGHT / 2f)).setPadding(AndroidUtilities.dp(6)));
     }
 
     public int getSelected() {
@@ -60,30 +61,42 @@ public class YkSegments extends View {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        float widest = 0;
+        final float inset = AndroidUtilities.dp(6 + 3);
+        float texts = 0;
         for (String title : titles) {
-            widest = Math.max(widest, textPaint.measureText(title));
+            texts += textPaint.measureText(title);
         }
-        final int wanted = (int) Math.ceil((widest + AndroidUtilities.dp(28)) * titles.length) + AndroidUtilities.dp(6 + 12);
-        setMeasuredDimension(Math.min(wanted, MeasureSpec.getSize(widthMeasureSpec)), AndroidUtilities.dp(HEIGHT + 12));
+        final int wanted = (int) Math.ceil(texts + 2 * inset + AndroidUtilities.dp(32) * titles.length);
+        final int width = Math.min(wanted, MeasureSpec.getSize(widthMeasureSpec));
+        final float side = (width - 2 * inset - texts) / titles.length;
+        edges[0] = inset;
+        for (int i = 0; i < titles.length; ++i) {
+            edges[i + 1] = side >= AndroidUtilities.dp(12) ? edges[i] + textPaint.measureText(titles[i]) + side : inset + (width - 2 * inset) * (i + 1) / titles.length;
+        }
+        setMeasuredDimension(width, AndroidUtilities.dp(HEIGHT + 12));
     }
 
-    private float segment() {
-        return (getMeasuredWidth() - AndroidUtilities.dp(6 + 12)) / (float) titles.length;
+    private float edge(float at) {
+        final int i = Utilities.clamp((int) at, titles.length - 1, 0);
+        return AndroidUtilities.lerp(edges[i], edges[i + 1], at - i);
+    }
+
+    private int segmentAt(float x) {
+        for (int i = 1; i < titles.length; ++i) {
+            if (x < edges[i]) {
+                return i - 1;
+            }
+        }
+        return titles.length - 1;
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         final float out = AndroidUtilities.dp(6), in = AndroidUtilities.dp(3);
         final boolean dark = Theme.isCurrentThemeDark();
-        if (glass != null) {
-            glass.setBounds(0, 0, getMeasuredWidth(), getMeasuredHeight());
-            glass.draw(canvas);
-        }
-        final float segment = segment();
         final float at = dragging ? position.set(dragAt, true) : position.set(selected);
         final float grow = AndroidUtilities.dp(2) * grabbed.set(down);
-        rect.set(out + in + at * segment - grow, out + in - grow, out + in + (at + 1) * segment + grow, getMeasuredHeight() - out - in + grow);
+        rect.set(edge(at) - grow, out + in - grow, edge(at + 1) + grow, getMeasuredHeight() - out - in + grow);
         paint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultTitle, resourcesProvider), dark ? 0.18f : 0.10f));
         canvas.drawRoundRect(rect, rect.height() / 2f, rect.height() / 2f, paint);
 
@@ -91,9 +104,20 @@ public class YkSegments extends View {
         for (int i = 0; i < titles.length; ++i) {
             final float on = Math.max(0, 1f - Math.abs(at - i));
             textPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultTitle, resourcesProvider), 0.65f + 0.35f * on));
-            final CharSequence title = TextUtils.ellipsize(titles[i], textPaint, segment - AndroidUtilities.dp(8), TextUtils.TruncateAt.END);
-            canvas.drawText(title, 0, title.length(), out + in + (i + 0.5f) * segment - textPaint.measureText(title, 0, title.length()) / 2f, baseline, textPaint);
+            final CharSequence title = TextUtils.ellipsize(titles[i], textPaint, edges[i + 1] - edges[i] - AndroidUtilities.dp(8), TextUtils.TruncateAt.END);
+            canvas.drawText(title, 0, title.length(), (edges[i] + edges[i + 1]) / 2f - textPaint.measureText(title, 0, title.length()) / 2f, baseline, textPaint);
         }
+    }
+
+    /** The position, whole numbers at the middles of the segments. */
+    private float positionAt(float x) {
+        for (int i = 0; i < titles.length - 1; ++i) {
+            final float from = (edges[i] + edges[i + 1]) / 2f, to = (edges[i + 1] + edges[i + 2]) / 2f;
+            if (x < to) {
+                return i + Math.max(0, (x - from) / (to - from));
+            }
+        }
+        return titles.length - 1;
     }
 
     public void select(int index) {
@@ -115,7 +139,6 @@ public class YkSegments extends View {
             return false;
         }
         final int action = event.getActionMasked();
-        final float in = AndroidUtilities.dp(6 + 3);
         if (action == MotionEvent.ACTION_DOWN) {
             down = true;
             dragging = false;
@@ -126,13 +149,13 @@ public class YkSegments extends View {
                 dragging = true;
             }
             if (dragging) {
-                dragAt = Utilities.clamp((event.getX() - in) / segment() - 0.5f, titles.length - 1, 0);
+                dragAt = positionAt(event.getX());
             }
         } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             final boolean was = dragging;
             down = dragging = false;
             if (action == MotionEvent.ACTION_UP) {
-                select(was ? Math.round(dragAt) : Utilities.clamp((int) ((event.getX() - in) / segment()), titles.length - 1, 0));
+                select(was ? Math.round(dragAt) : segmentAt(event.getX()));
             }
         }
         invalidate();

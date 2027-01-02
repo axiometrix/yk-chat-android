@@ -2224,7 +2224,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         @Override
                         public void getOutline(View view, Outline outline) {
                             final float rTop = dp(29);
-                            final float rBottom = dp(12);
+                            final float rBottom = dp(org.telegram.ui.Components.YkRow.MENU_RADIUS);
                             final float[] radii = new float[] {
                                 rTop, rTop, rTop, rTop,
                                 rBottom, rBottom, rBottom, rBottom
@@ -2243,7 +2243,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     fragmentView.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(0, dp(29)));
                 }
             } else {
-                fragmentView.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(0, dp(menu == null ? 24 : 12)));
+                fragmentView.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(0, dp(menu == null ? 24 : org.telegram.ui.Components.YkRow.MENU_RADIUS)));
             }
             fragmentView.setClipToOutline(true);
             fragmentView.setElevation(dp(4));

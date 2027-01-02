@@ -8904,6 +8904,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         final BaseFragment[] previewActivity = new BaseFragment[1];
         previewMenu[0] = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, getResourceProvider(), flags);
+        if (YkRow.IOS) {
+            // over the blur of the preview a see-through fill is glass already
+            previewMenu[0].setBackground(new BlurredBackgroundDrawableViewFactory(new GlassSourceColor()).create(previewMenu[0], true)
+                .setColorProvider(BlurredBackgroundProviderImpl.scrimMenuBackground(getResourceProvider()))
+                .setPadding(dp(8)).setHasPadding(true).setRadius(dp(YkRow.MENU_RADIUS)));
+        }
 
         if (hasFolders) {
             foldersMenu[0] = previewMenu[0].addViewToSwipeBack(foldersMenuView);

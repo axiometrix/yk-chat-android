@@ -876,7 +876,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				loadMoreMissed();
 			});
 			segments.setGlass(getBaseSimpleGlass().factory.create(segments).setColorProvider(simpleActionBar.getButtonsGlassColorProvider()));
-			contentView.addView(segments, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 64, 0, 64, 0));
+			contentView.addView(segments, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 58, 0, 58, 0));
 			updateEmptyText();
 		}
 

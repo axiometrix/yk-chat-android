@@ -50,7 +50,9 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     private boolean contentDescriptionValueFirst;
     private boolean multiline;
     /** As in Telegram for iOS: what the value is stands over it. */
-    private final boolean labelOnTop;
+    private final boolean iosPlaces, valueMultiline;
+    private final int horizPadding;
+    private boolean labelOnTop;
 
     private Theme.ResourcesProvider resourcesProvider;
 
@@ -164,16 +166,10 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
             addView(rightValueTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT, horizPadding, 33 - 1, horizPadding, 10 - 6));
         }
 
-        labelOnTop = YkRow.IOS && horizPadding == 18 && !valueMultiline;
-        if (labelOnTop) {
-            final int side = LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT;
-            textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, side | Gravity.TOP, horizPadding - 6, 28, horizPadding - 6, textMultiline ? 6 : 0));
-            for (TextView label : new TextView[]{valueTextView, rightValueTextView}) {
-                label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-                label.setPadding(0, 0, 0, 0);
-                label.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, side | Gravity.TOP, horizPadding, 10, horizPadding, 0));
-            }
-        }
+        this.horizPadding = horizPadding;
+        this.valueMultiline = valueMultiline;
+        iosPlaces = YkRow.IOS && horizPadding == 18;
+        setLabelOnTop(iosPlaces, textMultiline);
 
         updateColors();
 
@@ -187,11 +183,35 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
         return color;
     }
 
+    /** As in Telegram for iOS the label stands over the value; a label that is a longer text of its own stays under it. */
+    private void setLabelOnTop(boolean onTop, boolean textMultiline) {
+        if (labelOnTop == onTop) {
+            return;
+        }
+        labelOnTop = onTop;
+        final int side = (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP;
+        final int textEnd = ((MarginLayoutParams) textView.getLayoutParams()).rightMargin, textStart = ((MarginLayoutParams) textView.getLayoutParams()).leftMargin;
+        final int valueEnd = ((MarginLayoutParams) valueTextView.getLayoutParams()).rightMargin;
+        textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, side, horizPadding - 6, onTop ? 28 : 6, horizPadding - 6, onTop && textMultiline ? 6 : 0));
+        for (TextView label : new TextView[]{valueTextView, rightValueTextView}) {
+            label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, onTop ? 14 : 13);
+            label.setPadding(0, onTop ? 0 : dp(1), 0, onTop ? 0 : dp(6));
+            label.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, side, horizPadding, onTop ? 10 : 32, horizPadding, onTop ? 0 : 4));
+        }
+        // the room for the button at the side
+        ((MarginLayoutParams) textView.getLayoutParams()).rightMargin = textEnd;
+        ((MarginLayoutParams) textView.getLayoutParams()).leftMargin = textStart;
+        ((MarginLayoutParams) valueTextView.getLayoutParams()).rightMargin = valueEnd;
+        if (imageView != null) {
+            updateColors();
+        }
+    }
+
     private boolean accentValue;
 
     /** The value in the accent colour, as a phone number or a username in Telegram for iOS. */
     public void setAccentValue(boolean accent) {
-        accent &= labelOnTop;
+        accent &= iosPlaces;
         if (accentValue != accent) {
             accentValue = accent;
             updateColors();
@@ -219,6 +239,9 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     }
 
     public void setTextAndValue(CharSequence text, CharSequence value, boolean divider) {
+        if (iosPlaces && valueMultiline) {
+            setLabelOnTop(!(value instanceof android.text.Spanned), false);
+        }
         textView.setText(text);
         valueTextView.setText(value);
         rightValueTextView.setVisibility(View.GONE);
