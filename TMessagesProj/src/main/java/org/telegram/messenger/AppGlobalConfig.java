@@ -233,7 +233,8 @@ public class AppGlobalConfig {
     // The new round video options (shapes, two cameras). While it is off or the key is absent, rounds are recorded as
     // in secret chats, a circle from one camera, and sent without display_metadata. Received rounds are played with
     // theirs either way.
-    public final ConfigBoolean roundVideoEffectsEnabled = ConfigBoolean.builder().name("round_video_effects_enabled").ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
+    // YK Chat: on while the key is absent, only the server's explicit false turns it off.
+    public final ConfigBoolean roundVideoEffectsEnabled = ConfigBoolean.builder().name("round_video_effects_enabled").defaultValue(true).ifAbsent(AbsentPolicy.RESET_TO_DEFAULT).build(registry);
 
     /* Moved from MessagesController.applyAppConfig, saved under the same preference names. Keys reset by its
      * resetAppConfig are RESET_TO_DEFAULT here. */

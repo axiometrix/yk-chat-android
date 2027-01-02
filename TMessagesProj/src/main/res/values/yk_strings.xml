@@ -198,7 +198,7 @@
     <string name="YkYearHintTitle">%1$d-yil yakuningizni koʻring</string>
     <string name="YkYearHintText">Kim bilan eng koʻp yozishdingiz?</string>
     <string name="YkModIosLook">iPhone uslubi</string>
-    <string name="YkModIosLookRow">Roʻyxat va tugmalar iPhone uslubida</string>
+    <string name="YkModIosLookRow">Roʻyxat va tugmalar iPhone’dek</string>
     <string name="YkModVideoReactions">Dumaloq video</string>
     <string name="YkModVideoReactionsOn">Qoʻl ishorasi effektlari</string>
     <string name="YkModVideoReactionsInfo">Yozish paytida ishorani bir soniya ushlab turing:\n🫶 yuraklar, 👍 yoki 👎 belgi, ✌️ sharlar.\nIkki qoʻl bilan: 👍👍 salyut, 👎👎 yomgʻir, ✌️✌️ konfeti, 🤘🤘 lazer.\nIshorani telefonning oʻzi taniydi, video hech qayerga yuborilmaydi.</string>
