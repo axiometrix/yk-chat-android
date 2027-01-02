@@ -41,6 +41,9 @@ android {
 
     androidResources {
         noCompress += "pack"
+        // MediaPipe reads its models straight from the APK
+        noCompress += "task"
+        noCompress += "tflite"
         localeFilters += ["zz"]
     }
 

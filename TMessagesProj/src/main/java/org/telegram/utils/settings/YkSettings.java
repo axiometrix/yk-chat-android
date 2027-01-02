@@ -50,6 +50,9 @@ public final class YkSettings {
     /** Menus, windows and bars of glass open as a drop and run into each other; needs Android 13 and the glass itself. */
     public static final BooleanSetting glassDrops = BooleanSetting.of("yk_glass_drops", true);
 
+    /** A sign of the hands in a round video lets hearts, balloons and the like come out from behind the person. */
+    public static final BooleanSetting videoReactions = BooleanSetting.of("yk_video_reactions", true);
+
     /** The user's own theme, night mode and icon while one of {@link org.telegram.ui.ActionBar.YkThemes} is in use. */
     public static final StringSetting ownLook = StringSetting.of("yk_own_look", "");
 

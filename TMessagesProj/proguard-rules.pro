@@ -99,3 +99,10 @@
 # Use -keep to explicitly keep any other classes shrinking would remove
 #-dontoptimize
 #-dontobfuscate
+# YK Chat: MediaPipe (RoundVideoReactions) would report its use to Google, the app promises that nothing but YkStats does.
+-assumenosideeffects interface com.google.mediapipe.tasks.core.logging.TasksStatsLogger {
+    void *(...);
+}
+-dontwarn com.google.mediapipe.proto.**
+-dontwarn javax.lang.model.**
+-dontwarn autovalue.shaded.**

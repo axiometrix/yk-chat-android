@@ -82,6 +82,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.statistics,
         YkSettings.iosLook,
         YkSettings.glassDrops,
+        YkSettings.videoReactions,
     };
 
     private AppIconsSelectorCell iconsView;
@@ -163,6 +164,10 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(check(YkSettings.hideShareButton, R.string.YkModHideShareButton));
         items.add(check(YkSettings.hideKeyboardOnScroll, R.string.YkModHideKeyboardOnScroll));
         items.add(UItem.asShadow(getString(R.string.YkModMessagesInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YkModVideoReactions)));
+        items.add(check(YkSettings.videoReactions, R.string.YkModVideoReactionsOn));
+        items.add(UItem.asShadow(getString(R.string.YkModVideoReactionsInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModMessageMenu)));
         items.add(check(YkSettings.otherScript, R.string.YkModOtherScript));

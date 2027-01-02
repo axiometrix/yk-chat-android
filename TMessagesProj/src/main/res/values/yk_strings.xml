@@ -199,6 +199,9 @@
     <string name="YkYearHintText">Kim bilan eng koʻp yozishdingiz?</string>
     <string name="YkModIosLook">iPhone uslubi</string>
     <string name="YkModIosLookRow">Roʻyxat va tugmalar iPhone uslubida</string>
+    <string name="YkModVideoReactions">Dumaloq video</string>
+    <string name="YkModVideoReactionsOn">Qoʻl ishorasi effektlari</string>
+    <string name="YkModVideoReactionsInfo">Yozish paytida ishorani bir soniya ushlab turing:\n🫶 yuraklar, 👍 yoki 👎 belgi, ✌️ sharlar.\nIkki qoʻl bilan: 👍👍 salyut, 👎👎 yomgʻir, ✌️✌️ konfeti, 🤘🤘 lazer.\nIshorani telefonning oʻzi taniydi, video hech qayerga yuborilmaydi.</string>
     <string name="YkModGlassDrops">Shisha tomchidek ochilib yopilsin</string>
     <string name="YkModIosLookInfo">Oʻzgarish oynalar qayta ochilganda koʻrinadi. Tomchi effekti Android 13 va undan yangi, kuchliroq telefonlarda ishlaydi.</string>
     <string name="YkFromFiles">Fayllardan tanlash</string>

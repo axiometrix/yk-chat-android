@@ -1,5 +1,6 @@
 package org.telegram.utils.recorder.round;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.SurfaceTexture;
 import android.opengl.EGL14;
@@ -595,7 +596,17 @@ final class RoundVideoGlProcessor {
         } catch (RuntimeException e) {
             reportError(e);
         }
+        if (reactions != null) reactions.prepare();
     }
+
+    /** YK Chat: a sign of the hands brings out hearts, balloons and the like. Before {@link #start()}. */
+    void enableReactions(@NonNull Context context) {
+        if (RoundVideoReactions.isSupported()) {
+            reactions = new RoundVideoReactions(context, diagnostics);
+        }
+    }
+
+    private RoundVideoReactions reactions;
 
     public void stop() {
         Handler currentHandler = handler;
@@ -1442,6 +1453,10 @@ final class RoundVideoGlProcessor {
                         pictureWidth(),
                         pictureHeight()
                 );
+                if (reactions != null) {
+                    reactions.onPicture(pictureWidth());
+                    reactions.draw(pictureWidth());
+                }
             }
 
             if (measureGpu) {
@@ -1519,6 +1534,9 @@ final class RoundVideoGlProcessor {
                 previewOutputWidth,
                 previewOutputHeight
         );
+        if (reactions != null && !packed && switchState == SWITCH_NONE) {
+            reactions.draw(Math.min(previewOutputWidth, previewOutputHeight));
+        }
         drawingPreview = true;
         drawDualPip(cameraTexture, matrix, previewOutputWidth, previewOutputHeight, false); // on screen
         cutPreviewShape(previewOutputWidth, previewOutputHeight);
@@ -2104,6 +2122,13 @@ final class RoundVideoGlProcessor {
             } catch (RuntimeException ignore) {
             }
             diagnostics.log("keyframes captured: " + keyframeCount);
+        }
+        if (reactions != null) {
+            try {
+                reactions.release();
+            } catch (RuntimeException ignore) {
+            }
+            reactions = null;
         }
         if (turnRenderer != null) {
             try {

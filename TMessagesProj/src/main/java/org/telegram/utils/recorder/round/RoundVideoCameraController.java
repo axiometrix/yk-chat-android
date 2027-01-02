@@ -33,6 +33,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.utils.settings.YkSettings;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -989,6 +990,9 @@ final class RoundVideoCameraController {
         glProcessor.setKeyframeListener(AndroidUtilities.dp(56),
                 (presentationTimeUs, bitmap) -> callback.onKeyframe(keyframeOffsetUs + presentationTimeUs, bitmap));
         glProcessor.setPreviewReveal(timelineOffsetUs == 0);
+        if (YkSettings.videoReactions.get()) {
+            glProcessor.enableReactions(context);
+        }
         recordingSurface = glProcessor.start();
         if (dualActiveMode) {
             CameraSelection secondarySelection = selectionForFacing(
