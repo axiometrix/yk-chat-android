@@ -33,6 +33,8 @@ import org.telegram.ui.Components.AnimatedTextView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.Switch;
+import org.telegram.ui.Components.YkRow;
+import org.telegram.ui.SettingsActivity;
 
 public class NotificationsCheckCell extends FrameLayout {
 
@@ -168,6 +170,27 @@ public class NotificationsCheckCell extends FrameLayout {
         needDivider = divider;
     }
 
+    /** YK Chat: a white icon on a colored square, as in Telegram for iOS; after the row is set. */
+    public void setSquareIcon(int iconResId, int color) {
+        if (!YkRow.IOS || imageView == null) {
+            return;
+        }
+        ThemeBind.clear(imageView);
+        final LayoutParams params = (LayoutParams) imageView.getLayoutParams();
+        if (params.width != dp(28)) {
+            params.width = params.height = dp(28);
+            params.leftMargin = params.rightMargin = dp(18);
+            imageView.setPadding(dp(2), dp(2), dp(2), dp(2));
+            imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            imageView.requestLayout();
+        }
+        final SettingsActivity.SettingCell.Background background = new SettingsActivity.SettingCell.Background();
+        background.setColor(color, color);
+        imageView.setBackground(background);
+        imageView.setColorFilter(new PorterDuffColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN));
+        imageView.setImageResource(iconResId);
+    }
+
     public void setMultiline(boolean multiline) {
         isMultiline = multiline;
         if (multiline) {
@@ -209,14 +232,14 @@ public class NotificationsCheckCell extends FrameLayout {
     protected void onDraw(Canvas canvas) {
         if (needDivider) {
             canvas.drawLine(
-                LocaleController.isRTL ? 0 : dp(imageView != null ? 64 : 20),
+                LocaleController.isRTL ? YkRow.dividerEnd() : dp(imageView != null ? 64 : 20),
                 getMeasuredHeight() - 1,
-                getMeasuredWidth() - (LocaleController.isRTL ? dp(imageView != null ? 64 : 20) : 0),
+                getMeasuredWidth() - (LocaleController.isRTL ? dp(imageView != null ? 64 : 20) : YkRow.dividerEnd()),
                 getMeasuredHeight() - 1,
                 Theme.dividerPaint
             );
         }
-        if (drawLine) {
+        if (drawLine && !YkRow.IOS) {
             int x = LocaleController.isRTL ? dp(76) : getMeasuredWidth() - dp(76) - 1;
             int y = (getMeasuredHeight() - dp(22)) / 2;
             canvas.drawRect(x, y, x + 2, y + dp(22), Theme.dividerPaint);

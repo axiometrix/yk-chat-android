@@ -427,14 +427,19 @@ public class UniversalRecyclerView extends RecyclerListView {
         }
     }
 
+    private static boolean isOutsideSections(int viewType) {
+        return UniversalAdapter.isShadow(viewType) || YkRow.IOS && (viewType == UniversalAdapter.VIEW_TYPE_HEADER || viewType == UniversalAdapter.VIEW_TYPE_BLACK_HEADER || viewType == UniversalAdapter.VIEW_TYPE_ANIMATED_HEADER);
+    }
+
+    @Override
     public void setSections(int padding, float roundRadius, boolean topPadding) {
         super.setSections(
             view -> {
                 if (view.getParent() != this) return false;
                 final ViewHolder viewHolder = getChildViewHolder(view);
-                return !UniversalAdapter.isShadow(viewHolder.getItemViewType());
+                return !isOutsideSections(viewHolder.getItemViewType());
             },
-            UniversalAdapter::isShadow,
+            viewType -> !isOutsideSections(viewType),
             padding, roundRadius,
             topPadding
         );

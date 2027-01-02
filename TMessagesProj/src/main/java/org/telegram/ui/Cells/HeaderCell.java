@@ -29,6 +29,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AnimatedTextView;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.RecyclerListView;
 
 import java.util.ArrayList;
 
@@ -110,6 +111,29 @@ public class HeaderCell extends FrameLayout {
         }
 
         ViewCompat.setAccessibilityHeading(this, true);
+    }
+
+    /** YK Chat: over a card the title is small, gray and in capitals, as in Telegram for iOS. */
+    private boolean outside;
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (outside || !(getParent() instanceof RecyclerListView) || !((RecyclerListView) getParent()).isHeaderOutside(this)) {
+            return;
+        }
+        outside = true;
+        final int key = Theme.key_windowBackgroundWhiteGrayText4;
+        if (animated) {
+            animatedTextView.setTextSize(AndroidUtilities.dp(13));
+            animatedTextView.setTypeface(AndroidUtilities.regular());
+            ThemeBind.textColor(animatedTextView, key, resourcesProvider);
+        } else {
+            textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+            textView.setTypeface(AndroidUtilities.regular());
+            textView.setAllCaps(true);
+            ThemeBind.textColor(textView, key, resourcesProvider);
+        }
     }
 
     public void setOnWidthUpdateListener(Runnable listener) {

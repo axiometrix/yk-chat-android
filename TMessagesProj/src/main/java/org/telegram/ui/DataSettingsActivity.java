@@ -53,6 +53,7 @@ import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
@@ -663,10 +664,10 @@ public class DataSettingsActivity extends BaseFragment {
                     TextCell textCell = (TextCell) holder.itemView;
                     if (position == storageUsageRow) {
                         if (storageUsageLoading) {
-                            textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.StorageUsage), "", false, R.drawable.msg_filled_storageusage, 0xFF4F85F6, 0xFF3568E8, false);
+                            textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.StorageUsage), "", false, R.drawable.msg_filled_storageusage, YkRow.IOS ? YkRow.ORANGE : 0xFF4F85F6, YkRow.IOS ? YkRow.ORANGE : 0xFF3568E8, YkRow.IOS);
                             textCell.setDrawLoading(true, 45, updateStorageUsageAnimated);
                         } else {
-                            textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.StorageUsage), storageUsageSize <= 0 ? "" : AndroidUtilities.formatFileSize(storageUsageSize), true, R.drawable.msg_filled_storageusage, 0xFF4F85F6, 0xFF3568E8, false);
+                            textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.StorageUsage), storageUsageSize <= 0 ? "" : AndroidUtilities.formatFileSize(storageUsageSize), true, R.drawable.msg_filled_storageusage, YkRow.IOS ? YkRow.ORANGE : 0xFF4F85F6, YkRow.IOS ? YkRow.ORANGE : 0xFF3568E8, YkRow.IOS);
                             textCell.setDrawLoading(false, 45, updateStorageUsageAnimated);
                         }
                         updateStorageUsageAnimated = false;
@@ -680,7 +681,7 @@ public class DataSettingsActivity extends BaseFragment {
                             statsController.getSentBytesCount(1, StatsController.TYPE_TOTAL) +
                             statsController.getSentBytesCount(2, StatsController.TYPE_TOTAL)
                         );
-                        textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.NetworkUsage), AndroidUtilities.formatFileSize(size), true, R.drawable.msg_filled_datausage, 0xFF55CA47, 0xFF27B434, false);
+                        textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.NetworkUsage), AndroidUtilities.formatFileSize(size), true, R.drawable.msg_filled_datausage, YkRow.IOS ? YkRow.PURPLE : 0xFF55CA47, YkRow.IOS ? YkRow.PURPLE : 0xFF27B434, YkRow.IOS && storageNumRow >= 0);
                     } else if (position == storageNumRow) {
                         String dir = storageDirs.get(0).getAbsolutePath();
                         if (!TextUtils.isEmpty(SharedConfig.storageCacheDir)) {
@@ -693,7 +694,7 @@ public class DataSettingsActivity extends BaseFragment {
                             }
                         }
                         final String value = dir == null || dir.contains("/storage/emulated/") ? LocaleController.getString(R.string.InternalStorage) : LocaleController.getString(R.string.SdCard);
-                        textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.StoragePath), value, true, R.drawable.msg_filled_sdcard, 0xFFF09F1B, 0xFFE18A11, false);
+                        textCell.setTextAndValueAndColorfulIcon(LocaleController.getString(R.string.StoragePath), value, true, R.drawable.msg_filled_sdcard, YkRow.IOS ? YkRow.GRAY : 0xFFF09F1B, YkRow.IOS ? YkRow.GRAY : 0xFFE18A11, false);
                     }
                     // the same text inset as the colorful rows of the main settings screen, which have no dividers
                     textCell.setOffsetFromImage(64);
@@ -702,6 +703,7 @@ public class DataSettingsActivity extends BaseFragment {
                 case 1: {
                     TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
                     textCell.setCanDisable(false);
+                    textCell.setArrow(false);
                     ThemeBind.textColor(textCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText);
                     if (position == useLessDataForCallsRow) {
                         textCell.setIcon(0);
@@ -726,6 +728,7 @@ public class DataSettingsActivity extends BaseFragment {
                     } else if (position == proxyRow) {
                         textCell.setIcon(0);
                         textCell.setText(LocaleController.getString(R.string.ProxySettings), false);
+                        textCell.setArrow(true);
                     } else if (position == resetDownloadRow) {
                         textCell.setIcon(0);
                         textCell.setCanDisable(true);
@@ -863,6 +866,19 @@ public class DataSettingsActivity extends BaseFragment {
                     }
                     checkCell.setAnimationsEnabled(true);
                     checkCell.setTextAndValueAndCheck(text, description, checked, 0, true, divider);
+                    if (position == saveToGalleryPeerRow) {
+                        checkCell.setSquareIcon(R.drawable.msg_filled_menu_users, YkRow.BLUE);
+                    } else if (position == saveToGalleryGroupsRow) {
+                        checkCell.setSquareIcon(R.drawable.msg_filled_menu_groups, YkRow.GREEN);
+                    } else if (position == saveToGalleryChannelsRow) {
+                        checkCell.setSquareIcon(R.drawable.msg_filled_menu_channels, YkRow.ORANGE);
+                    } else if (position == mobileRow) {
+                        checkCell.setSquareIcon(R.drawable.yk_row_cellular, YkRow.GREEN);
+                    } else if (position == wifiRow) {
+                        checkCell.setSquareIcon(R.drawable.yk_row_wifi, YkRow.BLUE);
+                    } else {
+                        checkCell.setSquareIcon(R.drawable.settings_language, YkRow.PURPLE);
+                    }
                     break;
                 }
             }
@@ -921,7 +937,7 @@ public class DataSettingsActivity extends BaseFragment {
                     view = new TextInfoPrivacyCell(mContext);
                     break;
                 case 5:
-                    view = new NotificationsCheckCell(mContext);
+                    view = YkRow.IOS ? new NotificationsCheckCell(mContext, 21, 70, true) : new NotificationsCheckCell(mContext);
                     break;
                 case 6:
                 default:

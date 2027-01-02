@@ -65,6 +65,7 @@ import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextDetailSettingsCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
@@ -1150,6 +1151,17 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                         builder.append(getString("TapToChange", R.string.TapToChange));
                     }
                     checkCell.setTextAndValueAndIconAndCheck(text, builder, icon, enabled, iconType, false, position != reactionsRow);
+                    if (position == privateRow) {
+                        checkCell.setSquareIcon(R.drawable.msg_filled_menu_users, YkRow.BLUE);
+                    } else if (position == groupRow) {
+                        checkCell.setSquareIcon(R.drawable.msg_filled_menu_groups, YkRow.GREEN);
+                    } else if (position == storiesRow) {
+                        checkCell.setSquareIcon(R.drawable.msg_filled_stories, YkRow.VIOLET);
+                    } else if (position == reactionsRow) {
+                        checkCell.setSquareIcon(R.drawable.msg_reactions_filled, YkRow.PINK);
+                    } else {
+                        checkCell.setSquareIcon(R.drawable.msg_filled_menu_channels, YkRow.ORANGE);
+                    }
                     break;
                 }
                 case 4: {

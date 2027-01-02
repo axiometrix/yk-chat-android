@@ -162,7 +162,71 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
     private final static int sort_button = 6;
     public boolean isSoundPicker;
 
+    private static final int VIEW_TYPE_PLACE = 4;
+
+    /** YK Chat: a place to take a file from as in Telegram for iOS, a blue outline and one line of text. */
+    private static class PlaceCell extends View {
+
+        private final Theme.ResourcesProvider resourcesProvider;
+        private final android.text.TextPaint textPaint = new org.telegram.utils.font.AppTextPaint(Paint.ANTI_ALIAS_FLAG);
+        private CharSequence text = "";
+        private android.graphics.drawable.Drawable icon;
+        private boolean divider;
+
+        PlaceCell(Context context, Theme.ResourcesProvider resourcesProvider) {
+            super(context);
+            this.resourcesProvider = resourcesProvider;
+            textPaint.setTextSize(AndroidUtilities.dp(17));
+        }
+
+        void set(ListItem item, boolean divider) {
+            text = item.title;
+            this.divider = divider;
+            final int res;
+            if (item.icon == R.drawable.files_gallery) {
+                res = R.drawable.yk_place_gallery;
+            } else if (item.icon == R.drawable.yk_files_scan) {
+                res = R.drawable.yk_place_scan;
+            } else if (item.icon == R.drawable.files_music) {
+                res = R.drawable.yk_place_music;
+            } else if (item.icon == R.drawable.files_folder) {
+                res = R.drawable.yk_place_folder;
+            } else {
+                res = R.drawable.yk_place_files;
+            }
+            icon = androidx.core.content.ContextCompat.getDrawable(getContext(), res).mutate();
+            setContentDescription(text);
+            invalidate();
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), AndroidUtilities.dp(52));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            final int color = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText2, resourcesProvider);
+            final boolean rtl = LocaleController.isRTL;
+            final int w = getMeasuredWidth(), h = getMeasuredHeight(), size = AndroidUtilities.dp(28), side = AndroidUtilities.dp(18), start = AndroidUtilities.dp(64);
+            if (icon != null) {
+                final int left = rtl ? w - side - size : side;
+                icon.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
+                icon.setBounds(left, (h - size) / 2, left + size, (h + size) / 2);
+                icon.draw(canvas);
+            }
+            textPaint.setColor(color);
+            final String shown = TextUtils.ellipsize(text, textPaint, w - start - side, TextUtils.TruncateAt.END).toString();
+            canvas.drawText(shown, rtl ? w - start - textPaint.measureText(shown) : start, h / 2f - (textPaint.ascent() + textPaint.descent()) / 2f, textPaint);
+            if (divider) {
+                canvas.drawLine(rtl ? 0 : start, h - 1, w - (rtl ? start : 0), h - 1, Theme.dividerPaint);
+            }
+        }
+    }
+
     private static class ListItem {
+        /** One of the places to take a file from, drawn by {@link PlaceCell}. */
+        boolean place;
         public int icon;
         public String title;
         public String subtitle = "";
@@ -487,6 +551,8 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                         fragment.setMaxSelectedPhotos(maxSelectedFiles, false);
                         parentAlert.presentFragment(fragment);
                         parentAlert.dismiss(true);
+                    } else if (item.icon == R.drawable.yk_files_scan) {
+                        scanDocument();
                     } else if (item.icon == R.drawable.files_music) {
                         if (delegate != null) {
                             delegate.startMusicSelectActivity();
@@ -678,6 +744,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
 
     @Override
     public void onDestroy() {
+        if (scanner != null) {
+            scanner.destroy();
+        }
         try {
             if (receiverRegistered) {
                 ApplicationLoader.applicationContext.unregisterReceiver(receiver);
@@ -1312,6 +1381,45 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         return true;
     }
 
+    private static int placeOrder(ListItem item) {
+        return item.icon == R.drawable.files_gallery ? 0 : item.icon == R.drawable.files_storage ? 1 : item.icon == R.drawable.yk_files_scan ? 2 : 3;
+    }
+
+    private YkDocumentScanner scanner;
+
+    private boolean canScanDocuments() {
+        return !isSoundPicker && !allowMusic && !canSelectOnlyImageFiles && parentAlert != null && !parentAlert.isPollAttach && parentAlert.baseFragment instanceof ChatActivity;
+    }
+
+    /** The scanned document is put first among the recent files, chosen: a caption can be written before it is sent. */
+    private void scanDocument() {
+        if (scanner == null) {
+            scanner = new YkDocumentScanner(new YkDocumentScanner.Listener() {
+                @Override
+                public void onScanned(File file) {
+                    final ListItem item = new ListItem();
+                    item.title = file.getName();
+                    item.file = file;
+                    item.ext = "pdf";
+                    item.subtitle = AndroidUtilities.formatFileSize(file.length());
+                    hasFiles = true;
+                    listAdapter.recentItems.add(0, item);
+                    scrolling = true;
+                    listAdapter.notifyDataSetChanged();
+                    onItemClick(null, item);
+                    listAdapter.notifyDataSetChanged();
+                    listView.smoothScrollToPosition(Math.min(listAdapter.items.size() + 2, listAdapter.getItemCount() - 1));
+                }
+
+                @Override
+                public void onScanFailed() {
+                    showErrorBox(LocaleController.getString(R.string.YkScanFailed));
+                }
+            });
+        }
+        scanner.start(AndroidUtilities.findActivity(getContext()));
+    }
+
     private void showErrorBox(String error) {
         new AlertDialog.Builder(getContext(), resourcesProvider).setTitle(LocaleController.getString(R.string.AppName)).setMessage(error).setPositiveButton(LocaleController.getString(R.string.OK), null).show();
     }
@@ -1435,6 +1543,15 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             listAdapter.items.add(fs);
         }
 
+        if (canScanDocuments()) {
+            fs = new ListItem();
+            fs.title = LocaleController.getString(R.string.YkScan);
+            fs.subtitle = LocaleController.getString(R.string.YkScanInfo);
+            fs.icon = R.drawable.yk_files_scan;
+            fs.file = null;
+            listAdapter.items.add(fs);
+        }
+
         if (allowMusic) {
             fs = new ListItem();
             fs.title = LocaleController.getString(R.string.AttachMusic);
@@ -1442,6 +1559,18 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
             fs.icon = R.drawable.files_music;
             fs.file = null;
             listAdapter.items.add(fs);
+        }
+        if (org.telegram.utils.settings.YkSettings.iosLook.get() && !isSoundPicker) {
+            for (ListItem item : listAdapter.items) {
+                item.place = true;
+                if (item.icon == R.drawable.files_gallery) {
+                    item.title = LocaleController.getString(R.string.SelectFromGallery);
+                } else if (item.icon == R.drawable.files_storage) {
+                    item.title = LocaleController.getString(R.string.YkFromFiles);
+                }
+            }
+            // the gallery first, then the files, the scanner and what else there is
+            java.util.Collections.sort(listAdapter.items, (a, b) -> Integer.compare(placeOrder(a), placeOrder(b)));
         }
         if (!listAdapter.recentItems.isEmpty()) {
             hasFiles = true;
@@ -1482,7 +1611,7 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            return holder.getItemViewType() == 1;
+            return holder.getItemViewType() == 1 || holder.getItemViewType() == VIEW_TYPE_PLACE;
         }
 
         @Override
@@ -1518,6 +1647,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                 } else if (position == itemsSize + 1) {
                     return 0;
                 }
+                if (position < itemsSize && items.get(position).place) {
+                    return VIEW_TYPE_PLACE;
+                }
             }
             return 1;
         }
@@ -1531,6 +1663,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
                     break;
                 case 1:
                     view = new SharedDocumentCell(mContext, SharedDocumentCell.VIEW_TYPE_PICKER, resourcesProvider);
+                    break;
+                case VIEW_TYPE_PLACE:
+                    view = new PlaceCell(mContext, resourcesProvider);
                     break;
                 case 2:
                     view = new ShadowSectionCell(mContext);
@@ -1551,6 +1686,9 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             switch (holder.getItemViewType()) {
+                case VIEW_TYPE_PLACE:
+                    ((PlaceCell) holder.itemView).set(getItem(position), position != items.size() - 1);
+                    break;
                 case 0:
                     HeaderCell headerCell = (HeaderCell) holder.itemView;
                     if (sortByName) {

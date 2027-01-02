@@ -30,6 +30,7 @@ import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.ui.Components.YkPinSheet;
 import org.telegram.ui.Components.YkUpdateSheet;
 import org.telegram.utils.font.IosFont;
+import org.telegram.utils.glass.YkGel;
 import org.telegram.utils.settings.BooleanSetting;
 import org.telegram.utils.settings.IntSetting;
 import org.telegram.utils.settings.YkSettings;
@@ -77,6 +78,8 @@ public class YkModSettingsActivity extends UniversalFragment {
         YkSettings.priceInSom,
         YkSettings.lockFingerprint,
         YkSettings.statistics,
+        YkSettings.iosLook,
+        YkSettings.glassDrops,
     };
 
     private AppIconsSelectorCell iconsView;
@@ -179,6 +182,13 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(slider(ID_GLASS, YkSettings.glassClarity, 0, 100, GLASS_STEP));
         items.add(UItem.asShadow(getString(R.string.YkModGlassInfo)));
 
+        items.add(UItem.asHeader(getString(R.string.YkModIosLook)));
+        items.add(check(YkSettings.iosLook, R.string.YkModIosLookRow));
+        if (YkGel.isSupported()) {
+            items.add(check(YkSettings.glassDrops, R.string.YkModGlassDrops));
+        }
+        items.add(UItem.asShadow(getString(R.string.YkModIosLookInfo)));
+
         if (IosFont.isSupported()) {
             items.add(UItem.asHeader(getString(R.string.YkModFont)));
             items.add(check(YkSettings.iosFont, R.string.YkModIosFont));
@@ -276,7 +286,7 @@ public class YkModSettingsActivity extends UniversalFragment {
             getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
             getNotificationCenter().postNotificationName(NotificationCenter.userEmojiStatusUpdated, getUserConfig().getCurrentUser());
         }
-        if (SETTINGS[item.id - 1] == YkSettings.iosFont) {
+        if (SETTINGS[item.id - 1] == YkSettings.iosFont || SETTINGS[item.id - 1] == YkSettings.iosLook) {
             offerRestart();
         }
         if (SETTINGS[item.id - 1] == YkSettings.statistics) {

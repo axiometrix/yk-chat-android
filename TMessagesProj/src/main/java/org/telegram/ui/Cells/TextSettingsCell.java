@@ -36,6 +36,7 @@ import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RLottieImageView;
+import org.telegram.ui.Components.YkRow;
 
 import java.util.ArrayList;
 
@@ -93,7 +94,7 @@ public class TextSettingsCell extends FrameLayout {
         valueTextView.setAnimationProperties(.55f, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
         valueTextView.setTextSize(AndroidUtilities.dp(16));
         valueTextView.setGravity((LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL);
-        ThemeBind.textColor(valueTextView, Theme.key_windowBackgroundWhiteValueText, resourcesProvider);
+        ThemeBind.textColor(valueTextView, YkRow.valueColorKey(Theme.key_windowBackgroundWhiteValueText), resourcesProvider);
         addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.TOP, padding - 4, 0, padding - 4, 0));
 
         imageView = new RLottieImageView(context);
@@ -107,6 +108,20 @@ public class TextSettingsCell extends FrameLayout {
         valueImageView.setVisibility(INVISIBLE);
         ThemeBind.colorFilter(valueImageView, Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         addView(valueImageView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, padding, 0, padding, 0));
+    }
+
+    private boolean forceArrow;
+
+    /** YK Chat: rows with a value open something, and so does a row that is told to. */
+    public void setArrow(boolean arrow) {
+        if (forceArrow != arrow) {
+            forceArrow = arrow;
+            requestLayout();
+        }
+    }
+
+    private boolean hasArrow() {
+        return YkRow.IOS && valueImageView.getVisibility() != VISIBLE && valueBackupImageView == null && (forceArrow || valueTextView.getVisibility() == VISIBLE || drawLoading);
     }
 
     public ImageView getValueImageView() {
@@ -123,7 +138,14 @@ public class TextSettingsCell extends FrameLayout {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), AndroidUtilities.dp(50) + (needDivider ? 1 : 0));
 
-        int availableWidth = getMeasuredWidth() - getPaddingLeft() - getPaddingRight() - AndroidUtilities.dp(34);
+        final int arrow = hasArrow() ? AndroidUtilities.dp(YkRow.ARROW) : 0;
+        final LayoutParams valueParams = (LayoutParams) valueTextView.getLayoutParams();
+        if (LocaleController.isRTL) {
+            valueParams.leftMargin = AndroidUtilities.dp(padding - 4) + arrow;
+        } else {
+            valueParams.rightMargin = AndroidUtilities.dp(padding - 4) + arrow;
+        }
+        int availableWidth = getMeasuredWidth() - getPaddingLeft() - getPaddingRight() - AndroidUtilities.dp(34) - arrow;
         int width = betterLayout ? availableWidth : availableWidth / 2;
         if (valueImageView.getVisibility() == VISIBLE) {
             valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
@@ -355,7 +377,8 @@ public class TextSettingsCell extends FrameLayout {
             float alpha = (0.6f + 0.4f * loadingProgress) * drawLoadingProgress;
             paint.setAlpha((int) (255 * alpha));
             int cy = getMeasuredHeight() >> 1;
-            AndroidUtilities.rectTmp.set(getMeasuredWidth() - AndroidUtilities.dp(padding) - AndroidUtilities.dp(loadingSize), cy - AndroidUtilities.dp(3), getMeasuredWidth() - AndroidUtilities.dp(padding), cy + AndroidUtilities.dp(3));
+            final int end = AndroidUtilities.dp(padding + (hasArrow() ? YkRow.ARROW : 0));
+            AndroidUtilities.rectTmp.set(getMeasuredWidth() - end - AndroidUtilities.dp(loadingSize), cy - AndroidUtilities.dp(3), getMeasuredWidth() - end, cy + AndroidUtilities.dp(3));
             if (LocaleController.isRTL) {
                 AndroidUtilities.rectTmp.left = getMeasuredWidth() - AndroidUtilities.rectTmp.left;
                 AndroidUtilities.rectTmp.right = getMeasuredWidth() - AndroidUtilities.rectTmp.right;
@@ -365,10 +388,13 @@ public class TextSettingsCell extends FrameLayout {
         }
         valueTextView.setAlpha(1f - drawLoadingProgress);
         super.dispatchDraw(canvas);
+        if (hasArrow()) {
+            YkRow.drawArrow(canvas, this, resourcesProvider);
+        }
 
         if (needDivider) {
             int offset = AndroidUtilities.dp(imageView.getVisibility() == View.VISIBLE ? 58 : 20);
-            canvas.drawLine(LocaleController.isRTL ? 0 : offset, getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? offset : 0), getMeasuredHeight() - 1, Theme.dividerPaint);
+            canvas.drawLine(LocaleController.isRTL ? YkRow.dividerEnd() : offset, getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? offset : YkRow.dividerEnd()), getMeasuredHeight() - 1, Theme.dividerPaint);
         }
     }
 

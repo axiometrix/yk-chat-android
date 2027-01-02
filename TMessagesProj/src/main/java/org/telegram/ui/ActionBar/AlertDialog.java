@@ -80,6 +80,8 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.utils.ViewOutlineProviderImpl;
+import org.telegram.utils.glass.ClearGlass;
+import org.telegram.utils.glass.YkGel;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AttachableDrawable;
@@ -380,12 +382,12 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         blurredNativeBackground = supportsNativeBlur() && progressViewStyle == ALERT_TYPE_MESSAGE;
         // the snapshot is blurred once on the CPU, so it needs no RenderEffect: below it the blur setting is hidden
         blurredBackground = (blurredNativeBackground || !supportsNativeBlur() && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH
-            && (!LiteMode.isBlurSupported() || LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR))) && isDark;
+            && (!LiteMode.isBlurSupported() || LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR))) && (isDark || ClearGlass.isEnabled());
 
         backgroundPaddings = new Rect();
         if (progressStyle != ALERT_TYPE_SPINNER || blurredBackground) {
             shadowDrawable = context.getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
-            blurOpacity = progressStyle == ALERT_TYPE_SPINNER ? 0.55f : (isDark ? 0.80f : 0.985f);
+            blurOpacity = progressStyle == ALERT_TYPE_SPINNER ? 0.55f : (isDark ? 0.80f : ClearGlass.isEnabled() ? 0.86f : 0.985f) - (isDark ? 0.18f : 0.20f) * ClearGlass.CLARITY;
             shadowDrawable.setColorFilter(new PorterDuffColorFilter(backgroundColor, PorterDuff.Mode.MULTIPLY));
             shadowDrawable.getPadding(backgroundPaddings);
         }
@@ -1837,6 +1839,19 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             return null;
         }
 
+        /** YK Chat: the card opens out of the touched place as a drop, in place of the scale. */
+        private boolean dropsCard() {
+            return scalesCard() && progressViewStyle != ALERT_TYPE_SPINNER && YkGel.isEnabled();
+        }
+
+        private YkGel.Pieces cardDrop() {
+            return YkGel.fromTouch(containerView, shape -> {
+                final int across = containerView.getPaddingLeft(), along = containerView.getPaddingTop();
+                shape.set(across, along, containerView.getWidth() - across, containerView.getHeight() - along);
+                return dp(20);
+            });
+        }
+
         abstract void startEnterDim();
 
         /** The dim going away, played with the exit animation: the window stays until it has ended. */
@@ -1876,7 +1891,10 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             AndroidUtilities.cancelRunOnUIThread(exitTimeout);
             cancel();
             if (!fromExit) {
-                if (scalesCard()) {
+                if (dropsCard()) {
+                    containerView.setScaleX(1f);
+                    containerView.setScaleY(1f);
+                } else if (scalesCard()) {
                     containerView.setScaleX(WINDOW_ANIMATION_SCALE);
                     containerView.setScaleY(WINDOW_ANIMATION_SCALE);
                 }
@@ -1905,6 +1923,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         }
 
         private void runEnter() {
+            if (dropsCard()) {
+                YkGel.grow(containerView, cardDrop());
+            }
             animator = createAnimator(1f, 1f, null);
             animator.start();
             startEnterDim();
@@ -2011,7 +2032,11 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         private AnimatorSet createAnimator(float scale, float alpha, @Nullable Animator dim) {
             // decelerate_quint and decelerate_cubic of the system's animations
             final ArrayList<Animator> animators = new ArrayList<>();
-            if (scalesCard()) {
+            final boolean drops = dropsCard();
+            if (drops && scale != 1f) {
+                YkGel.shrink(containerView, cardDrop(), null);
+            }
+            if (scalesCard() && (!drops || containerView.getScaleX() != 1f)) {
                 addScaleAnimators(animators, containerView, scale);
             }
             final View extra = getScaledExtra();
@@ -2020,7 +2045,11 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             }
             final View fadeView = getFadeView();
             final ObjectAnimator alphaAnimator = ObjectAnimator.ofFloat(fadeView, View.ALPHA, fadeView.getAlpha(), alpha);
-            alphaAnimator.setDuration(WINDOW_ANIMATION_ALPHA_DURATION).setInterpolator(new DecelerateInterpolator(1.5f));
+            if (drops) {
+                alphaAnimator.setDuration(alpha > 0 ? 70 : 200).setInterpolator(alpha > 0 ? null : t -> t * t);
+            } else {
+                alphaAnimator.setDuration(WINDOW_ANIMATION_ALPHA_DURATION).setInterpolator(new DecelerateInterpolator(1.5f));
+            }
             animators.add(alphaAnimator);
             if (dim != null) {
                 animators.add(dim);

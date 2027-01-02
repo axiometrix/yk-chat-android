@@ -3323,6 +3323,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         return null;
     }
 
+    /** YK Chat: on iOS the titles of the cards are over them, not in them. */
+    public boolean isHeaderOutside(View header) {
+        return YkRow.IOS && hasSections() && isSectionView != null && !isSectionView.run(header);
+    }
+
     public boolean hasSections() {
         return sectionsItemDecoration != null || bitmapSectionsItemDecoration != null;
     }
@@ -3508,16 +3513,16 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     public void setSections() {
-        setSections(dp(12), dp(16), false);
+        setSections(dp(12), dp(YkRow.IOS ? YkRow.SECTION_RADIUS : 16), false);
     }
     public void setSections(boolean topPadding) {
-        setSections(dp(12), dp(16), topPadding);
+        setSections(dp(12), dp(YkRow.IOS ? YkRow.SECTION_RADIUS : 16), topPadding);
     }
     public void setSections(int padding, float roundRadius, boolean topPadding) {
         final Utilities.CallbackReturn<View, Boolean> isSectionView =
                 view -> !(view instanceof TextInfoPrivacyCell || view instanceof ShadowSectionCell ||
                         view instanceof FiltersSetupActivity.HintInnerCell || view instanceof GraySectionCell ||
-                        view instanceof CollapseTextCell) && !Objects.equals(view.getTag(), TAG_NOT_SECTION);
+                        view instanceof CollapseTextCell || YkRow.IOS && view instanceof org.telegram.ui.Cells.HeaderCell) && !Objects.equals(view.getTag(), TAG_NOT_SECTION);
         final Pair<Utilities.CallbackReturn<View, Boolean>, Utilities.CallbackReturn<Integer, Boolean>> callbacks =
                 cachedIsViewTypeShadow(this, isSectionView);
         setSections(callbacks.first, callbacks.second, padding, roundRadius, topPadding);

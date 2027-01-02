@@ -76,6 +76,7 @@ import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.ImageLocation;
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
@@ -106,6 +107,7 @@ import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.SettingsSearchCell;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AvatarDrawable;
@@ -287,6 +289,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     }
                 } else if (id == 2) {
                     presentSettingFragment(new LogoutActivity());
+                } else if (id == 3) {
+                    presentSettingFragment(new UserInfoActivity());
                 }
             }
         });
@@ -317,9 +321,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         });
         searchItem.setSearchFieldHint(getString(R.string.Search));
 
-        otherItem = menu.addItem(1, R.drawable.ic_ab_other);
-        otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
-        otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
+        if (YkRow.IOS) {
+            // the page it opens has the log out too
+            menu.addItem(3, getString(R.string.Edit));
+        } else {
+            otherItem = menu.addItem(1, R.drawable.ic_ab_other);
+            otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
+            otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
+        }
 
         search = new ProfileActivity.SearchAdapter(this, context) {
             @Override
@@ -451,18 +460,19 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         // (at its bottom right, past its edge), its touches go to the place of the avatar in the list
         cameraButton.setPivotX(0);
         cameraButton.setPivotY(0);
+        cameraButton.setVisibility(YkRow.IOS ? View.GONE : View.VISIBLE);
         contentView.addView(cameraButton, contentView.indexOfChild(avatarGooey) + 1, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.TOP));
 
         titleView = new TextView(context);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 22);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, YkRow.IOS ? 27 : 22);
         titleView.setTypeface(AndroidUtilities.bold());
         titleView.setGravity(Gravity.CENTER);
         titleView.setSingleLine();
         titleView.setEllipsize(TextUtils.TruncateAt.END);
-        topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 16, 138.333f - 12, 16, 0));
+        topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 16, (YkRow.IOS ? 132 : 138.333f) - 12, 16, 0));
 
         subtitleView = new TextView(context);
-        subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+        subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, YkRow.IOS ? 16 : 13);
         subtitleView.setGravity(Gravity.CENTER);
         subtitleView.setSingleLine();
         subtitleView.setEllipsize(TextUtils.TruncateAt.END);
@@ -642,9 +652,32 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         super.onResume();
         setInfo();
         GramWalletStaking.getInstance(currentAccount).load(false);
+        loadDevices();
         if (listView.adapter != null) {
             listView.adapter.update(false);
         }
+    }
+
+    private SessionsActivity devicesPreload;
+    private long devicesLoaded;
+
+    /** YK Chat: the number of devices next to their row, as on iOS. */
+    private void loadDevices() {
+        if (!YkRow.IOS || System.currentTimeMillis() - devicesLoaded < 60_000) {
+            return;
+        }
+        devicesLoaded = System.currentTimeMillis();
+        devicesPreload = new SessionsActivity(SessionsActivity.TYPE_DEVICES);
+        devicesPreload.setDelegate(() -> {
+            final int count = devicesPreload.getSessionsCount();
+            if (count > 0 && count != getMessagesController().lastKnownSessionsCount) {
+                getMessagesController().lastKnownSessionsCount = count;
+                if (listView != null) {
+                    listView.adapter.update(true);
+                }
+            }
+        });
+        devicesPreload.loadSessions(false);
     }
 
     private void setActionBarVisibilityFactor(float factor) {
@@ -813,10 +846,23 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
+        if (YkRow.IOS) {
+            final TLGen_User user = getUserConfig().getCurrentUser();
+            final boolean hasPhoto = user != null && user.photo != null && !(user.photo instanceof TLRPC.TL_userProfilePhotoEmpty);
+            items.add(SettingCell.Factory.of(34, 0, 0, R.drawable.yk_row_photo, getString(hasPhoto ? R.string.YkChangePhoto : R.string.SetProfilePhoto)).accent());
+            if (user != null && UserObject.getPublicUsername(user) == null) {
+                items.add(SettingCell.Factory.of(35, 0, 0, R.drawable.menu_username_set, getString(R.string.YkSetUsername)).accent());
+            }
+            items.add(UItem.asShadow(null));
+        }
+
         if (accountNumbers.size() > 0) {
-            items.add(UItem.asHeader(getString(R.string.SettingsAccounts)));
+            if (!YkRow.IOS) items.add(UItem.asHeader(getString(R.string.SettingsAccounts)));
             for (int i = 0; i < accountNumbers.size(); ++i) {
                 items.add(AccountCell.Factory.of(i, accountNumbers.get(i)));
+            }
+            if (YkRow.IOS && accountNumbers.size() + 1 < UserConfig.MAX_ACCOUNT_COUNT) {
+                items.add(SettingCell.Factory.of(36, 0, 0, R.drawable.msg_add, getString(R.string.AddAccount)).accent());
             }
             items.add(UItem.asShadow(null));
         }
@@ -828,17 +874,36 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
-        items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
-        items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
-        items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
-        items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
-        items.add(SettingCell.Factory.of(7, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.settings_folders, getString(R.string.SettingsFolders), getString(R.string.SettingsFoldersInfo)));
-        items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo)));
-        items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
-        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
-        items.add(SettingCell.Factory.of(28, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, getString(R.string.YkMod), getString(R.string.YkModInfo)));
-
+        if (YkRow.IOS) {
+            // YK Chat: groups of one-line rows, in the order of Telegram for iOS
+            items.add(SettingCell.Factory.of(31, YkRow.RED, YkRow.RED, R.drawable.settings_account, getString(R.string.MyProfile)));
+            items.add(UItem.asShadow(null));
+            items.add(SettingCell.Factory.of(32, YkRow.BLUE, YkRow.BLUE, R.drawable.yk_row_saved, getString(R.string.SavedMessages)));
+            items.add(SettingCell.Factory.of(33, YkRow.GREEN, YkRow.GREEN, R.drawable.settings_calls, getString(R.string.YkRecentCalls)));
+            final int devices = getMessagesController().lastKnownSessionsCount;
+            items.add(SettingCell.Factory.of(8, YkRow.ORANGE, YkRow.ORANGE, R.drawable.settings_devices, getString(R.string.SettingsDevices), null, devices > 0 ? Integer.toString(devices) : null));
+            items.add(SettingCell.Factory.of(7, YkRow.LIGHT_BLUE, YkRow.LIGHT_BLUE, R.drawable.settings_folders, getString(R.string.SettingsFolders)));
+            items.add(UItem.asShadow(null));
+            items.add(SettingCell.Factory.of(5, YkRow.RED, YkRow.RED, R.drawable.settings_sounds, getString(R.string.SettingsNotifications)));
+            items.add(SettingCell.Factory.of(3, YkRow.GRAY, YkRow.GRAY, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity)));
+            items.add(SettingCell.Factory.of(6, YkRow.GREEN, YkRow.GREEN, R.drawable.settings_data, getString(R.string.SettingsData)));
+            items.add(SettingCell.Factory.of(2, YkRow.LIGHT_BLUE, YkRow.LIGHT_BLUE, R.drawable.yk_row_appearance, getString(R.string.SettingsChat)));
+            items.add(SettingCell.Factory.of(9, YkRow.ORANGE, YkRow.ORANGE, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), null, getString(LiteMode.isPowerSaverApplied() ? R.string.PasswordOn : R.string.PasswordOff)));
+            items.add(SettingCell.Factory.of(10, YkRow.PURPLE, YkRow.PURPLE, R.drawable.settings_language, getString(R.string.SettingsLanguage), null, LocaleController.getCurrentLanguageName()));
+            items.add(UItem.asShadow(null));
+            items.add(SettingCell.Factory.of(28, YkRow.VIOLET, YkRow.VIOLET, R.drawable.settings_features, getString(R.string.YkMod)));
+        } else {
+            items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
+            items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
+            items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
+            items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
+            items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
+            items.add(SettingCell.Factory.of(7, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.settings_folders, getString(R.string.SettingsFolders), getString(R.string.SettingsFoldersInfo)));
+            items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo)));
+            items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
+            items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
+            items.add(SettingCell.Factory.of(28, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, getString(R.string.YkMod), getString(R.string.YkModInfo)));
+        }
         items.add(UItem.asShadow(null));
         if (!walletAbove && getMessagesController().config.walletAvailable.get()) {
             final long balance = GramWalletStaking.getInstance(currentAccount).getTotalBalance();
@@ -872,7 +937,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (items.get(items.size() - 1).viewType != UniversalAdapter.VIEW_TYPE_SHADOW)
             items.add(UItem.asShadow(null));
 
-        items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
+        if (!YkRow.IOS) items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
         items.add(SettingCell.Factory.of(17, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_ask, getString(R.string.AskAQuestion)));
         items.add(SettingCell.Factory.of(18, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.settings_faq, getString(R.string.TelegramFAQ)));
         items.add(SettingCell.Factory.of(23, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, getString(R.string.TelegramFeatures)));
@@ -945,6 +1010,40 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
         switch (item.id) {
+            case 31: {
+                final Bundle args = new Bundle();
+                args.putLong("user_id", getUserConfig().getClientUserId());
+                args.putBoolean("my_profile", true);
+                presentSettingFragment(new ProfileActivity(args));
+                break;
+            }
+            case 32: {
+                final Bundle args = new Bundle();
+                args.putLong("user_id", getUserConfig().getClientUserId());
+                presentSettingFragment(new ChatActivity(args));
+                break;
+            }
+            case 33:
+                presentSettingFragment(new CallLogActivity());
+                break;
+            case 34:
+                avatarTouchView.performClick();
+                break;
+            case 35:
+                presentSettingFragment(new ChangeUsernameActivity());
+                break;
+            case 36: {
+                Integer free = null;
+                for (int a = UserConfig.MAX_ACCOUNT_COUNT - 1; a >= 0; a--) {
+                    if (!UserConfig.getInstance(a).isClientActivated()) {
+                        free = a;
+                    }
+                }
+                if (free != null) {
+                    presentFragment(new LoginActivity(free));
+                }
+                break;
+            }
             case 1:
                 presentSettingFragment(new UserInfoActivity());
                 break;
@@ -1357,9 +1456,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         @Override
         public void updateColors() {
-            titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
+            titleView.setTextColor(Theme.getColor(accent ? Theme.key_windowBackgroundWhiteBlueText4 : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
             subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
-            valueView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider));
+            valueView.setTextColor(Theme.getColor(YkRow.IOS ? Theme.key_windowBackgroundWhiteGrayText : Theme.key_windowBackgroundWhiteBlueText, resourcesProvider));
             iconBackground.setDrawBorder(hasBackground && (resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark()));
         }
         @Override
@@ -1367,9 +1466,53 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             colors.add(Theme.key_windowBackgroundWhiteBlackText);
             colors.add(Theme.key_windowBackgroundWhiteGrayText);
             colors.add(Theme.key_windowBackgroundWhiteBlueText);
+            colors.add(Theme.key_divider);
         }
 
         private boolean twoLines;
+
+        /** YK Chat: one line, an arrow at the end and a line under the text, as on iOS. */
+        private final boolean ios = YkRow.IOS;
+        private boolean divider;
+        private boolean accent;
+
+        /** An action instead of a page: blue, with an icon of its own and no arrow. */
+        public void setAccent(boolean accent) {
+            this.accent = accent;
+            iconLayout.setBackground(accent ? null : iconBackground);
+            iconView.setColorFilter(accent ? new PorterDuffColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4, resourcesProvider), PorterDuff.Mode.SRC_IN) : null);
+            final ViewGroup.LayoutParams params = iconView.getLayoutParams();
+            params.width = params.height = dp(accent ? 28 : 24);
+            updateColors();
+        }
+
+        public void setDivider(boolean divider) {
+            if (this.divider != divider) {
+                this.divider = divider;
+                invalidate();
+            }
+        }
+
+        @Override
+        protected void dispatchDraw(@NonNull Canvas canvas) {
+            super.dispatchDraw(canvas);
+            if (!ios || mini) {
+                return;
+            }
+            final boolean rtl = LocaleController.isRTL;
+            final int w = getMeasuredWidth(), h = getMeasuredHeight();
+            if (!accent) {
+                YkRow.drawArrow(canvas, this, resourcesProvider);
+            }
+            if (divider) {
+                final int start = iconLayout.getVisibility() == View.VISIBLE ? dp(64) : dp(20);
+                Paint paint = resourcesProvider != null ? resourcesProvider.getPaint(Theme.key_paint_divider) : null;
+                if (paint == null) {
+                    paint = Theme.dividerPaint;
+                }
+                canvas.drawLine(rtl ? YkRow.dividerEnd() : start, h - 1, w - (rtl ? start : YkRow.dividerEnd()), h - 1, paint);
+            }
+        }
 
         public void set(
             int iconColorTop, int iconColorBottom, int icon,
@@ -1381,6 +1524,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             iconLayout.setVisibility(icon != 0 ? View.VISIBLE : View.GONE);
             titleView.setTranslationX(icon == 0 ? dp(2) : 0);
             subtitleView.setTranslationX(icon == 0 ? dp(2) : 0);
+            if (ios && !mini) {
+                ((MarginLayoutParams) valueView.getLayoutParams()).setMargins(LocaleController.isRTL ? dp(32) : 0, 0, LocaleController.isRTL ? 0 : dp(32), 0);
+            }
 
             iconBackground.setColor(iconColorTop, iconColorBottom);
             iconView.setImageResource(icon);
@@ -1400,7 +1546,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             super.onMeasure(
                 MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
+                MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : ios ? 52 : 50), MeasureSpec.EXACTLY)
             );
         }
 
@@ -1428,7 +1574,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             @Override
             public void draw(@NonNull Canvas canvas) {
-                final float r = dp(10);
+                final float r = dp(YkRow.IOS ? 8 : 10);
                 AndroidUtilities.rectTmp.set(getBounds());
                 matrix.reset();
                 matrix.postTranslate(AndroidUtilities.rectTmp.left, AndroidUtilities.rectTmp.top);
@@ -1466,6 +1612,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             public void bindView(View view, UItem item, boolean divider, UniversalAdapter adapter, UniversalRecyclerView listView) {
                 int iconColorTop    = (int) item.longValue;
                 int iconColorBottom = (int) (item.longValue >>> 32);
+                ((SettingCell) view).setDivider(divider);
+                ((SettingCell) view).setAccent(item.accent);
                 ((SettingCell) view).set(
                     iconColorTop, iconColorBottom, item.iconResId,
                     item.text,

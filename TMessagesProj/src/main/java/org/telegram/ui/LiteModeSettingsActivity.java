@@ -56,6 +56,7 @@ import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedTextView;
 import org.telegram.ui.Components.BatteryDrawable;
@@ -469,7 +470,14 @@ public class LiteModeSettingsActivity extends BaseFragment {
             imageView = new ImageView(context);
             ThemeBind.colorFilter(imageView, Theme.key_windowBackgroundWhiteGrayIcon, PorterDuff.Mode.MULTIPLY);
             imageView.setVisibility(View.GONE);
-            addView(imageView, LayoutHelper.createFrame(24, 24, Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT), 20, 0, 20, 0));
+            if (YkRow.IOS) {
+                ThemeBind.clear(imageView);
+                imageView.setColorFilter(new android.graphics.PorterDuffColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN));
+                imageView.setPadding(dp(3), dp(3), dp(3), dp(3));
+                addView(imageView, LayoutHelper.createFrame(28, 28, Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT), 18, 0, 18, 0));
+            } else {
+                addView(imageView, LayoutHelper.createFrame(24, 24, Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT), 20, 0, 20, 0));
+            }
 
             textView = new TextView(context) {
                 @Override
@@ -564,6 +572,12 @@ public class LiteModeSettingsActivity extends BaseFragment {
                 checkBoxView.setVisibility(GONE);
                 imageView.setVisibility(VISIBLE);
                 imageView.setImageResource(item.iconResId);
+                if (YkRow.IOS) {
+                    final int color = iosColor(item);
+                    final SettingsActivity.SettingCell.Background background = new SettingsActivity.SettingCell.Background();
+                    background.setColor(color, color);
+                    imageView.setBackground(background);
+                }
                 textView.setText(item.text);
                 if (containing = item.getFlagsCount() > 1) {
                     updateCount(item, false);
@@ -610,6 +624,15 @@ public class LiteModeSettingsActivity extends BaseFragment {
             }
 
             setDisabled(LiteMode.isPowerSaverApplied(), true);
+        }
+
+        private int iosColor(Item item) {
+            if ((item.flags & LiteMode.FLAGS_ANIMATED_STICKERS) != 0) return YkRow.GREEN;
+            if ((item.flags & LiteMode.FLAGS_ANIMATED_EMOJI) != 0) return YkRow.TEAL;
+            if (item.flags == LiteMode.FLAG_AUTOPLAY_VIDEOS) return YkRow.RED;
+            if (item.flags == LiteMode.FLAG_AUTOPLAY_GIFS) return YkRow.ORANGE;
+            if (item.flags == LiteMode.FLAG_CALLS_ANIMATIONS) return YkRow.BLUE;
+            return YkRow.LIGHT_BLUE;
         }
 
         private boolean containing;

@@ -512,6 +512,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean downloadsItemVisible;
     public ActionBarMenuItem searchItem;
     private ActionBarMenuItem optionsItem;
+    /** YK Chat: writing a new message from the header as on iOS, instead of the round buttons over the list. */
+    private ActionBarMenuItem composeItem;
     private ActionBarMenuItem speedItem;
     public static boolean switchingTheme;
     private ActionBarMenuItem doneItem;
@@ -3380,6 +3382,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
+        composeItem = null;
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !isHiddenFolder() && !onlySelect && folderId == 0 && communityId == 0 && org.telegram.utils.settings.YkSettings.iosLook.get()) {
+            composeItem = menu.addItem(-48, R.drawable.yk_header_compose);
+            composeItem.setContentDescription(getString(R.string.NewMessageTitle));
+            composeItem.setOnClickListener(v -> {
+                if (MessagesController.getInstance(currentAccount).isFrozen()) {
+                    AccountFrozenAlert.show(currentAccount);
+                    return;
+                }
+                openWriteContacts();
+            });
+        }
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !isHiddenFolder()) {
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -8916,7 +8930,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void updateFloatingButtonVisibility(boolean animated) {
-        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
+        final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden || composeItem != null);
 
         if (floatingButton3 != null) {
             floatingButton3.setButtonVisible(isVisible, animated);
@@ -13748,6 +13762,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
         });
         io.addGap();
+        if (composeItem != null && getMessagesController().storiesEnabled()) {
+            io.add(R.drawable.outline_fab_story_24, getString(R.string.StoryPrivacyButtonPost), this::openStoriesRecorder);
+        }
         // YK Chat: here instead of a tab of their own
         io.add(R.drawable.outline_contacts_24, getString(R.string.Contacts), () -> {
             final Bundle args = new Bundle();
@@ -14139,6 +14156,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
         final float factor = factor1 * factor2 * factor3;
         FragmentFloatingButton.setAnimatedVisibility(optionsItem, factor);
+        if (composeItem != null) {
+            FragmentFloatingButton.setAnimatedVisibility(composeItem, factor);
+        }
     }
 
     private void checkUi_itemPasscodeVisibility() {

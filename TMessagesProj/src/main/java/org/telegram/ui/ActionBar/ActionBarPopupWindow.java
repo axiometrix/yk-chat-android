@@ -53,6 +53,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.PopupSwipeBackLayout;
+import org.telegram.utils.glass.YkGel;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -724,6 +725,21 @@ public class ActionBarPopupWindow extends PopupWindow {
             window = popupWindow;
         }
 
+        /** YK Chat: where the background is right now, a nested page may be smaller than the layout. Returns its radius. */
+        float getGlassShape(android.graphics.RectF shape) {
+            final int width = getMeasuredWidth(), height = getMeasuredHeight();
+            final boolean toRight = !shownFromBottom && swipeBackLayout != null && swipeBackLayout.stickToRight;
+            shape.left = toRight ? width - width * backScaleX : 0;
+            shape.right = toRight ? width : width * backScaleX;
+            shape.top = shownFromBottom ? height * (1f - backScaleY) : 0;
+            shape.bottom = shownFromBottom ? height : height * backScaleY - subtractBackgroundHeight;
+            shape.left += bgPaddings.left;
+            shape.top += bgPaddings.top;
+            shape.right = Math.max(shape.left + 2, shape.right - bgPaddings.right);
+            shape.bottom = Math.max(shape.top + 2, shape.bottom - bgPaddings.bottom);
+            return dp(12);
+        }
+
         public void setReactionsTransitionProgress(float transitionEnterProgress) {
             this.reactionsEnterProgress = transitionEnterProgress;
             invalidate();
@@ -896,8 +912,10 @@ public class ActionBarPopupWindow extends PopupWindow {
     @Override
     public void showAsDropDown(View anchor, int xoff, int yoff) {
         try {
+            prepareDrops();
             super.showAsDropDown(anchor, xoff, yoff);
             registerListener(anchor);
+            growDrops();
         } catch (Exception e) {
             FileLog.e(e);
         }
@@ -977,7 +995,7 @@ public class ActionBarPopupWindow extends PopupWindow {
     }
 
     public void startAnimation() {
-        if (animationEnabled) {
+        if (animationEnabled && drops == null) {
             if (windowAnimatorSet != null) {
                 return;
             }
@@ -1071,8 +1089,57 @@ public class ActionBarPopupWindow extends PopupWindow {
 
     @Override
     public void showAtLocation(View parent, int gravity, int x, int y) {
+        prepareDrops();
         super.showAtLocation(parent, gravity, x, y);
         unregisterListener();
+        growDrops();
+    }
+
+    /** YK Chat: the menu opens out of the touched place as a drop and closes into it, in place of the window's animation. */
+    private ArrayList<ActionBarPopupWindowLayout> drops;
+
+    private void prepareDrops() {
+        drops = null;
+        if (!animationEnabled || !YkGel.isEnabled() || isShowing()) {
+            return;
+        }
+        final ArrayList<ActionBarPopupWindowLayout> layouts = new ArrayList<>();
+        final View content = getContentView();
+        if (content instanceof ActionBarPopupWindowLayout) {
+            layouts.add((ActionBarPopupWindowLayout) content);
+        } else if (content instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) content).getChildCount(); i++) {
+                final View child = ((ViewGroup) content).getChildAt(i);
+                if (child instanceof ActionBarPopupWindowLayout && child.getVisibility() == View.VISIBLE) {
+                    layouts.add((ActionBarPopupWindowLayout) child);
+                }
+            }
+        }
+        if (!layouts.isEmpty()) {
+            drops = layouts;
+            setAnimationStyle(0);
+        }
+    }
+
+    private void growDrops() {
+        if (drops == null || !isShowing()) {
+            return;
+        }
+        final View content = getContentView();
+        final ArrayList<ActionBarPopupWindowLayout> layouts = drops;
+        // with the first frame: only then the menu has its size and its place
+        content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                content.getViewTreeObserver().removeOnPreDrawListener(this);
+                if (drops == layouts && !isClosingAnimated) {
+                    for (ActionBarPopupWindowLayout layout : layouts) {
+                        YkGel.grow(layout, YkGel.fromTouch(layout, layout::getGlassShape));
+                    }
+                }
+                return true;
+            }
+        });
     }
 
     @Override
@@ -1118,6 +1185,14 @@ public class ActionBarPopupWindow extends PopupWindow {
             if (outEmptyTime > 0) {
                 windowAnimatorSet.playTogether(ValueAnimator.ofFloat(0, 1f));
                 windowAnimatorSet.setDuration(outEmptyTime);
+            } else if (drops != null && YkGel.isEnabled()) {
+                for (ActionBarPopupWindowLayout layout : drops) {
+                    YkGel.shrink(layout, YkGel.fromTouch(layout, layout::getGlassShape), null);
+                }
+                final ObjectAnimator alpha = ObjectAnimator.ofFloat(viewGroup, View.ALPHA, 0.0f);
+                alpha.setInterpolator(t -> t * t);
+                windowAnimatorSet.playTogether(alpha);
+                windowAnimatorSet.setDuration(200);
             } else if (scaleOut) {
                 windowAnimatorSet.playTogether(
                         ObjectAnimator.ofFloat(viewGroup, View.SCALE_Y, 0.8f),

@@ -376,9 +376,53 @@ public class Switch extends View implements Theme.Colorable {
         invalidate();
     }
 
+    /** YK Chat: the switch of iOS, a green pill with a wide white thumb. */
+    private final boolean ios = YkRow.IOS;
+    private static final int IOS_GREEN = 0xFF34C759;
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        // the size most rows give it; the larger one stays within their margins
+        if (ios && MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY && MeasureSpec.getSize(widthMeasureSpec) == AndroidUtilities.dp(37) && MeasureSpec.getSize(heightMeasureSpec) == AndroidUtilities.dp(20)) {
+            setMeasuredDimension(AndroidUtilities.dp(48), AndroidUtilities.dp(26));
+            return;
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    private boolean hasOwnColors() {
+        return trackCheckedColorKey != Theme.key_switchTrackChecked && trackCheckedColorKey != Theme.key_switchTrackBlueChecked && trackCheckedColorKey != Theme.key_switch2TrackChecked;
+    }
+
+    private void drawIos(Canvas canvas) {
+        final float scale = Math.min(getMeasuredWidth() / AndroidUtilities.dpf2(48), getMeasuredHeight() / AndroidUtilities.dpf2(26));
+        final float h = AndroidUtilities.dpf2(26) * scale, w = AndroidUtilities.dpf2(48) * scale;
+        final float x = (getMeasuredWidth() - w) / 2f, cy = getMeasuredHeight() / 2f;
+        final float inset = AndroidUtilities.dpf2(2) * scale, half = AndroidUtilities.dpf2(14) * scale;
+        final int off = processColor(Theme.multAlpha(Theme.getColor(trackColorKey, resourcesProvider), 0.55f));
+        final int on = processColor(hasOwnColors() ? Theme.getColor(trackCheckedColorKey, resourcesProvider) : IOS_GREEN);
+        paint.setColor(androidx.core.graphics.ColorUtils.blendARGB(off, on, progress));
+        rectF.set(x, cy - h / 2f, x + w, cy + h / 2f);
+        canvas.drawRoundRect(rectF, h / 2f, h / 2f, paint);
+
+        final float cx = x + inset + half + (w - 2 * (inset + half)) * progress;
+        if (rippleDrawable != null) {
+            final int r = AndroidUtilities.dp(18);
+            rippleDrawable.setBounds((int) cx - r, (int) cy - r, (int) cx + r, (int) cy + r);
+            rippleDrawable.draw(canvas);
+        }
+        rectF.set(cx - half, cy - h / 2f + inset, cx + half, cy + h / 2f - inset);
+        paint.setColor(processColor(0xFFFFFFFF));
+        canvas.drawRoundRect(rectF, rectF.height() / 2f, rectF.height() / 2f, paint);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         if (getVisibility() != VISIBLE) {
+            return;
+        }
+        if (ios && overrideColorProgress == 0 && iconDrawable == null && drawIconType == 0 && iconAnimator == null) {
+            drawIos(canvas);
             return;
         }
 

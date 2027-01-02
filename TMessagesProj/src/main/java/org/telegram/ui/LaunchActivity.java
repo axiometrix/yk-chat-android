@@ -7095,6 +7095,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        org.telegram.utils.glass.YkGel.onTouch(event);
+        return super.dispatchTouchEvent(event);
+    }
+
+    @Override
     public void onUserInteraction() {
         super.onUserInteraction();
         voipLaunchedInBackground = false;

@@ -65,6 +65,8 @@ import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.IconBackgroundColors;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.Bulletin;
@@ -724,19 +726,37 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
         passkeysRow = -1;
         rowCount = 0;
 
-        securitySectionRow = rowCount++;
-        passwordRow = rowCount++;
-        autoDeleteMesages = rowCount++;
-        passcodeRow = rowCount++;
-        if (getMessagesController().config.settingsDisplayPasskeys.get() && Build.VERSION.SDK_INT >= 28 && BuildVars.SUPPORTS_PASSKEYS) {
-            passkeysRow = rowCount++;
-        }
-        if (currentPassword != null ? currentPassword.login_email_pattern != null : SharedConfig.hasEmailLogin) {
-            emailLoginRow = rowCount++;
+        if (YkRow.IOS) {
+            // YK Chat: the order of Telegram for iOS
+            securitySectionRow = -1;
+            blockedRow = rowCount++;
+            sessionsRow = rowCount++;
+            passcodeRow = rowCount++;
+            passwordRow = rowCount++;
+            if (getMessagesController().config.settingsDisplayPasskeys.get() && Build.VERSION.SDK_INT >= 28 && BuildVars.SUPPORTS_PASSKEYS) {
+                passkeysRow = rowCount++;
+            }
+            if (currentPassword != null ? currentPassword.login_email_pattern != null : SharedConfig.hasEmailLogin) {
+                emailLoginRow = rowCount++;
+            } else {
+                emailLoginRow = -1;
+            }
+            autoDeleteMesages = rowCount++;
         } else {
-            emailLoginRow = -1;
+            securitySectionRow = rowCount++;
+            passwordRow = rowCount++;
+            autoDeleteMesages = rowCount++;
+            passcodeRow = rowCount++;
+            if (getMessagesController().config.settingsDisplayPasskeys.get() && Build.VERSION.SDK_INT >= 28 && BuildVars.SUPPORTS_PASSKEYS) {
+                passkeysRow = rowCount++;
+            }
+            if (currentPassword != null ? currentPassword.login_email_pattern != null : SharedConfig.hasEmailLogin) {
+                emailLoginRow = rowCount++;
+            } else {
+                emailLoginRow = -1;
+            }
+            blockedRow = rowCount++;
         }
-        blockedRow = rowCount++;
         if (currentPassword != null) {
             boolean hasEmail = currentPassword.login_email_pattern != null;
             if (SharedConfig.hasEmailLogin != hasEmail) {
@@ -744,28 +764,51 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                 SharedConfig.saveConfig();
             }
         }
-        sessionsRow = rowCount++;
+        if (!YkRow.IOS) {
+            sessionsRow = rowCount++;
+        }
         sessionsDetailRow = rowCount++;
 
         privacySectionRow = rowCount++;
-        phoneNumberRow = rowCount++;
-        lastSeenRow = rowCount++;
-        profilePhotoRow = rowCount++;
-        forwardsRow = rowCount++;
-        callsRow = rowCount++;
-        groupsDetailRow = -1;
-        if (!getMessagesController().premiumFeaturesBlocked() || getUserConfig().isPremium()) {
-            voicesRow = rowCount++;
-            noncontactsRow = rowCount++;
+        if (YkRow.IOS) {
+            phoneNumberRow = rowCount++;
+            lastSeenRow = rowCount++;
+            profilePhotoRow = rowCount++;
+            bioRow = rowCount++;
+            giftsRow = rowCount++;
+            birthdayRow = rowCount++;
+            musicRow = rowCount++;
+            forwardsRow = rowCount++;
+            callsRow = rowCount++;
+            groupsDetailRow = -1;
+            if (!getMessagesController().premiumFeaturesBlocked() || getUserConfig().isPremium()) {
+                voicesRow = rowCount++;
+                noncontactsRow = rowCount++;
+            } else {
+                voicesRow = -1;
+                noncontactsRow = -1;
+            }
+            groupsRow = rowCount++;
         } else {
-            voicesRow = -1;
-            noncontactsRow = -1;
+            phoneNumberRow = rowCount++;
+            lastSeenRow = rowCount++;
+            profilePhotoRow = rowCount++;
+            forwardsRow = rowCount++;
+            callsRow = rowCount++;
+            groupsDetailRow = -1;
+            if (!getMessagesController().premiumFeaturesBlocked() || getUserConfig().isPremium()) {
+                voicesRow = rowCount++;
+                noncontactsRow = rowCount++;
+            } else {
+                voicesRow = -1;
+                noncontactsRow = -1;
+            }
+            birthdayRow = rowCount++;
+            giftsRow = rowCount++;
+            bioRow = rowCount++;
+            musicRow = rowCount++;
+            groupsRow = rowCount++;
         }
-        birthdayRow = rowCount++;
-        giftsRow = rowCount++;
-        bioRow = rowCount++;
-        musicRow = rowCount++;
-        groupsRow = rowCount++;
         privacyShadowRow = rowCount++;
 
         if (getMessagesController().config.autoarchiveAvailable.get() || getUserConfig().isPremium()) {
@@ -1098,8 +1141,10 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     holder.itemView.setTag(position);
                     TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
                     textCell.setBetterLayout(true);
+                    textCell.setArrow(false);
                     if (position == webSessionsRow) {
                         textCell.setText(getString("WebSessionsTitle", R.string.WebSessionsTitle), false);
+                        textCell.setArrow(true);
                     } else if (position == phoneNumberRow) {
                         if (getContactsController().getLoadingPrivacyInfo(ContactsController.PRIVACY_RULES_TYPE_PHONE)) {
                             showLoading = true;
@@ -1253,7 +1298,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     } else if (position == groupsDetailRow) {
                         privacyCell.setText(getString("GroupsAndChannelsHelp", R.string.GroupsAndChannelsHelp));
                     } else if (position == sessionsDetailRow) {
-                        privacyCell.setText(getString("SessionsSettingsInfo", R.string.SessionsSettingsInfo));
+                        privacyCell.setText(getString(YkRow.IOS ? R.string.YkAutoDeleteInfo : R.string.SessionsSettingsInfo));
                     } else if (position == secretDetailRow) {
                         privacyCell.setText(getString("SecretWebPageInfo", R.string.SecretWebPageInfo));
                     } else if (position == botsDetailRow) {
@@ -1309,6 +1354,21 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                     loadingLen = 16;
                     value = null;
                     textCell2.setPrioritizeTitleOverValue(false);
+                    if (position == blockedRow) {
+                        textCell2.setSquareIcon(IconBackgroundColors.RED, R.drawable.yk_row_block);
+                    } else if (position == sessionsRow) {
+                        textCell2.setSquareIcon(IconBackgroundColors.BLUE, R.drawable.settings_devices);
+                    } else if (position == passcodeRow) {
+                        textCell2.setSquareIcon(IconBackgroundColors.GREEN, R.drawable.settings_privacy);
+                    } else if (position == passwordRow) {
+                        textCell2.setSquareIcon(IconBackgroundColors.ORANGE, R.drawable.yk_row_key);
+                    } else if (position == passkeysRow) {
+                        textCell2.setSquareIcon(IconBackgroundColors.BLUE_DEEP, R.drawable.msg2_permissions);
+                    } else if (position == emailLoginRow) {
+                        textCell2.setSquareIcon(IconBackgroundColors.BLUE_DEEP, R.drawable.msg2_email);
+                    } else {
+                        textCell2.setSquareIcon(IconBackgroundColors.PURPLE, R.drawable.yk_row_timer);
+                    }
                     if (position == autoDeleteMesages) {
                         int ttl = getUserConfig().getGlobalTTl();
                         if (ttl == -1) {
@@ -1318,7 +1378,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                         } else {
                             value = getString("PasswordOff", R.string.PasswordOff);
                         }
-                        textCell2.setTextAndValueAndIcon(getString("AutoDeleteMessages", R.string.AutoDeleteMessages), value, true, R.drawable.msg2_autodelete, true);
+                        textCell2.setTextAndValueAndIcon(getString("AutoDeleteMessages", R.string.AutoDeleteMessages), value, true, R.drawable.msg2_autodelete, !YkRow.IOS);
                     } else if (position == sessionsRow) {
                         String count = "";
                         if (devicesActivityPreload.getSessionsCount() == 0) {
@@ -1331,7 +1391,7 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
                             count = String.format(LocaleController.getInstance().getCurrentLocale(), "%d", devicesActivityPreload.getSessionsCount());
                         }
                         getMessagesController().lastKnownSessionsCount = devicesActivityPreload.getSessionsCount();
-                        textCell2.setTextAndValueAndIcon(getString(R.string.SessionsTitle), count, true, R.drawable.msg2_devices, false);
+                        textCell2.setTextAndValueAndIcon(getString(R.string.SessionsTitle), count, true, R.drawable.msg2_devices, YkRow.IOS);
                     } else if (position == emailLoginRow) {
                         CharSequence val = "";
                         if (currentPassword == null) {

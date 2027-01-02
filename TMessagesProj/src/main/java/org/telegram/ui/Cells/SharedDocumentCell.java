@@ -291,7 +291,7 @@ public class SharedDocumentCell extends FrameLayout implements Theme.Colorable, 
                 } else if (resId == R.drawable.files_music) {
                     backKey = Theme.key_chat_attachAudioBackground;
                     iconKey = Theme.key_chat_attachIcon;
-                } else if (resId == R.drawable.files_internal) {
+                } else if (resId == R.drawable.files_internal || resId == R.drawable.yk_files_scan) {
                     backKey = Theme.key_chat_attachGalleryBackground;
                     iconKey = Theme.key_chat_attachIcon;
                 } else {
