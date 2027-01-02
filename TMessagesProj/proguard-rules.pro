@@ -103,6 +103,14 @@
 -assumenosideeffects interface com.google.mediapipe.tasks.core.logging.TasksStatsLogger {
     void *(...);
 }
+# The library brings no rules of its own: its native part looks for classes and methods by name, protobuf for fields,
+# flogger for its backend. The logging package stays out, or the calls above would not be removed.
+-keep class !com.google.mediapipe.tasks.core.logging.**,com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { *; }
+-keep class com.google.common.flogger.** { *; }
+# The names of the recorder stay, so that the release build can be tried with pictures too.
+-keep class org.telegram.utils.recorder.round.** { *; }
 -dontwarn com.google.mediapipe.proto.**
 -dontwarn javax.lang.model.**
 -dontwarn autovalue.shaded.**
