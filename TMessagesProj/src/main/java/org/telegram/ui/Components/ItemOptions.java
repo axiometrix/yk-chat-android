@@ -1398,7 +1398,7 @@ public class ItemOptions {
                 .setColorProvider(colorProvider)
                 .setPadding(dp(8))
                 .setHasPadding(true)
-                .setRadius(dp(12)));
+                .setRadius(dp(org.telegram.ui.Components.YkRow.MENU_RADIUS)));
         }
         return this;
     }
@@ -1472,7 +1472,7 @@ public class ItemOptions {
     public void setupSelectors() {
         if (layout == null) return;
         // [NEWS-ADS] The first and last items' ripples round as the menu does (its glass radius when one is set).
-        final int r = menuGlassRadius > 0 ? Math.round(menuGlassRadius / AndroidUtilities.density) : 12;
+        final int r = menuGlassRadius > 0 ? Math.round(menuGlassRadius / AndroidUtilities.density) : org.telegram.ui.Components.YkRow.MENU_RADIUS;
 
         for (int j = 0; j < layout.getChildCount(); ++j) {
             View child = j == layout.getChildCount() - 1 ? lastLayout : layout.getChildAt(j);
@@ -1839,7 +1839,7 @@ public class ItemOptions {
             setGapBackgroundColor(Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider), 0.06f));
             bindGapBackgroundColor(ThemeBind.multAlpha(Theme.key_actionBarDefaultSubmenuItem, 0.06f));
             final BlurredBackgroundColorProvider glassColors = menuGlassColors != null ? menuGlassColors : BlurredBackgroundProviderImpl.scrimMenuBackground(resourcesProvider);
-            final int glassRadius = menuGlassRadius > 0 ? menuGlassRadius : dp(menuGlassColors != null ? 22 : 12);
+            final int glassRadius = menuGlassRadius > 0 ? menuGlassRadius : dp(menuGlassColors != null ? 22 : org.telegram.ui.Components.YkRow.MENU_RADIUS);
             BlurredBackgroundDrawable bg = new BlurredBackgroundDrawableViewFactory(scrimBlur3SourceBitmap)
                 .create(layout, true)
                 .setColorProvider(glassColors)

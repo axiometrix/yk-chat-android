@@ -888,7 +888,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(SettingCell.Factory.of(5, YkRow.RED, YkRow.RED, R.drawable.settings_sounds, getString(R.string.SettingsNotifications)));
             items.add(SettingCell.Factory.of(3, YkRow.GRAY, YkRow.GRAY, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity)));
             items.add(SettingCell.Factory.of(6, YkRow.GREEN, YkRow.GREEN, R.drawable.settings_data, getString(R.string.SettingsData)));
-            items.add(SettingCell.Factory.of(2, YkRow.LIGHT_BLUE, YkRow.LIGHT_BLUE, R.drawable.yk_row_appearance, getString(R.string.SettingsChat)));
+            items.add(SettingCell.Factory.of(2, YkRow.LIGHT_BLUE, YkRow.LIGHT_BLUE, R.drawable.yk_row_appearance, getString(R.string.YkAppearance)));
             items.add(SettingCell.Factory.of(9, YkRow.ORANGE, YkRow.ORANGE, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), null, getString(LiteMode.isPowerSaverApplied() ? R.string.PasswordOn : R.string.PasswordOff)));
             items.add(SettingCell.Factory.of(10, YkRow.PURPLE, YkRow.PURPLE, R.drawable.settings_language, getString(R.string.SettingsLanguage), null, LocaleController.getCurrentLanguageName()));
             items.add(UItem.asShadow(null));

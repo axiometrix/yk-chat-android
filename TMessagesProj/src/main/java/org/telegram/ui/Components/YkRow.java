@@ -20,6 +20,8 @@ public final class YkRow {
     /** The lines between rows end before the edge of their card, in dp. */
     public static final int DIVIDER_END = 16;
     public static final float SECTION_RADIUS = 24;
+    /** The corners of the menus of glass. */
+    public static final int MENU_RADIUS = IOS ? 22 : 12;
 
     public static final int RED = 0xFFFF453A;
     public static final int PINK = 0xFFFF2D55;

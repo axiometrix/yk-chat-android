@@ -7481,7 +7481,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 showArchiveHelp();
             }
         }
-        if (canShowStoryHint && !storyHintShown && storyHint != null && storiesEnabled && hasStoryHintAudience()) {
+        if (canShowStoryHint && composeItem == null && !storyHintShown && storyHint != null && storiesEnabled && hasStoryHintAudience()) {
             storyHintShown = true;
             canShowStoryHint = false;
             storyHint.show();
@@ -9008,7 +9008,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final boolean storiesEnabled = getMessagesController().storiesEnabled();
         if (this.storiesEnabled != storiesEnabled) {
             updateFloatingButtonOffset();
-            if (!this.storiesEnabled && storiesEnabled && storyHint != null && hasStoryHintAudience()) {
+            if (!this.storiesEnabled && storiesEnabled && composeItem == null && storyHint != null && hasStoryHintAudience()) {
                 storyHint.show();
             }
             this.storiesEnabled = storiesEnabled;
@@ -14247,7 +14247,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (searchItem != null && actionBar != null && !actionBar.isSearchFieldVisible() && !searching) {
             if (hasMainTabs && YkGel.isEnabled()) {
                 setSearchAtBottom(true);
-                YkGel.grow(fragmentSearchField, this::searchFieldPieces);
+                final YkGel.Style style = new YkGel.Style();
+                style.pace = 1.3f;
+                YkGel.grow(fragmentSearchField, this::searchFieldPieces, style);
             }
             searchItem.callOnClick();
         }

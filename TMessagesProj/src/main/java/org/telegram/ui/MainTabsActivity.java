@@ -66,6 +66,7 @@ import org.telegram.ui.ActionBar.EdgeToEdgeSupportMode;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ActionBar.ThemeDescription;
+import org.telegram.utils.glass.YkGel;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
@@ -128,10 +129,42 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             AndroidUtilities.runOnUIThread(() -> {
                 if (dialogsActivity != null) {
                     dialogsActivity.ykOpenSearch();
+                    closeTabsIntoSearch();
                 }
             }, 350);
         } else if (dialogsActivity != null) {
             dialogsActivity.ykOpenSearch();
+            closeTabsIntoSearch();
+        }
+    }
+
+    /** YK Chat: the bar runs into the round button, and the field of the search comes out of it. */
+    private void closeTabsIntoSearch() {
+        if (!YkGel.isEnabled() || tabsView == null || tabsViewWrapper == null || animatorTabsVisible.getValue()) {
+            return;
+        }
+        YkGel.shrink(tabsView, pieces -> {
+            final YkGel.Piece piece = pieces[0];
+            final int edge = dp(DialogsActivity.MAIN_TABS_MARGIN);
+            piece.shape.set(edge, edge, tabsView.getWidth() - edge, tabsView.getHeight() - edge);
+            piece.radius = piece.shape.height() / 2f;
+            piece.from.set(piece.shape);
+            piece.from.left = piece.from.right - piece.shape.height();
+            return 1;
+        }, () -> {
+            tabsViewWrapper.setVisibility(View.INVISIBLE);
+            tabsView.setRenderEffect(null);
+        });
+        tabsViewWrapper.animate().cancel();
+        tabsViewWrapper.animate().alpha(0).setStartDelay(60).setDuration(130).start();
+    }
+
+    private void showTabsAgain() {
+        if (tabsViewWrapper != null && (tabsViewWrapper.getAlpha() < 1 || tabsViewWrapper.getVisibility() != View.VISIBLE)) {
+            tabsViewWrapper.animate().cancel();
+            YkGel.stop(tabsView);
+            tabsViewWrapper.setAlpha(1);
+            tabsViewWrapper.setVisibility(View.VISIBLE);
         }
     }
 
@@ -1116,6 +1149,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final int hiddenY = normalY + dp(40);
 
         final float factor = animatorTabsVisible.getFloatValue();
+        if (animatorTabsVisible.getValue() || factor <= 0) {
+            showTabsAgain();
+        }
         final float scale = lerp(0.85f, 1f, factor);
 
         tabsViewWrapper.setTranslationY(lerp(hiddenY, normalY, factor));

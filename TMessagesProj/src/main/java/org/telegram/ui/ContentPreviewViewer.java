@@ -555,7 +555,7 @@ public class ContentPreviewViewer {
             ActionBarPopupWindow.ActionBarPopupWindowLayout previewMenu = new ActionBarPopupWindow.ActionBarPopupWindowLayout(containerView.getContext(), R.drawable.popup_fixed_alert4, resourcesProvider, flags);
             previewMenu.setBackground(scrimBlur3Factory.create(previewMenu, true)
                 .setColorProvider(BlurredBackgroundProviderImpl.scrimMenuBackground(resourcesProvider))
-                .setRadius(dp(12))
+                .setRadius(dp(org.telegram.ui.Components.YkRow.MENU_RADIUS))
                 .setPadding(dp(8))
                 .setHasPadding(true));
 

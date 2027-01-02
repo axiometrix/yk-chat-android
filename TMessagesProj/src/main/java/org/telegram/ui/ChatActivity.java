@@ -9181,6 +9181,15 @@ public class ChatActivity extends BaseFragment implements
             .setColorProvider(BlurredBackgroundProviderImpl.topPanelChatActivity(themeDelegate))
             .setRadius(dp(18))
             .setPadding(dp(7)));
+        final android.graphics.Rect titleGlass = new android.graphics.Rect();
+        topPanelLayout.setDropSource(rect -> {
+            if (actionBar == null || !actionBar.getCenterGlassRect(titleGlass)) {
+                return false;
+            }
+            rect.set(titleGlass);
+            rect.offset(actionBar.getX() - topPanelLayout.getX(), actionBar.getY() - topPanelLayout.getY());
+            return true;
+        });
 
         if (chatMode == MODE_SEARCH) {
             animatorSearchResultAsListVisibility.setValue(true, false);
@@ -33279,7 +33288,7 @@ public class ChatActivity extends BaseFragment implements
 
             popupLayout.setBackground(scrimBlur3Factory.create(popupLayout, true)
                 .setColorProvider(BlurredBackgroundProviderImpl.messageMenuBackground(resourceProvider))
-                .setRadius(dp(12))
+                .setRadius(dp(org.telegram.ui.Components.YkRow.MENU_RADIUS))
                 .setPadding(dp(8)));
 
             boolean addGap = false;
@@ -47489,10 +47498,10 @@ public class ChatActivity extends BaseFragment implements
             }
 
             scrimPopupContainerLayout.setClipToOutline(true);
-            scrimPopupContainerLayout.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(dp(8), dp(12)));
+            scrimPopupContainerLayout.setOutlineProvider(ViewOutlineProviderImpl.boundsWithPaddingRoundRect(dp(8), dp(org.telegram.ui.Components.YkRow.MENU_RADIUS)));
             scrimPopupContainerLayout.setBackground(scrimBlur3Factory.create(scrimPopupContainerLayout, true)
                 .setColorProvider(BlurredBackgroundProviderImpl.scrimMenuBackground(resourceProvider))
-                .setRadius(dp(12))
+                .setRadius(dp(org.telegram.ui.Components.YkRow.MENU_RADIUS))
                 .setPadding(dp(8))
                 .setHasPadding(true));
 

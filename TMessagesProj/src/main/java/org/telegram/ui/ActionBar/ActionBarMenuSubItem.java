@@ -54,7 +54,7 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
     private android.graphics.ColorFilter appliedIconFilter;
     private Drawable appliedSelectorBackground;
 
-    int selectorRad = 12;
+    int selectorRad = org.telegram.ui.Components.YkRow.MENU_RADIUS;
     boolean top;
     boolean bottom;
 

@@ -500,7 +500,7 @@ public class ActionBarMenuItem extends FrameLayout {
         if (subMenuFactory != null) {
             popupLayout.setBackground(subMenuFactory.create(popupLayout, true)
                     .setColorProvider(subMenuProvider)
-                    .setRadius(dp(12))
+                    .setRadius(dp(org.telegram.ui.Components.YkRow.MENU_RADIUS))
                     .setPadding(dp(8)));
         }
 
@@ -840,7 +840,7 @@ public class ActionBarMenuItem extends FrameLayout {
         if (popupLayout != null && subMenuFactory != null) {
             popupLayout.setBackground(subMenuFactory.create(popupLayout, true)
                     .setColorProvider(subMenuProvider)
-                    .setRadius(dp(12))
+                    .setRadius(dp(org.telegram.ui.Components.YkRow.MENU_RADIUS))
                     .setPadding(dp(8)));
         }
     }
@@ -989,7 +989,7 @@ public class ActionBarMenuItem extends FrameLayout {
                 if (subMenuFactory != null) {
                     frameLayout.setBackground(subMenuFactory.create(popupLayout, true)
                         .setColorProvider(subMenuProvider)
-                        .setRadius(dp(12))
+                        .setRadius(dp(org.telegram.ui.Components.YkRow.MENU_RADIUS))
                         .setPadding(dp(8))
                         .setHasPadding(true));
                 } else {

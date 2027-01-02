@@ -62,17 +62,31 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
 
     private boolean dripped;
 
+    public interface DropSource {
+        /** The glass over the panels in this view's coordinates, false if there is none. */
+        boolean get(RectF rect);
+    }
+
+    private DropSource dropSource;
+
+    public void setDropSource(DropSource source) {
+        dropSource = source;
+    }
+
     /** YK Chat: the first panel under the title comes out of it as a drop. */
     private void drip() {
         final YkGel.Style style = new YkGel.Style();
         style.pace = 1.45f;
-        final float half = Math.min(dp(90), getWidth() / 4f), middle = getWidth() / 2f;
-        style.magnet.set(middle - half, -dp(40), middle + half, dp(1));
+        if (dropSource == null || !dropSource.get(style.magnet)) {
+            return;
+        }
+        final RectF from = new RectF(style.magnet);
+        from.inset(from.width() * .08f, from.height() * .1f);
         YkGel.grow(this, pieces -> {
             final YkGel.Piece piece = pieces[0];
             piece.shape.set(clipRectF);
             piece.radius = dp(18);
-            piece.from.set(middle - half * .8f, -dp(20), middle + half * .8f, dp(4));
+            piece.from.set(from);
             return clipRectF.height() < 2 ? 0 : 1;
         }, style);
     }

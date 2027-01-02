@@ -549,7 +549,7 @@ public class ActionBarPopupWindow extends PopupWindow {
                         } else {
                             path.rewind();
                         }
-                        path.addRoundRect(AndroidUtilities.rectTmp, dp(12), dp(12), Path.Direction.CW);
+                        path.addRoundRect(AndroidUtilities.rectTmp, getGlassRadius(), getGlassRadius(), Path.Direction.CW);
                         canvas.clipPath(path);
                         for (int i = 0; i < linearLayout.getChildCount(); i++) {
                             if (linearLayout.getChildAt(i) instanceof GapView && linearLayout.getChildAt(i).getVisibility() == View.VISIBLE) {
@@ -737,7 +737,11 @@ public class ActionBarPopupWindow extends PopupWindow {
             shape.top += bgPaddings.top;
             shape.right = Math.max(shape.left + 2, shape.right - bgPaddings.right);
             shape.bottom = Math.max(shape.top + 2, shape.bottom - bgPaddings.bottom);
-            return dp(12);
+            return getGlassRadius();
+        }
+
+        public int getGlassRadius() {
+            return dp(backgroundDrawable instanceof org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable ? org.telegram.ui.Components.YkRow.MENU_RADIUS : 12);
         }
 
         public void setReactionsTransitionProgress(float transitionEnterProgress) {
