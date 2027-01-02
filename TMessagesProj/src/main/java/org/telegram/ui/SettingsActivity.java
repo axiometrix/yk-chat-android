@@ -107,6 +107,7 @@ import org.telegram.ui.ActionBar.SimpleTextView;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.SettingsSearchCell;
+import org.telegram.ui.Components.Premium.LimitReachedBottomSheet;
 import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
@@ -1033,14 +1034,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new ChangeUsernameActivity());
                 break;
             case 36: {
-                Integer free = null;
+                int freeAccounts = UserConfig.hasPremiumOnAccounts() ? 0 : UserConfig.MAX_ACCOUNT_DEFAULT_COUNT - UserConfig.MAX_ACCOUNT_COUNT;
+                int free = -1;
                 for (int a = UserConfig.MAX_ACCOUNT_COUNT - 1; a >= 0; a--) {
                     if (!UserConfig.getInstance(a).isClientActivated()) {
+                        freeAccounts++;
                         free = a;
                     }
                 }
-                if (free != null) {
+                if (freeAccounts > 0 && free >= 0) {
                     presentFragment(new LoginActivity(free));
+                } else if (!UserConfig.hasPremiumOnAccounts()) {
+                    showDialog(new LimitReachedBottomSheet(this, getContext(), LimitReachedBottomSheet.TYPE_ACCOUNTS, currentAccount, null));
                 }
                 break;
             }

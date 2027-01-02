@@ -28,11 +28,11 @@ half4 main(float2 at) {
 
   float2 middle = float2(clamp(p.x, -(lens.z - r), lens.z - r), 0.0);
   float2 dir = normalize(p - middle + 0.0001);
-  float rim = 11.0 * unit;
+  float rim = 9.0 * unit;
   float depth = clamp(1.0 + d / rim, 0.0, 1.0);
   float bent = depth * depth * depth * power;
   float2 from = lens.xy + p * (1.0 - 0.13 * power);
-  float2 push = dir * bent * rim * 0.9;
+  float2 push = dir * bent * rim * 0.5;
 
   half4 color = img.eval(from - push);
   color.r = img.eval(from - push * 1.18).r;
