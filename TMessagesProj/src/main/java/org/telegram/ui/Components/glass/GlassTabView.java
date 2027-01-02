@@ -457,13 +457,14 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         if (lastIsSelected != isSelected) {
             lastIsSelected = isSelected;
             if (isSelected) {
+                // YK Chat: the end first. setCurrentFrame already sends the frame to the decoder, which would stop at the old end
                 drawable.setPlayInDirectionOfCustomEndFrame(false);
-                drawable.setCurrentFrame(0);
                 drawable.setCustomEndFrame(drawable.getFramesCount());
+                drawable.setCurrentFrame(0);
             } else {
                 drawable.setPlayInDirectionOfCustomEndFrame(true);
-                drawable.setCurrentFrame(drawable.getFramesCount());
                 drawable.setCustomEndFrame(0);
+                drawable.setCurrentFrame(drawable.getFramesCount());
             }
             imageView.playAnimation();
         }
