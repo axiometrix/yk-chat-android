@@ -14256,7 +14256,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_itemSearchVisibility() {
-        final float factor0 = isSupportSearch() ? 1 : 0;
+        // YK Chat: the round button of the bottom bar opens the search, a second one would leave no room for the title
+        final float factor0 = isSupportSearch() && !(composeItem != null && hasMainTabs && !AndroidUtilities.isTablet()) ? 1 : 0;
         final float factor1 = animatorSearchButtonVisible.getFloatValue();
         final float factor2 = 1f - getRightSlidingProgress();
         final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();

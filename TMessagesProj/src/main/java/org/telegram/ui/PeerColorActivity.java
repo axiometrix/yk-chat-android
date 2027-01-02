@@ -101,6 +101,7 @@ import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.ThemePreviewMessagesCell;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.Components.AnimatedColor;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedEmojiSpan;
@@ -2321,6 +2322,9 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
         private final Theme.ResourcesProvider resourcesProvider;
 
         private final Drawable drawable;
+        /** YK Chat: the coloured tile under the icon, as on the rows around it */
+        private final SettingsActivity.SettingCell.Background tile;
+        private final int textLeft;
         private final Text buttonText;
         private LevelLock lock;
 
@@ -2342,8 +2346,17 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
             this.isGroup = isChannelOrGroup && !ChatObject.isChannelAndNotMegaGroup(chat);
             this.resourcesProvider = resourcesProvider;
 
-            drawable = context.getResources().getDrawable(R.drawable.menu_edit_appearance).mutate();
-            ThemeBind.drawableColorFilter(this, drawable, Theme.key_windowBackgroundWhiteBlueText4, resourcesProvider, PorterDuff.Mode.SRC_IN);
+            if (YkRow.IOS && isChannelOrGroup) {
+                tile = new SettingsActivity.SettingCell.Background();
+                tile.setColor(YkRow.LIGHT_BLUE, YkRow.LIGHT_BLUE);
+                textLeft = 65;
+                drawable = context.getResources().getDrawable(R.drawable.yk_row_appearance).mutate();
+            } else {
+                tile = null;
+                textLeft = 64 + 7;
+                drawable = context.getResources().getDrawable(R.drawable.menu_edit_appearance).mutate();
+                ThemeBind.drawableColorFilter(this, drawable, Theme.key_windowBackgroundWhiteBlueText4, resourcesProvider, PorterDuff.Mode.SRC_IN);
+            }
             CharSequence button = getString(isChannelOrGroup ? (isGroup ? R.string.ChangeGroupAppearance : R.string.ChangeChannelNameColor2) : R.string.ChangeUserNameColor);
             if (isChannelOrGroup && !isGroup && MessagesController.getInstance(currentAccount).getMainSettings().getInt("boostingappearance", 0) < 3) {
                 int minlvl = Integer.MAX_VALUE, maxlvl = 0;
@@ -2385,7 +2398,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
         /** also called on every theme update (Theme.Colorable) */
         @Override
         public void updateColors() {
-            final int iconColor = Theme.getColor(isChannelOrGroup ? Theme.key_windowBackgroundWhiteGrayIcon : Theme.key_windowBackgroundWhiteBlueText4, resourcesProvider);
+            final int iconColor = tile != null ? 0xFFFFFFFF : Theme.getColor(isChannelOrGroup ? Theme.key_windowBackgroundWhiteGrayIcon : Theme.key_windowBackgroundWhiteBlueText4, resourcesProvider);
             if (!drawableColorSet || drawableColor != iconColor) {
                 drawableColorSet = true;
                 drawableColor = iconColor;
@@ -2531,10 +2544,18 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
 
         @Override
         protected void dispatchDraw(Canvas canvas) {
+            if (tile != null) {
+                final int cx = rtl(dp(32)), cy = getMeasuredHeight() / 2;
+                tile.setBounds(cx - dp(14), cy - dp(14), cx + dp(14), cy + dp(14));
+                tile.setDrawBorder(resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark());
+                tile.draw(canvas);
+                YkRow.drawArrow(canvas, this, resourcesProvider);
+            }
+            final int end = dp(tile != null ? YkRow.ARROW : 0);
             DrawableUtils.setBounds(drawable, rtl(dp(64) / 2), getMeasuredHeight() / 2f, Gravity.CENTER);
             drawable.draw(canvas);
             buttonText.ellipsize(getMeasuredWidth() - dp(64 + 7 + 100) - (lock != null ? lock.getIntrinsicWidth() + dp(8) : 0));
-            float textX = LocaleController.isRTL ? getMeasuredWidth() - buttonText.getWidth() - dp(64 + 7) : dp(64 + 7);
+            float textX = LocaleController.isRTL ? getMeasuredWidth() - buttonText.getWidth() - dp(textLeft) : dp(textLeft);
             buttonText.draw(canvas, textX, getMeasuredHeight() / 2f);
             if (lock != null) {
                 int x = (int) (textX + buttonText.getWidth() + dp(6));
@@ -2543,13 +2564,13 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
             }
 
             if (isGroup && color2Drawable != null) {
-                int x = LocaleController.isRTL ? dp(24 + 16 + 18) : getMeasuredWidth() - dp(24);
+                int x = LocaleController.isRTL ? dp(24 + 16 + 18) + end : getMeasuredWidth() - dp(24) - end;
                 color2Drawable.setBounds(x - dp(11), (getMeasuredHeight() - dp(11)) / 2, x, (getMeasuredHeight() + dp(11)) / 2);
                 color2Drawable.stroke(dpf2(3), Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
                 color2Drawable.draw(canvas);
             } else if (color1Drawable != null && color2Drawable != null) {
 
-                int x = LocaleController.isRTL ? dp(24 + 16 + 18) : getMeasuredWidth() - dp(24);
+                int x = LocaleController.isRTL ? dp(24 + 16 + 18) + end : getMeasuredWidth() - dp(24) - end;
                 color2Drawable.setBounds(x - dp(11), (getMeasuredHeight() - dp(11)) / 2, x, (getMeasuredHeight() + dp(11)) / 2);
                 color2Drawable.stroke(dpf2(3), Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
                 color2Drawable.draw(canvas);
@@ -2560,20 +2581,20 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                 color1Drawable.draw(canvas);
 
             } else if (userText != null && !isGroup) {
-                final int maxWidth = (int) (getMeasuredWidth() - dp(64 + 7 + 15 + 9 + 9 + 12) - Math.min(buttonText.getWidth() + (lock == null ? 0 : lock.getIntrinsicWidth() + dp(6 + 6)), getMeasuredWidth() - dp(64 + 100)));
+                final int maxWidth = (int) (getMeasuredWidth() - dp(64 + 7 + 15 + 9 + 9 + 12) - end - Math.min(buttonText.getWidth() + (lock == null ? 0 : lock.getIntrinsicWidth() + dp(6 + 6)), getMeasuredWidth() - dp(64 + 100)));
                 final int w = (int) Math.min(userText.getWidth(), maxWidth);
 
                 AndroidUtilities.rectTmp.set(
-                        LocaleController.isRTL ? dp(15) : getMeasuredWidth() - dp(15 + 9 + 9) - w,
+                        LocaleController.isRTL ? dp(15) + end : getMeasuredWidth() - dp(15 + 9 + 9) - w - end,
                         (getMeasuredHeight() - dp(22)) / 2f,
-                        LocaleController.isRTL ? dp(15 + 9 + 9) + w : getMeasuredWidth() - dp(15),
+                        LocaleController.isRTL ? dp(15 + 9 + 9) + w + end : getMeasuredWidth() - dp(15) - end,
                         (getMeasuredHeight() + dp(22)) / 2f
                 );
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(12), dp(12), userTextBackgroundPaint);
 
                 userText
                         .ellipsize(maxWidth)
-                        .draw(canvas, LocaleController.isRTL ? dp(15 + 9) : getMeasuredWidth() - dp(15 + 9) - w, getMeasuredHeight() / 2f);
+                        .draw(canvas, LocaleController.isRTL ? dp(15 + 9) + end : getMeasuredWidth() - dp(15 + 9) - w - end, getMeasuredHeight() / 2f);
             }
 
             if (needDivider) {
@@ -2581,7 +2602,8 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                 if (paint == null) {
                     paint = Theme.dividerPaint;
                 }
-                canvas.drawLine(LocaleController.isRTL ? 0 : AndroidUtilities.dp(64 + 7), getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? AndroidUtilities.dp(64 + 7) : 0), getMeasuredHeight() - 1, paint);
+                final int dividerEnd = tile != null ? YkRow.dividerEnd() : 0;
+                canvas.drawLine(LocaleController.isRTL ? dividerEnd : dp(textLeft), getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? dp(textLeft) : dividerEnd), getMeasuredHeight() - 1, paint);
             }
         }
     }
