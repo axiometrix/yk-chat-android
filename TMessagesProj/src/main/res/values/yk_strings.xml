@@ -118,7 +118,9 @@
     <string name="YkChannelJoin">Qoʻshilish</string>
     <string name="YkChannelJoined">Kanalga qoʻshildingiz, rahmat!</string>
     <string name="YkChannelRow">Kanalimiz</string>
-    <string name="YkChannelRowInfo">YK Chat yangiliklari shu kanalda.</string>
+    <string name="YkChannelRowInfo">YK Chat yangiliklari shu kanalda. Doʻstingizga ilovani yuklab olish havolasi yuboriladi.</string>
+    <string name="YkShareRow">Doʻstlarga ulashish</string>
+    <string name="YkInviteText">Men YK Chatda yozishyapman. Telegram hisobing bilan kirsang boʻldi, hamma chatlaring shu yerda chiqadi. Android uchun yuklab ol: %1$s</string>
     <string name="YkModStatistics">Statistika</string>
     <string name="YkModStatisticsSend">Anonim statistika yuborish</string>
     <string name="YkModStatisticsInfo">Ilova nechta telefonda ishlatilayotganini sanash uchun. Google Firebase’ga faqat ilova ochilgani, versiyasi, telefon modeli, tili va mamlakat boradi. Ism, raqam, chat va xabarlar yuborilmaydi.</string>

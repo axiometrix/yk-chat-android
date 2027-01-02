@@ -32,6 +32,9 @@ public final class YkUpdater {
     /** The workflow that builds the APK puts the files there. */
     private static String releases = "https://github.com/axiometrix/yk-chat-android/releases/";
 
+    /** The newest APK, for friends who do not have the app yet. */
+    public static final String DOWNLOAD = "https://github.com/axiometrix/yk-chat-android/releases/latest/download/YKChat.apk";
+
     /** Telegram's own sources: their version is the one that YK Chat gets next. */
     private static final String OFFICIAL_VERSION = "https://raw.githubusercontent.com/DrKLO/Telegram/master/gradle.properties";
     private static final Pattern OFFICIAL_VERSION_NAME = Pattern.compile("^APP_VERSION_NAME=([0-9.]{1,20})\\s*$", Pattern.MULTILINE);

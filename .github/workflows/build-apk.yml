@@ -61,6 +61,10 @@ jobs:
           ! grep '^application-debuggable' badging
       - name: Publish as an update
         run: .github/scripts/publish-apk.sh
+      - name: Tell the channel
+        env:
+          YK_BOT_TOKEN: ${{ secrets.YK_BOT_TOKEN }}
+        run: .github/scripts/channel-post.sh
 
   apk:
     if: ${{ !inputs.from_run }}
@@ -208,3 +212,10 @@ jobs:
           BUILD: ${{ github.run_number }}
           SHA: ${{ github.sha }}
         run: .github/scripts/publish-apk.sh
+
+      - name: Tell the channel
+        if: inputs.publish && env.YK_TYPE == 'release'
+        env:
+          YK_BOT_TOKEN: ${{ secrets.YK_BOT_TOKEN }}
+          BUILD: ${{ github.run_number }}
+        run: .github/scripts/channel-post.sh

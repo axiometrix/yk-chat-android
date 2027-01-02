@@ -24,6 +24,7 @@ import org.telegram.ui.Cells.YkThemesCell;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.ShareAlert;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
@@ -51,6 +52,7 @@ public class YkModSettingsActivity extends UniversalFragment {
     private static final int ID_LOCK_PIN = 1004;
     private static final int ID_YEAR = 1005;
     private static final int ID_CHANNEL = 1006;
+    private static final int ID_SHARE = 1007;
 
     private static final BooleanSetting[] SETTINGS = {
         YkSettings.timeWithSeconds,
@@ -211,6 +213,7 @@ public class YkModSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YkModNetworkInfo)));
 
         items.add(UItem.asButton(ID_CHANNEL, R.drawable.msg_channel, getString(R.string.YkChannelRow), "@" + YkChannel.USERNAME));
+        items.add(UItem.asButton(ID_SHARE, R.drawable.msg_share, getString(R.string.YkShareRow)));
         items.add(UItem.asShadow(getString(R.string.YkChannelRowInfo)));
 
         items.add(UItem.asHeader(getString(R.string.YkModStatistics)));
@@ -268,6 +271,11 @@ public class YkModSettingsActivity extends UniversalFragment {
         }
         if (item.id == ID_CHANNEL) {
             getMessagesController().openByUserName(YkChannel.USERNAME, this, 1);
+            return;
+        }
+        if (item.id == ID_SHARE) {
+            final String text = getContactsController().getInviteText(0);
+            showDialog(ShareAlert.createShareAlert(getParentActivity(), null, text, false, text, false));
             return;
         }
         if (item.id == ID_LOCK_FOLDER) {
