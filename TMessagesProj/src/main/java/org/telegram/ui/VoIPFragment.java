@@ -1057,14 +1057,14 @@ public class VoIPFragment implements
         frameLayout.addView(hideEmojiLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 0));
         frameLayout.addView(emojiRationalLayout, LayoutHelper.createFrame(304, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 118, 0, 0));
         frameLayout.addView(emojiLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 0));
-        frameLayout.addView(endCloseLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 52, Gravity.RIGHT, 0, 0, 0, 0));
+        frameLayout.addView(endCloseLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE, Gravity.RIGHT, 0, 0, 0, 0));
         frameLayout.addView(rateCallLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT, 0, 380, 0, 0));
 
         buttonsLayout = new VoIPButtonsLayout(context);
         bottomSpeakerBtn = new VoIpSwitchLayout(context, backgroundProvider);
         bottomVideoBtn = new VoIpSwitchLayout(context, backgroundProvider);
         bottomMuteBtn = new VoIpSwitchLayout(context, backgroundProvider);
-        bottomEndCallBtn = new VoIPToggleButton(context, 52f) {
+        bottomEndCallBtn = new VoIPToggleButton(context, VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE) {
             @Override
             protected void dispatchSetPressed(boolean pressed) {
                 super.dispatchSetPressed(pressed);
@@ -1849,7 +1849,7 @@ public class VoIPFragment implements
                         int[] locEndCall = new int[2];
                         int w = AndroidUtilities.displaySize.x;
                         bottomEndCallBtn.getLocationOnScreen(locEndCall);
-                        int marginCloseBtn = w - locEndCall[0] - (((bottomEndCallBtn.getMeasuredWidth() - AndroidUtilities.dp(52)) / 2)) - AndroidUtilities.dp(52);
+                        int marginCloseBtn = w - locEndCall[0] - (((bottomEndCallBtn.getMeasuredWidth() - AndroidUtilities.dp(VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE)) / 2)) - AndroidUtilities.dp(VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE);
                         ViewGroup.MarginLayoutParams lpCloseBtn = (ViewGroup.MarginLayoutParams) endCloseLayout.getLayoutParams();
                         lpCloseBtn.rightMargin = marginCloseBtn;
                         lpCloseBtn.leftMargin = marginCloseBtn;

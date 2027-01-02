@@ -43,7 +43,7 @@ public class EndCloseLayout extends FrameLayout {
         super(context);
         setWillNotDraw(false);
         endCloseView = new EndCloseView(context);
-        this.addView(endCloseView, LayoutHelper.createFrame(52, 52, Gravity.RIGHT));
+        this.addView(endCloseView, LayoutHelper.createFrame(VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE, VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE, Gravity.RIGHT));
 
         transitionSet = new TransitionSet();
         transitionSet.setOrdering(TransitionSet.ORDERING_TOGETHER);
@@ -167,7 +167,7 @@ public class EndCloseLayout extends FrameLayout {
         private final Drawable callDeclineDrawable;
         private final String closeText;
         public int backColor = 0xFFf4606c;
-        public int round = AndroidUtilities.dp(26);
+        public int round = AndroidUtilities.dp(VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE / 2f);
         public int callDeclineAlpha = 255;
         public int closeTextAlpha = 0;
 

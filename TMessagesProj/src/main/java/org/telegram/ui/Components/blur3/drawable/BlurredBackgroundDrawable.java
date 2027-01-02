@@ -3,6 +3,7 @@ package org.telegram.ui.Components.blur3.drawable;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
+import android.graphics.LinearGradient;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
@@ -28,6 +29,9 @@ import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 
+import org.telegram.utils.settings.YkSettings;
+import org.telegram.ui.Components.YkRow;
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.utils.RadiiUtils;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.Blur3HashImpl;
@@ -976,7 +980,37 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             final GlassSource unwrapped = unwrap(source);
             final int sourceColor = Color.alpha(backgroundColor) != 255 && unwrapped instanceof GlassSourceColor
                 ? ((GlassSourceColor) unwrapped).getColor() : 0;
-            drawFill(canvas, ColorUtils.compositeColors(backgroundColor, sourceColor));
+            final int fillColor = ColorUtils.compositeColors(backgroundColor, sourceColor);
+            if (YkRow.IOS && YkSettings.glassDrops.get() && !getGlassSettings().isBlurEnabled && Color.alpha(fillColor) == 255 && !boundProps.hasArrow()) {
+                drawLight(canvas, fillColor);
+            } else {
+                drawFill(canvas, fillColor);
+            }
+        }
+
+        private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Matrix sheenMatrix = new Matrix();
+        private LinearGradient sheen;
+        private boolean sheenOfDark;
+
+        /** Phones without the blur: a fill one can slightly see through and a sheen from above, no capture at all. */
+        private void drawLight(Canvas canvas, int fillColor) {
+            drawFill(canvas, ColorUtils.setAlphaComponent(fillColor, 0xe0));
+            final boolean dark = AndroidUtilities.computePerceivedBrightness(fillColor) < 0.5f;
+            if (sheen == null || sheenOfDark != dark) {
+                sheenOfDark = dark;
+                sheen = new LinearGradient(0, 0, 0, 1, dark
+                    ? new int[]{0x26ffffff, 0x0affffff, 0x00ffffff, 0x12ffffff}
+                    : new int[]{0x99ffffff, 0x26ffffff, 0x0a000000, 0x40ffffff},
+                    new float[]{0, 0.4f, 0.7f, 1}, Shader.TileMode.CLAMP);
+                sheenPaint.setShader(sheen);
+            }
+            final Rect b = boundProps.boundsWithPadding;
+            sheenMatrix.setScale(1, b.height());
+            sheenMatrix.postTranslate(0, b.top);
+            sheen.setLocalMatrix(sheenMatrix);
+            sheenPaint.setAlpha(getAlpha());
+            boundProps.draw(canvas, sheenPaint);
         }
 
         /** The fill (may be transparent: the shadow alone) in the shape. */

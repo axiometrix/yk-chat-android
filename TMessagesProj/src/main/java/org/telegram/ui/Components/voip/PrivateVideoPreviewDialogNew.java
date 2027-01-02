@@ -525,7 +525,7 @@ public abstract class PrivateVideoPreviewDialogNew extends FrameLayout implement
             int maxHeight = AndroidUtilities.displaySize.y + AndroidUtilities.statusBarHeight + AndroidUtilities.navigationBarHeight;
             float rounded = AndroidUtilities.dp(28) - (AndroidUtilities.dp(28) * openProgress1);
             clipPath.reset();
-            clipPath.addCircle(startLocationX + AndroidUtilities.dp(33.5f), startLocationY + AndroidUtilities.dp(26.6f), AndroidUtilities.dp(26), Path.Direction.CW);
+            clipPath.addCircle(startLocationX + AndroidUtilities.dp(33.5f), startLocationY + AndroidUtilities.dp(VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE / 2f + 0.6f), AndroidUtilities.dp(VoIpSwitchLayout.VoIpButtonView.ITEM_SIZE / 2f), Path.Direction.CW);
             int minWidth = AndroidUtilities.dp(52);
             int minHeight = AndroidUtilities.dp(52);
             int width = AndroidUtilities.lerp(minWidth, maxWidth, openProgress1);

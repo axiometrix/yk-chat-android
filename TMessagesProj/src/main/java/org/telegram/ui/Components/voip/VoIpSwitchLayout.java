@@ -253,7 +253,8 @@ public class VoIpSwitchLayout extends FrameLayout {
     }
 
     public static class VoIpButtonView extends View {
-        private static final int ITEM_SIZE = 52;
+        /** 56 in the iOS look, as its call buttons */
+        public static final int ITEM_SIZE = org.telegram.ui.Components.YkRow.IOS ? 56 : 52;
 
         private RLottieDrawable unSelectedIcon;
         private RLottieDrawable selectedIcon;
