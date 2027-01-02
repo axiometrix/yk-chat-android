@@ -2766,7 +2766,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
             valueTextView.setAnimationProperties(.55f, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
             valueTextView.setTextSize(AndroidUtilities.dp(16));
             valueTextView.setGravity((LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL);
-            ThemeBind.textColor(valueTextView, Theme.key_windowBackgroundWhiteValueText, resourcesProvider);
+            ThemeBind.textColor(valueTextView, org.telegram.ui.Components.YkRow.valueColorKey(Theme.key_windowBackgroundWhiteValueText), resourcesProvider);
             addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.TOP, LocaleController.isRTL ? 21 : 72, 0, LocaleController.isRTL ? 72 : 21, 0));
 
             imageView = new BackupImageView(context);

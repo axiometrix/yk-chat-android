@@ -76,6 +76,8 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
     private SpannableStringBuilder stringBuilder;
     private CharSequence accessibilityText;
     private TextView valueTextView;
+    /** As in Telegram for iOS: what the text is stands over it. */
+    private static final boolean LABEL_ON_TOP = org.telegram.ui.Components.YkRow.IOS;
     private TextView showMoreTextView;
     private FrameLayout showMoreTextBackgroundView;
     private FrameLayout bottomShadow;
@@ -130,7 +132,11 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
         valueTextView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
         valueTextView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         valueTextView.setFocusable(false);
-        container.addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.BOTTOM, 18, 0, 18, 10));
+        container.addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | (LABEL_ON_TOP ? Gravity.TOP : Gravity.BOTTOM), 18, LABEL_ON_TOP ? 10 : 0, 18, LABEL_ON_TOP ? 0 : 10));
+        if (LABEL_ON_TOP) {
+            ThemeBind.textColor(valueTextView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+            valueTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        }
 
         bottomShadow = new FrameLayout(context);
         Drawable shadowDrawable = context.getResources().getDrawable(R.drawable.gradient_bottom).mutate();
@@ -301,12 +307,12 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
     final float SPACE = dp(3f);
     private void drawText(Canvas canvas) {
         canvas.save();
-        canvas.clipRect(dp(18 - 8), dp(8), getWidth() - dp(18), getHeight());
+        canvas.clipRect(dp(18 - 8), textTop(), getWidth() - dp(18), getHeight());
         canvas.translate(textX = dp(18), 0);
         if (links != null && links.draw(canvas)) {
             invalidate();
         }
-        canvas.translate(0, textY = dp(8));
+        canvas.translate(0, textY = textTop());
 
         try {
             Theme.profile_aboutTextPaint.linkColor = processColor(Theme.getColor(Theme.key_chat_messageLinkIn, resourcesProvider));
@@ -762,7 +768,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
             if (shouldExpand && firstThreeLinesLayout != null) {
                 setShowMoreMarginBottom(
                     fromHeight()
-                    - dp(8)
+                    - textTop()
                     -firstThreeLinesLayout.getLineBottom(firstThreeLinesLayout.getLineCount() - 1)
                     -showMoreTextBackgroundView.getPaddingBottom()
                     -showMoreTextView.getPaddingBottom()
@@ -777,6 +783,10 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
         if (shouldExpand && expandT < 1 && container.getBackground() != null) {
             container.setBackground(null);
         }
+    }
+
+    private int textTop() {
+        return dp(LABEL_ON_TOP && valueTextView.getVisibility() == VISIBLE ? 8 + 22 : 8);
     }
 
     private int textHeight() {

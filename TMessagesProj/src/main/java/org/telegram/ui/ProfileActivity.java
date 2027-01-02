@@ -14094,6 +14094,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     TextDetailCell detailCell = (TextDetailCell) holder.itemView;
                     boolean containsQr = false;
                     boolean containsGift = false;
+                    detailCell.setAccentValue(position == phoneRow || position == usernameRow || position == numberRow || position == setUsernameRow);
                     if (position == birthdayRow) {
                         TLGen_UserFull userFull = getMessagesController().getUserFull(userId);
                         if (userFull != null && userFull.birthday != null) {

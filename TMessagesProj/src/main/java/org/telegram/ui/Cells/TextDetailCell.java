@@ -29,6 +29,7 @@ import android.widget.TextView;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.YkRow;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.LinkSpanDrawable;
@@ -48,6 +49,8 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     private boolean needDivider;
     private boolean contentDescriptionValueFirst;
     private boolean multiline;
+    /** As in Telegram for iOS: what the value is stands over it. */
+    private final boolean labelOnTop;
 
     private Theme.ResourcesProvider resourcesProvider;
 
@@ -161,6 +164,17 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
             addView(rightValueTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT, horizPadding, 33 - 1, horizPadding, 10 - 6));
         }
 
+        labelOnTop = YkRow.IOS && horizPadding == 18 && !valueMultiline;
+        if (labelOnTop) {
+            final int side = LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT;
+            textView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, side | Gravity.TOP, horizPadding - 6, 28, horizPadding - 6, textMultiline ? 6 : 0));
+            for (TextView label : new TextView[]{valueTextView, rightValueTextView}) {
+                label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+                label.setPadding(0, 0, 0, 0);
+                label.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, side | Gravity.TOP, horizPadding, 10, horizPadding, 0));
+            }
+        }
+
         updateColors();
 
         imageView = new ImageView(context);
@@ -171,6 +185,17 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
 
     protected int processColor(int color) {
         return color;
+    }
+
+    private boolean accentValue;
+
+    /** The value in the accent colour, as a phone number or a username in Telegram for iOS. */
+    public void setAccentValue(boolean accent) {
+        accent &= labelOnTop;
+        if (accentValue != accent) {
+            accentValue = accent;
+            updateColors();
+        }
     }
 
     @Override
@@ -295,10 +320,10 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     @Override
     public void updateColors() {
         textView.setLinkTextColor(processColor(Theme.getColor(Theme.key_chat_messageLinkIn, resourcesProvider)));
-        textView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
+        textView.setTextColor(accentValue ? processColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText2, resourcesProvider)) : Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
         textView.invalidate();
         valueTextView.setLinkTextColor(processColor(Theme.getColor(Theme.key_chat_messageLinkIn, resourcesProvider)));
-        valueTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider));
+        valueTextView.setTextColor(Theme.getColor(labelOnTop ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider));
         rightValueTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider));
         valueTextView.invalidate();
     }

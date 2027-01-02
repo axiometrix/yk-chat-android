@@ -25,10 +25,13 @@ import org.telegram.ui.Components.AnimationProperties;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RadioButton;
+import org.telegram.ui.Components.YkRow;
 
 import java.util.ArrayList;
 
 public class TextRadioCell extends FrameLayout {
+
+    private static final int TEXT_START = YkRow.IOS ? 54 : 64;
 
     private TextView textView;
     private TextView valueTextView;
@@ -98,6 +101,19 @@ public class TextRadioCell extends FrameLayout {
         ThemeBind.radioColors(radioButton, Theme.key_radioBackground, Theme.key_radioBackgroundChecked);
         addView(radioButton, LayoutHelper.createFrame(20, 20, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL, 22, 0, 22, 0));
 
+        if (YkRow.IOS) {
+            radioButton.setTick(true);
+            ((LayoutParams) radioButton.getLayoutParams()).leftMargin = AndroidUtilities.dp(18);
+            ((LayoutParams) radioButton.getLayoutParams()).rightMargin = AndroidUtilities.dp(18);
+            for (TextView view : new TextView[]{textView, valueTextView}) {
+                if (LocaleController.isRTL) {
+                    ((LayoutParams) view.getLayoutParams()).rightMargin = AndroidUtilities.dp(TEXT_START);
+                } else {
+                    ((LayoutParams) view.getLayoutParams()).leftMargin = AndroidUtilities.dp(TEXT_START);
+                }
+            }
+        }
+
         isRTL = LocaleController.isRTL;
 
         setClipChildren(false);
@@ -111,14 +127,14 @@ public class TextRadioCell extends FrameLayout {
         textView.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams textViewLayout = (FrameLayout.LayoutParams) textView.getLayoutParams();
         textViewLayout.gravity = (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP;
-        textViewLayout.leftMargin = AndroidUtilities.dp(LocaleController.isRTL ? padding : 64);
-        textViewLayout.rightMargin = AndroidUtilities.dp(LocaleController.isRTL ? 64 : padding);
+        textViewLayout.leftMargin = AndroidUtilities.dp(LocaleController.isRTL ? padding : TEXT_START);
+        textViewLayout.rightMargin = AndroidUtilities.dp(LocaleController.isRTL ? TEXT_START : padding);
         textView.setLayoutParams(textViewLayout);
         valueTextView.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
         FrameLayout.LayoutParams valueTextViewLayout = (FrameLayout.LayoutParams) valueTextView.getLayoutParams();
         valueTextViewLayout.gravity = (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP;
-        valueTextViewLayout.leftMargin = AndroidUtilities.dp(LocaleController.isRTL ? padding : 64);
-        valueTextViewLayout.rightMargin = AndroidUtilities.dp(LocaleController.isRTL ? 64 : padding);
+        valueTextViewLayout.leftMargin = AndroidUtilities.dp(LocaleController.isRTL ? padding : TEXT_START);
+        valueTextViewLayout.rightMargin = AndroidUtilities.dp(LocaleController.isRTL ? TEXT_START : padding);
         valueTextView.setLayoutParams(valueTextViewLayout);
         FrameLayout.LayoutParams radioButtonLayout = (FrameLayout.LayoutParams) radioButton.getLayoutParams();
         radioButtonLayout.gravity = (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL;
@@ -285,7 +301,7 @@ public class TextRadioCell extends FrameLayout {
             canvas.drawCircle(cx, cy, animatedRad, animationPaint);
         }
         if (needDivider) {
-            canvas.drawLine(LocaleController.isRTL ? 0 : AndroidUtilities.dp(64), getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? AndroidUtilities.dp(64) : 0), getMeasuredHeight() - 1, Theme.dividerPaint);
+            canvas.drawLine(LocaleController.isRTL ? 0 : AndroidUtilities.dp(TEXT_START), getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? AndroidUtilities.dp(TEXT_START) : 0), getMeasuredHeight() - 1, Theme.dividerPaint);
         }
     }
 

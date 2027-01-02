@@ -27,6 +27,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RadioButton;
+import org.telegram.ui.Components.YkRow;
 
 import java.util.ArrayList;
 
@@ -75,7 +76,28 @@ public class RadioCell extends FrameLayout {
             ThemeBind.radioColors(radioButton, Theme.key_radioBackground, Theme.key_radioBackgroundChecked, resourcesProvider);
         }
         addView(radioButton, LayoutHelper.createFrame(22, 22, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.TOP, (LocaleController.isRTL ? padding + 1 : 0), 14, (LocaleController.isRTL ? 0 : padding + 1), 0));
+        if (YkRow.IOS && !dialog) {
+            setTick();
+        }
     }
+
+    /** As in Telegram for iOS: a tick before the text of the chosen row. */
+    private void setTick() {
+        final boolean rtl = LocaleController.isRTL;
+        radioButton.setTick(true);
+        final LayoutParams button = (LayoutParams) radioButton.getLayoutParams();
+        button.gravity = (rtl ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP;
+        button.leftMargin = button.rightMargin = AndroidUtilities.dp(17);
+        final LayoutParams text = (LayoutParams) textView.getLayoutParams();
+        if (rtl) {
+            text.rightMargin = AndroidUtilities.dp(54);
+        } else {
+            text.leftMargin = AndroidUtilities.dp(54);
+        }
+        tick = true;
+    }
+
+    private boolean tick;
 
     public void setRadioIcon(Drawable icon) {
         radioButton.setIcon(icon);
@@ -85,7 +107,7 @@ public class RadioCell extends FrameLayout {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), AndroidUtilities.dp(50) + (needDivider ? 1 : 0));
 
-        int availableWidth = getMeasuredWidth() - getPaddingLeft() - getPaddingRight() - AndroidUtilities.dp(34);
+        int availableWidth = getMeasuredWidth() - getPaddingLeft() - getPaddingRight() - AndroidUtilities.dp(tick ? 54 + 18 : 34);
         radioButton.measure(MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(22), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(22), MeasureSpec.EXACTLY));
         textView.measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
     }
@@ -126,7 +148,8 @@ public class RadioCell extends FrameLayout {
     @Override
     protected void onDraw(Canvas canvas) {
         if (needDivider) {
-            canvas.drawLine(LocaleController.isRTL ? 0 : AndroidUtilities.dp(20), getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? AndroidUtilities.dp(20) : 0), getMeasuredHeight() - 1, Theme.dividerPaint);
+            final int start = AndroidUtilities.dp(tick ? 54 : 20);
+            canvas.drawLine(LocaleController.isRTL ? 0 : start, getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? start : 0), getMeasuredHeight() - 1, Theme.dividerPaint);
         }
     }
 

@@ -248,7 +248,7 @@ public class CheckBoxCell extends FrameLayout {
             ThemeBind.textColor(linksTextView, currentType == TYPE_CHECK_BOX_DEFAULT || currentType == TYPE_CHECK_BOX_URL ? Theme.key_dialogTextBlack : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
             ThemeBind.linkTextColor(linksTextView, currentType == TYPE_CHECK_BOX_DEFAULT || currentType == TYPE_CHECK_BOX_URL ? Theme.key_dialogTextLink : Theme.key_windowBackgroundWhiteLinkText, resourcesProvider);
         }
-        ThemeBind.textColor(valueTextView, currentType == TYPE_CHECK_BOX_DEFAULT || currentType == TYPE_CHECK_BOX_URL ? Theme.key_dialogTextBlue : Theme.key_windowBackgroundWhiteValueText, resourcesProvider);
+        ThemeBind.textColor(valueTextView, currentType == TYPE_CHECK_BOX_DEFAULT || currentType == TYPE_CHECK_BOX_URL ? Theme.key_dialogTextBlue : org.telegram.ui.Components.YkRow.valueColorKey(Theme.key_windowBackgroundWhiteValueText), resourcesProvider);
     }
 
     private View click1Container, click2Container;

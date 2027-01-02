@@ -85,6 +85,15 @@ public class RadioButton extends View {
         size = value;
     }
 
+    private boolean tick;
+    private final android.graphics.Path tickPath = new android.graphics.Path();
+
+    /** As in Telegram for iOS: a tick by the chosen row and nothing by the others. */
+    public void setTick(boolean value) {
+        tick = value;
+        invalidate();
+    }
+
     private int iconColor;
     private Drawable icon;
     public void setIcon(Drawable drawable) {
@@ -161,6 +170,28 @@ public class RadioButton extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        if (tick && icon == null) {
+            if (progress <= 0) {
+                return;
+            }
+            final float cx = getMeasuredWidth() / 2f, cy = getMeasuredHeight() / 2f, u = AndroidUtilities.density;
+            tickPath.rewind();
+            tickPath.moveTo(cx - 6.5f * u, cy + 0.5f * u);
+            tickPath.lineTo(cx - 2f * u, cy + 5f * u);
+            tickPath.lineTo(cx + 7f * u, cy - 5.5f * u);
+            final Paint.Cap cap = paint.getStrokeCap();
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setColor(checkedColor);
+            paint.setAlpha((int) (Color.alpha(checkedColor) * progress));
+            canvas.save();
+            final float scale = 0.6f + 0.4f * progress;
+            canvas.scale(scale, scale, cx, cy);
+            canvas.drawPath(tickPath, paint);
+            canvas.restore();
+            paint.setStrokeCap(cap);
+            return;
+        }
         float circleProgress;
         if (progress <= 0.5f) {
             paint.setColor(color);
